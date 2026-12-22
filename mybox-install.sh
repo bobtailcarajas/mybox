@@ -24,9 +24,23 @@ var_cpu="2"
 var_ram="2048"
 var_os="debian"
 var_version="12"
+
+# Verificar que las funciones de build.func están disponibles
+if ! declare -f variables >/dev/null 2>&1; then
+  echo "Error: No se pueden cargar las funciones de Proxmox Helper Scripts"
+  exit 1
+fi
+
+# Ejecutar las funciones de inicialización
 variables
 color
 catch_errors
+
+# Verificar que NEXTID está definido
+if [[ -z "$NEXTID" ]]; then
+  echo "Error: No se pudo determinar el siguiente ID disponible"
+  exit 1
+fi
 
 # Función para preguntar si quiere VM o LXC
 function ask_vm_or_lxc() {
@@ -125,11 +139,37 @@ function create_vm() {
 
 # Función para crear LXC
 function create_lxc() {
+  # Verificar que NEXTID está definido
+  if [[ -z "$NEXTID" ]]; then
+    echo "Error: No se pudo determinar el siguiente ID disponible"
+    exit 1
+  fi
+  
+  # Preguntar por el ID del contenedor
+  CONTAINER_ID=$(whiptail --backtitle "Proxmox VE Helper Scripts - ${APP}" \
+    --title "Container ID" \
+    --inputbox "Enter container ID (suggested: $NEXTID):" 10 60 "$NEXTID" 3>&1 1>&2 2>&3)
+  
+  if [[ $? -ne 0 ]]; then
+    echo "User cancelled"
+    exit 0
+  fi
+  
+  # Preguntar por el hostname
+  HOSTNAME=$(whiptail --backtitle "Proxmox VE Helper Scripts - ${APP}" \
+    --title "Hostname" \
+    --inputbox "Enter hostname:" 10 60 "mybox" 3>&1 1>&2 2>&3)
+  
+  if [[ $? -ne 0 ]]; then
+    echo "User cancelled"
+    exit 0
+  fi
+  
   # Configuración por defecto para LXC
   CT_TYPE="1"
   PW=""
-  CT_ID=$NEXTID
-  HN=$NSAPP
+  CT_ID=$CONTAINER_ID
+  HN=$HOSTNAME
   DISK_SIZE="$var_disk"
   CORE_COUNT="$var_cpu"
   RAM_SIZE="$var_ram"
@@ -158,16 +198,57 @@ function create_lxc() {
   echo -e "${DGN}  Network: ${BGN}$NET${CL}"
   
   if ! (whiptail --backtitle "Proxmox VE Helper Scripts" --title "CONFIRM LXC" --yesno "Create ${APP} Container with these settings?" 10 60); then
-    exit-script
+    echo "User cancelled"
+    exit 0
   fi
   
-  # Usar el sistema estándar de Proxmox Helper Scripts
-  build_container
+  # Crear el contenedor manualmente usando pct
+  msg_info "Creating ${APP} LXC"
+  
+  # Descargar plantilla de Debian 12
+  if [[ ! -f /var/lib/vz/template/cache/debian-12-standard_*.tar.zst ]]; then
+    msg_info "Downloading Debian 12 template"
+    wget -q https://github.com/tteck/Proxmox/releases/download/v1/debian-12-standard_12.7-1_amd64.tar.zst \
+      -O /var/lib/vz/template/cache/debian-12-standard_12.7-1_amd64.tar.zst
+    msg_ok "Downloaded Debian 12 template"
+  fi
+  
+  # Crear contenedor
+  pct create $CT_ID /var/lib/vz/template/cache/debian-12-standard_12.7-1_amd64.tar.zst \
+    --hostname $HN \
+    --memory $RAM_SIZE \
+    --cores $CORE_COUNT \
+    --disk-size ${DISK_SIZE}G \
+    --net0 name=eth0,bridge=$BRG,ip=$NET \
+    --unprivileged $CT_TYPE \
+    --onboot 1 \
+    --start 0
+  
+  if [[ $? -ne 0 ]]; then
+    msg_error "Failed to create container"
+    exit 1
+  fi
+  
+  msg_ok "Created ${APP} LXC"
+  
+  # Iniciar contenedor
+  msg_info "Starting container"
+  pct start $CT_ID
+  msg_ok "Started container"
+  
+  # Esperar a que el contenedor esté listo
+  msg_info "Waiting for container to be ready"
+  sleep 10
+  
+  # Instalar MyBox en el contenedor
+  msg_info "Installing ${APP} in container"
+  pct exec $CT_ID -- bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/install/mybox-install.sh)"
+  msg_ok "Installed ${APP} in container"
   
   # Mostrar información de acceso
-  IP=$(pct exec "$CTID" ip a s dev eth0 | awk '/inet / {print $2}' | cut -d/ -f1)
+  IP=$(pct exec $CT_ID ip a s dev eth0 | awk '/inet / {print $2}' | cut -d/ -f1)
   echo -e "${GN}✓${CL} ${APP} LXC created successfully!"
-  echo -e "${GN}✓${CL} Container ID: ${BL}$CTID${CL}"
+  echo -e "${GN}✓${CL} Container ID: ${BL}$CT_ID${CL}"
   echo -e "${GN}✓${CL} Hostname: ${BL}$HN${CL}"
   echo -e "${GN}✓${CL} IP Address: ${BL}$IP${CL}"
   echo -e "${GN}✓${CL} Access URL: ${BL}http://$IP:3000${CL}"
