@@ -5,7 +5,7 @@ const router = express.Router();
 
 // Obtener todas las ventas
 router.get('/', authenticate, (req, res) => {
-  const { start_date, end_date, buyer } = req.query;
+  const { start_date, end_date, buyer, platform } = req.query;
   
   let query = `
     SELECT s.*, i.name as item_name, i.sku
@@ -30,6 +30,11 @@ router.get('/', authenticate, (req, res) => {
     params.push(`%${buyer}%`);
   }
 
+  if (platform) {
+    query += ' AND s.platform = ?';
+    params.push(platform);
+  }
+
   query += ' ORDER BY s.sale_date DESC, s.created_at DESC';
 
   db.all(query, params, (err, sales) => {
@@ -44,7 +49,7 @@ router.get('/', authenticate, (req, res) => {
 router.post('/', authenticate, (req, res) => {
   const {
     item_id, quantity, unit_price, buyer_name, buyer_email,
-    buyer_phone, sale_date, payment_method, notes
+    buyer_phone, platform, sale_date, payment_method, notes
   } = req.body;
 
   if (!item_id || !quantity || !unit_price) {
@@ -73,10 +78,10 @@ router.post('/', authenticate, (req, res) => {
       db.run(
         `INSERT INTO sales (
           item_id, quantity, unit_price, total_price, buyer_name,
-          buyer_email, buyer_phone, sale_date, payment_method, notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          buyer_email, buyer_phone, platform, sale_date, payment_method, notes
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [item_id, quantity, unit_price, total_price, buyer_name,
-         buyer_email, buyer_phone, sale_date, payment_method, notes],
+         buyer_email, buyer_phone, platform, sale_date, payment_method, notes],
         function(err) {
           if (err) {
             db.run('ROLLBACK');

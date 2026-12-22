@@ -63,6 +63,14 @@
                     <i class="fas fa-shopping-cart"></i>
                     <span>Ventas</span>
                 </a>
+                <a href="#" class="nav-item" data-page="purchases">
+                    <i class="fas fa-truck"></i>
+                    <span>Compras</span>
+                </a>
+                <a href="#" class="nav-item" data-page="contacts">
+                    <i class="fas fa-address-book"></i>
+                    <span>Contactos</span>
+                </a>
                 <a href="#" class="nav-item" data-page="locations">
                     <i class="fas fa-map-marker-alt"></i>
                     <span>Ubicaciones</span>
@@ -86,6 +94,9 @@
                 </a>
             </nav>
             <div class="sidebar-footer">
+                <div class="version-info" id="version-info" style="font-size: 11px; color: #888; text-align: center; padding: 5px;">
+                    MyBox v1.2.0
+                </div>
                 <div class="user-info">
                     <i class="fas fa-user-circle"></i>
                     <span id="current-user">admin</span>
@@ -230,12 +241,63 @@
                                             <th>Cantidad</th>
                                             <th>Precio Unit.</th>
                                             <th>Total</th>
+                                            <th>Plataforma</th>
                                             <th>Comprador</th>
                                         </tr>
                                     </thead>
                                     <tbody id="sales-tbody"></tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Purchases Page -->
+                <div id="purchases-page" class="page">
+                    <div class="page-header">
+                        <h2>Registro de Compras</h2>
+                        <button class="btn btn-primary" id="add-purchase-btn">
+                            <i class="fas fa-plus"></i> Nueva Compra
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="purchases-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Artículo</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio Unit.</th>
+                                            <th>Total</th>
+                                            <th>Plataforma</th>
+                                            <th>Vendedor</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="purchases-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contacts Page -->
+                <div id="contacts-page" class="page">
+                    <div class="page-header">
+                        <h2>Gestión de Contactos</h2>
+                        <button class="btn btn-primary" id="add-contact-btn">
+                            <i class="fas fa-plus"></i> Nuevo Contacto
+                        </button>
+                    </div>
+                    <div class="tabs">
+                        <button class="tab active" data-tab="all">Todos</button>
+                        <button class="tab" data-tab="customer">Clientes</button>
+                        <button class="tab" data-tab="vendor">Proveedores</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="contacts-list" class="grid-cards"></div>
                         </div>
                     </div>
                 </div>

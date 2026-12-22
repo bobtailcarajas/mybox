@@ -187,6 +187,105 @@ class API {
         return this.request(`/sales/stats/summary?period=${period}`);
     }
 
+    // Compras
+    async getPurchases(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/purchases?${queryString}`);
+    }
+
+    async createPurchase(purchase) {
+        return this.request('/purchases', {
+            method: 'POST',
+            body: JSON.stringify(purchase)
+        });
+    }
+
+    async getPurchasesStats(period = 'month') {
+        return this.request(`/purchases/stats/summary?period=${period}`);
+    }
+
+    // Contactos
+    async getContacts(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/contacts?${queryString}`);
+    }
+
+    async getContact(id) {
+        return this.request(`/contacts/${id}`);
+    }
+
+    async createContact(contact) {
+        return this.request('/contacts', {
+            method: 'POST',
+            body: JSON.stringify(contact)
+        });
+    }
+
+    async updateContact(id, contact) {
+        return this.request(`/contacts/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(contact)
+        });
+    }
+
+    async deleteContact(id) {
+        return this.request(`/contacts/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
+    // Fotos
+    async getItemPhotos(itemId) {
+        return this.request(`/photos/item/${itemId}`);
+    }
+
+    async uploadPhoto(itemId, file) {
+        const formData = new FormData();
+        formData.append('photo', file);
+        
+        const response = await fetch(`${this.baseURL}/photos/upload/${itemId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            },
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Error al subir foto');
+        }
+        
+        return response.json();
+    }
+
+    async deletePhoto(photoId) {
+        return this.request(`/photos/${photoId}`, {
+            method: 'DELETE'
+        });
+    }
+
+    async setPrimaryPhoto(photoId) {
+        return this.request(`/photos/${photoId}/set-primary`, {
+            method: 'PUT'
+        });
+    }
+
+    // Actualizaciones
+    async checkVersion() {
+        return this.request('/updates/version');
+    }
+
+    async checkForUpdates() {
+        return this.request('/updates/check');
+    }
+
+    async performUpdate() {
+        return this.request('/updates/update', {
+            method: 'POST'
+        });
+    }
+
     // Configuración
     async getConfig() {
         return this.request('/config');

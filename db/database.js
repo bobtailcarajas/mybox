@@ -73,6 +73,27 @@ const initDB = () => {
       FOREIGN KEY (location_id) REFERENCES locations(id)
     )`);
 
+    // Tabla de contactos (clientes y proveedores)
+    db.run(`CREATE TABLE IF NOT EXISTS contacts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL CHECK(type IN ('customer', 'vendor')),
+      first_name TEXT NOT NULL,
+      last_name TEXT,
+      company TEXT,
+      email TEXT,
+      phone TEXT,
+      mobile TEXT,
+      address TEXT,
+      city TEXT,
+      postal_code TEXT,
+      country TEXT DEFAULT 'España',
+      tax_id TEXT,
+      notes TEXT,
+      qr_code TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     // Tabla de ventas
     db.run(`CREATE TABLE IF NOT EXISTS sales (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,14 +101,17 @@ const initDB = () => {
       quantity INTEGER NOT NULL,
       unit_price REAL NOT NULL,
       total_price REAL NOT NULL,
+      contact_id INTEGER,
       buyer_name TEXT,
       buyer_email TEXT,
       buyer_phone TEXT,
+      platform TEXT,
       sale_date DATE,
       payment_method TEXT,
       notes TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (item_id) REFERENCES items(id)
+      FOREIGN KEY (item_id) REFERENCES items(id),
+      FOREIGN KEY (contact_id) REFERENCES contacts(id)
     )`);
 
     // Tabla de compras
@@ -97,20 +121,50 @@ const initDB = () => {
       quantity INTEGER NOT NULL,
       unit_price REAL NOT NULL,
       total_price REAL NOT NULL,
+      contact_id INTEGER,
       vendor_name TEXT,
       vendor_email TEXT,
       vendor_phone TEXT,
+      platform TEXT,
       purchase_date DATE,
       payment_method TEXT,
       notes TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (item_id) REFERENCES items(id)
+      FOREIGN KEY (item_id) REFERENCES items(id),
+      FOREIGN KEY (contact_id) REFERENCES contacts(id)
     )`);
 
     // Tabla de configuración
     db.run(`CREATE TABLE IF NOT EXISTS config (
       key TEXT PRIMARY KEY,
       value TEXT,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
+    // Tabla de fotos de productos
+    db.run(`CREATE TABLE IF NOT EXISTS item_photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_id INTEGER NOT NULL,
+      filename TEXT NOT NULL,
+      original_name TEXT,
+      mime_type TEXT,
+      size INTEGER,
+      is_primary BOOLEAN DEFAULT FALSE,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+    )`);
+
+    // Tabla de backups en la nube
+    db.run(`CREATE TABLE IF NOT EXISTS cloud_backups (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      filename TEXT NOT NULL,
+      provider TEXT NOT NULL CHECK(provider IN ('google_drive', 'dropbox', 'onedrive')),
+      file_id TEXT,
+      file_url TEXT,
+      size INTEGER,
+      status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'completed', 'failed')),
+      error_message TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
@@ -142,7 +196,13 @@ const initDB = () => {
       ['show_barcode', 'false'],
       ['show_min_quantity', 'true'],
       ['show_notes', 'true'],
-      ['enable_qr', 'true']
+      ['enable_qr', 'true'],
+      ['show_platform', 'true'],
+      ['show_photos', 'true'],
+      ['email_notifications', 'false'],
+      ['auto_backup', 'false'],
+      ['backup_provider', ''],
+      ['app_version', '1.2.0']
     ];
 
     defaultConfig.forEach(([key, value]) => {
@@ -181,8 +241,77 @@ const initDB = () => {
       db.run(`INSERT OR IGNORE INTO locations (name, description) VALUES (?, ?)`, [name, desc]);
     });
 
+    // Migraciones para bases de datos existentes
+    runMigrations();
+    
     console.log('Base de datos inicializada correctamente');
   });
 };
+
+function runMigrations() {
+  // Migración: Agregar campos platform y contact_id a sales si no existen
+  db.all(`PRAGMA table_info(sales)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de sales:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('platform')) {
+      db.run(`ALTER TABLE sales ADD COLUMN platform TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna platform a sales:', err);
+        else console.log('Migración: Columna platform agregada a sales');
+      });
+    }
+    
+    if (!columnNames.includes('contact_id')) {
+      db.run(`ALTER TABLE sales ADD COLUMN contact_id INTEGER REFERENCES contacts(id)`, (err) => {
+        if (err) console.error('Error al agregar columna contact_id a sales:', err);
+        else console.log('Migración: Columna contact_id agregada a sales');
+      });
+    }
+  });
+  
+  // Migración: Agregar campos platform y contact_id a purchases si no existen
+  db.all(`PRAGMA table_info(purchases)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de purchases:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('platform')) {
+      db.run(`ALTER TABLE purchases ADD COLUMN platform TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna platform a purchases:', err);
+        else console.log('Migración: Columna platform agregada a purchases');
+      });
+    }
+    
+    if (!columnNames.includes('contact_id')) {
+      db.run(`ALTER TABLE purchases ADD COLUMN contact_id INTEGER REFERENCES contacts(id)`, (err) => {
+        if (err) console.error('Error al agregar columna contact_id a purchases:', err);
+        else console.log('Migración: Columna contact_id agregada a purchases');
+      });
+    }
+  });
+  
+  // Migración: Asegurar que existan las nuevas claves de configuración
+  const newConfigKeys = [
+    ['show_platform', 'true'],
+    ['show_photos', 'true'],
+    ['email_notifications', 'false'],
+    ['auto_backup', 'false'],
+    ['backup_provider', ''],
+    ['app_version', '1.2.0']
+  ];
+  
+  newConfigKeys.forEach(([key, value]) => {
+    db.run(`INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)`, [key, value], (err) => {
+      if (err) console.error(`Error al agregar configuración ${key}:`, err);
+    });
+  });
+}
 
 module.exports = { db, initDB };

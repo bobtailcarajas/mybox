@@ -410,23 +410,37 @@ function advanced_settings() {
 
 # Función para calcular el siguiente ID disponible
 function get_nextid() {
+  local max_id=0
+  
+  # Obtener IDs de contenedores LXC
   if command -v pct >/dev/null 2>&1; then
-    NEXTID=$(pct list | tail -n +2 | cut -f1 | sort -nr | head -n1)
-    if [[ -z "$NEXTID" ]]; then
-      NEXTID=100
-    else
-      NEXTID=$((NEXTID + 1))
+    local lxc_ids=$(pct list 2>/dev/null | tail -n +2 | awk '{print $1}' | grep -E '^[0-9]+$' || true)
+    if [[ -n "$lxc_ids" ]]; then
+      local max_lxc=$(echo "$lxc_ids" | sort -nr | head -n1)
+      if [[ "$max_lxc" -gt "$max_id" ]]; then
+        max_id=$max_lxc
+      fi
     fi
-  elif command -v qm >/dev/null 2>&1; then
-    NEXTID=$(qm list | tail -n +2 | cut -f1 | sort -nr | head -n1)
-    if [[ -z "$NEXTID" ]]; then
-      NEXTID=100
-    else
-      NEXTID=$((NEXTID + 1))
-    fi
-  else
-    NEXTID=100
   fi
+  
+  # Obtener IDs de máquinas virtuales
+  if command -v qm >/dev/null 2>&1; then
+    local vm_ids=$(qm list 2>/dev/null | tail -n +2 | awk '{print $1}' | grep -E '^[0-9]+$' || true)
+    if [[ -n "$vm_ids" ]]; then
+      local max_vm=$(echo "$vm_ids" | sort -nr | head -n1)
+      if [[ "$max_vm" -gt "$max_id" ]]; then
+        max_id=$max_vm
+      fi
+    fi
+  fi
+  
+  # Calcular siguiente ID (mínimo 100)
+  if [[ "$max_id" -lt 100 ]]; then
+    NEXTID=100
+  else
+    NEXTID=$((max_id + 1))
+  fi
+  
   echo "$NEXTID"
 }
 

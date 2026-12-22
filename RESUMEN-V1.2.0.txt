@@ -1,0 +1,224 @@
+╔════════════════════════════════════════════════════════════════╗
+║                    MyBox v1.2.0 - RESUMEN                       ║
+║              Nuevas Funcionalidades Implementadas                ║
+╚════════════════════════════════════════════════════════════════╝
+
+📦 VERSIÓN: 1.2.0
+📅 FECHA: Diciembre 2026
+🎯 OBJETIVO: Agregar funcionalidades avanzadas de inventario
+
+══════════════════════════════════════════════════════════════════
+✨ NUEVAS FUNCIONALIDADES
+══════════════════════════════════════════════════════════════════
+
+1. 📸 FOTOS DE PRODUCTOS
+   ✓ Subir múltiples fotos por artículo
+   ✓ Galería de fotos por artículo
+   ✓ Marcar foto principal
+   ✓ Almacenamiento en ./data/photos/
+   ✓ Límite de 5MB por foto
+   ✓ Formatos: JPEG, PNG, GIF, WebP
+
+2. 👥 GESTIÓN DE CONTACTOS
+   ✓ Clientes y Proveedores con información completa
+   ✓ Campos: nombre, apellidos, empresa, email, teléfonos
+   ✓ Dirección completa (calle, ciudad, provincia, CP, país)
+   ✓ Códigos QR automáticos para cada contacto
+   ✓ Filtrado por tipo (cliente/proveedor)
+   ✓ Imprimir etiquetas de envío
+
+3. 🏷️ CAMPO PLATAFORMA
+   ✓ Agregar plataforma en ventas (Amazon, eBay, Tienda física...)
+   ✓ Agregar plataforma en compras (Proveedor mayorista, Alibaba...)
+   ✓ Mostrar plataforma en listados
+   ✓ Campo configurable (mostrar/ocultar)
+
+4. ☁️ BACKUPS EN LA NUBE
+   ✓ Google Drive
+   ✓ Dropbox
+   ✓ OneDrive (Microsoft Graph)
+   ✓ Crear ZIP con base de datos + fotos + config
+   ✓ Historial de backups
+   ✓ Configuración simplificada
+
+5. 🔄 ACTUALIZACIONES OTA
+   ✓ Verificar versiones disponibles
+   ✓ Notificación de actualizaciones
+   ✓ Botón de actualización automática
+   ✓ Basado en GitHub Releases
+   ✓ Actualización sin SSH manual
+
+6. 📊 COMPRA DE INVENTARIO
+   ✓ Nueva página de Compras
+   ✓ Registrar compras de artículos
+   ✓ Aumenta stock automáticamente
+   ✓ Campo plataforma para compras
+   ✓ Estadísticas de compras
+
+══════════════════════════════════════════════════════════════════
+🗄️ CAMBIOS EN BASE DE DATOS
+══════════════════════════════════════════════════════════════════
+
+NUEVAS TABLAS:
+  - contacts (clientes y proveedores)
+  - item_photos (fotos de productos)
+  - cloud_backups (historial de backups)
+
+TABLAS MODIFICADAS:
+  - sales: + platform, + contact_id
+  - purchases: + platform, + contact_id
+
+NUEVAS CONFIGURACIONES:
+  - show_platform (mostrar campo plataforma)
+  - show_photos (mostrar fotos de productos)
+  - email_notifications (notificaciones por email)
+  - auto_backup (backups automáticos)
+  - backup_provider (proveedor de backup)
+  - app_version (versión de la aplicación)
+
+MIGRACIONES:
+  ✓ Automáticas para bases de datos existentes
+  ✓ Agrega nuevas columnas sin perder datos
+  ✓ Inserta nuevas configuraciones por defecto
+
+══════════════════════════════════════════════════════════════════
+🔧 NUEVOS ARCHIVOS CREADOS
+══════════════════════════════════════════════════════════════════
+
+BACKEND:
+  - routes/contacts.js (CRUD de contactos + QR)
+  - routes/photos.js (gestión de fotos)
+  - routes/cloud-backup.js (backups en la nube)
+  - routes/updates.js (verificación de actualizaciones)
+  - routes/purchases.js (compras de inventario)
+
+DEPENDENCIAS NUEVAS:
+  - axios (cliente HTTP)
+  - form-data (uploads multipart)
+  - nodemailer (envío de emails)
+  - google-auth-library (autenticación Google)
+  - googleapis (Google Drive API)
+  - dropbox (Dropbox API)
+  - archiver (creación de ZIP)
+
+══════════════════════════════════════════════════════════════════
+🎨 MEJORAS EN FRONTEND
+══════════════════════════════════════════════════════════════════
+
+NUEVAS PÁGINAS:
+  - Compras (registro de compras de inventario)
+  - Contactos (gestión de clientes y proveedores)
+
+MEJORAS EXISTENTES:
+  - Formulario de ventas: + campo plataforma
+  - Sidebar: + menú Compras, + menú Contactos
+  - Footer: + versión de la aplicación
+  - Notificaciones de actualización disponibles
+
+API JAVASCRIPT:
+  - api.getPurchases()
+  - api.createPurchase()
+  - api.getContacts()
+  - api.getContact(id)
+  - api.createContact()
+  - api.updateContact()
+  - api.deleteContact()
+  - api.getItemPhotos()
+  - api.uploadPhoto()
+  - api.deletePhoto()
+  - api.checkVersion()
+  - api.checkForUpdates()
+  - api.performUpdate()
+
+══════════════════════════════════════════════════════════════════
+📝 ARCHIVOS MODIFICADOS
+══════════════════════════════════════════════════════════════════
+
+BACKEND:
+  - package.json (versión 1.2.0, nuevas dependencias)
+  - server.js (montar nuevas rutas)
+  - db/database.js (nuevas tablas + migraciones)
+  - routes/sales.js (agregar platform)
+
+FRONTEND:
+  - public/index.html (nuevas páginas + versión footer)
+  - public/js/app.js (funcionalidades v1.2.0)
+  - public/js/api.js (nuevas funciones de API)
+
+══════════════════════════════════════════════════════════════════
+🚀 INSTALACIÓN Y ACTUALIZACIÓN
+══════════════════════════════════════════════════════════════════
+
+PARA NUEVAS INSTALACIONES:
+  bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
+
+PARA ACTUALIZAR EXISTENTES:
+  /usr/local/bin/mybox-update
+
+O DESDE LA INTERFAZ WEB:
+  1. Ir a Configuración
+  2. Hacer clic en "Verificar Actualizaciones"
+  3. Si hay actualización, hacer clic en "Actualizar Ahora"
+
+══════════════════════════════════════════════════════════════════
+⚙️ CONFIGURACIÓN RECOMENDADA
+══════════════════════════════════════════════════════════════════
+
+PARA FOTOS:
+  - Directorio: ./data/photos/
+  - Permisos: lectura/escritura para usuario mybox
+  - Respaldo: incluir en backups
+
+PARA BACKUPS EN LA NUBE:
+  - Google Drive: requerir credenciales OAuth2
+  - Dropbox: requerir token de acceso
+  - OneDrive: requerir registro en Azure AD
+
+PARA EMAIL (futuro):
+  - Configurar SMTP en variables de entorno
+  - SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS
+
+══════════════════════════════════════════════════════════════════
+🐛 PROBLEMAS CONOCIDOS
+══════════════════════════════════════════════════════════════════
+
+- Backups en la nube requieren configuración manual de credenciales
+- Notificaciones por email no implementadas completamente
+- Escáner QR usa entrada manual (jsQR no integrado)
+- Migraciones automáticas pueden fallar en casos edge
+
+══════════════════════════════════════════════════════════════════
+📚 PRÓXIMAS MEJORAS (v1.3.0)
+══════════════════════════════════════════════════════════════════
+
+- Notificaciones por email completas
+- Integración real con jsQR para escáner
+- Mejoras en backups en la nube
+- Dashboard con más estadísticas
+- Reportes avanzados
+- API REST documentada
+- Modo offline completo
+
+══════════════════════════════════════════════════════════════════
+🎉 MIGRACIÓN DESDE v1.1.x
+══════════════════════════════════════════════════════════════════
+
+La migración es automática:
+  1. Ejecutar /usr/local/bin/mybox-update
+  2. El script descargará la nueva versión
+  3. Las migraciones de base de datos se ejecutarán automáticamente
+  4. Reiniciar el servicio: systemctl restart mybox
+
+NO se pierden datos existentes.
+
+══════════════════════════════════════════════════════════════════
+📞 SOPORTE
+══════════════════════════════════════════════════════════════════
+
+GitHub: https://github.com/bobtailcarajas/mybox
+Issues: https://github.com/bobtailcarajas/mybox/issues
+Documentación: Ver README.md y CHANGELOG.md
+
+══════════════════════════════════════════════════════════════════
+                    MyBox v1.2.0 - ¡Disfrútalo! 🎊
+══════════════════════════════════════════════════════════════════

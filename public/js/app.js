@@ -47,10 +47,79 @@ async function loadInitialData() {
             loadCategories(),
             loadLocations(),
             loadConfig(),
-            loadDashboard()
+            loadDashboard(),
+            checkAppVersion()
         ]);
     } catch (error) {
         showToast('Error al cargar datos iniciales', 'error');
+    }
+}
+
+async function checkAppVersion() {
+    try {
+        const versionInfo = await api.checkVersion();
+        document.getElementById('version-info').textContent = `MyBox v${versionInfo.version}`;
+        
+        // Verificar actualizaciones en segundo plano
+        checkForUpdates();
+    } catch (error) {
+        console.error('Error al verificar versión:', error);
+    }
+}
+
+async function checkForUpdates() {
+    try {
+        const updateInfo = await api.checkForUpdates();
+        
+        if (updateInfo.update_available) {
+            showUpdateNotification(updateInfo);
+        }
+    } catch (error) {
+        console.error('Error al verificar actualizaciones:', error);
+    }
+}
+
+function showUpdateNotification(updateInfo) {
+    const notification = document.createElement('div');
+    notification.className = 'update-notification';
+    notification.innerHTML = `
+        <div class="update-notification-content">
+            <div class="update-header">
+                <i class="fas fa-arrow-up"></i>
+                <h3>Actualización Disponible</h3>
+            </div>
+            <p>Versión ${updateInfo.latest_version} está disponible (tienes ${updateInfo.current_version})</p>
+            <div class="update-actions">
+                <button class="btn btn-primary" onclick="performUpdate()">Actualizar Ahora</button>
+                <button class="btn btn-secondary" onclick="this.closest('.update-notification').remove()">Más Tarde</button>
+            </div>
+        </div>
+    `;
+    
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--card-bg);
+        border: 1px solid var(--primary);
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 10000;
+        max-width: 400px;
+    `;
+    
+    document.body.appendChild(notification);
+}
+
+async function performUpdate() {
+    try {
+        showToast('Iniciando actualización...', 'info');
+        await api.performUpdate();
+        showToast('Actualización completada. La página se recargará.', 'success');
+        setTimeout(() => window.location.reload(), 3000);
+    } catch (error) {
+        showToast('Error al actualizar: ' + error.message, 'error');
     }
 }
 
@@ -90,6 +159,12 @@ function setupEventListeners() {
     
     // Sales
     document.getElementById('add-sale-btn').addEventListener('click', () => showSaleModal());
+    
+    // Purchases
+    document.getElementById('add-purchase-btn').addEventListener('click', () => showPurchaseModal());
+    
+    // Contacts
+    document.getElementById('add-contact-btn').addEventListener('click', () => showContactModal());
     
     // Categories
     document.getElementById('add-category-btn').addEventListener('click', () => showCategoryModal());
@@ -191,6 +266,8 @@ function navigateTo(page) {
         'dashboard': 'Dashboard',
         'items': 'Artículos',
         'sales': 'Ventas',
+        'purchases': 'Compras',
+        'contacts': 'Contactos',
         'locations': 'Ubicaciones',
         'categories': 'Categorías',
         'qr-scanner': 'Escanear QR',
@@ -211,6 +288,12 @@ function navigateTo(page) {
             break;
         case 'sales':
             loadSales();
+            break;
+        case 'purchases':
+            loadPurchases();
+            break;
+        case 'contacts':
+            loadContacts();
             break;
         case 'locations':
             loadLocationsList();
@@ -601,7 +684,7 @@ function displaySales(sales) {
     const tbody = document.getElementById('sales-tbody');
     
     if (sales.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No hay ventas registradas</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No hay ventas registradas</td></tr>';
         return;
     }
     
@@ -612,8 +695,101 @@ function displaySales(sales) {
             <td>${sale.quantity}</td>
             <td>€${sale.unit_price.toFixed(2)}</td>
             <td><strong>€${sale.total_price.toFixed(2)}</strong></td>
+            <td>${sale.platform || 'N/A'}</td>
             <td>${sale.buyer_name || 'N/A'}</td>
         </tr>
+    `).join('');
+}
+
+// ========================================
+// COMPRAS
+// ========================================
+
+async function loadPurchases() {
+    try {
+        const purchases = await api.getPurchases();
+        displayPurchases(purchases);
+    } catch (error) {
+        showToast('Error al cargar compras', 'error');
+    }
+}
+
+function displayPurchases(purchases) {
+    const tbody = document.getElementById('purchases-tbody');
+    
+    if (purchases.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No hay compras registradas</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = purchases.map(purchase => `
+        <tr>
+            <td>${new Date(purchase.purchase_date).toLocaleDateString()}</td>
+            <td>${purchase.item_name}</td>
+            <td>${purchase.quantity}</td>
+            <td>€${purchase.unit_price.toFixed(2)}</td>
+            <td><strong>€${purchase.total_price.toFixed(2)}</strong></td>
+            <td>${purchase.platform || 'N/A'}</td>
+            <td>${purchase.vendor_name || 'N/A'}</td>
+        </tr>
+    `).join('');
+}
+
+// ========================================
+// CONTACTOS
+// ========================================
+
+async function loadContacts() {
+    try {
+        const contacts = await api.getContacts();
+        displayContacts(contacts);
+    } catch (error) {
+        showToast('Error al cargar contactos', 'error');
+    }
+}
+
+function displayContacts(contacts) {
+    const container = document.getElementById('contacts-list');
+    
+    if (contacts.length === 0) {
+        container.innerHTML = '<p class="text-center text-muted">No hay contactos registrados</p>';
+        return;
+    }
+    
+    container.innerHTML = contacts.map(contact => `
+        <div class="card">
+            <div class="card-header">
+                <h3>
+                    <i class="fas fa-${contact.type === 'customer' ? 'user' : 'store'}"></i>
+                    ${contact.first_name} ${contact.last_name || ''}
+                </h3>
+                <span class="badge badge-${contact.type === 'customer' ? 'primary' : 'success'}">
+                    ${contact.type === 'customer' ? 'Cliente' : 'Proveedor'}
+                </span>
+            </div>
+            <div class="card-body">
+                ${contact.company ? `<p><strong>Empresa:</strong> ${contact.company}</p>` : ''}
+                ${contact.email ? `<p><strong>Email:</strong> ${contact.email}</p>` : ''}
+                ${contact.phone ? `<p><strong>Teléfono:</strong> ${contact.phone}</p>` : ''}
+                ${contact.mobile ? `<p><strong>Móvil:</strong> ${contact.mobile}</p>` : ''}
+                ${contact.address ? `<p><strong>Dirección:</strong> ${contact.address}</p>` : ''}
+                ${contact.city ? `<p><strong>Ciudad:</strong> ${contact.city}</p>` : ''}
+                ${contact.postal_code ? `<p><strong>CP:</strong> ${contact.postal_code}</p>` : ''}
+                <div class="card-actions">
+                    <button class="btn btn-sm" onclick="editContact(${contact.id})">
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteContact(${contact.id})">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                    ${contact.qr_code ? `
+                        <button class="btn btn-sm" onclick="viewContactQR(${contact.id})">
+                            <i class="fas fa-qrcode"></i> Ver QR
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        </div>
     `).join('');
 }
 
@@ -652,6 +828,10 @@ function showSaleModal() {
             <div class="form-group">
                 <label>Fecha de Venta</label>
                 <input type="date" name="sale_date" value="${new Date().toISOString().split('T')[0]}">
+            </div>
+            <div class="form-group">
+                <label>Plataforma</label>
+                <input type="text" name="platform" placeholder="Amazon, eBay, Tienda física...">
             </div>
             <div class="form-group">
                 <label>Método de Pago</label>
@@ -697,6 +877,235 @@ async function saveSale(form) {
         loadDashboard();
     } catch (error) {
         showToast(error.message, 'error');
+    }
+}
+
+// ========================================
+// MODAL DE COMPRA
+// ========================================
+
+function showPurchaseModal() {
+    const modalBody = `
+        <form id="purchase-form">
+            <div class="form-group">
+                <label>Artículo *</label>
+                <select name="item_id" required>
+                    <option value="">Seleccionar artículo</option>
+                    ${items.map(item => 
+                        `<option value="${item.id}">${item.name}</option>`
+                    ).join('')}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Cantidad *</label>
+                <input type="number" name="quantity" min="1" value="1" required>
+            </div>
+            <div class="form-group">
+                <label>Precio Unitario *</label>
+                <input type="number" name="unit_price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label>Vendedor</label>
+                <input type="text" name="vendor_name">
+            </div>
+            <div class="form-group">
+                <label>Email del Vendedor</label>
+                <input type="email" name="vendor_email">
+            </div>
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" name="vendor_phone">
+            </div>
+            <div class="form-group">
+                <label>Fecha de Compra</label>
+                <input type="date" name="purchase_date" value="${new Date().toISOString().split('T')[0]}">
+            </div>
+            <div class="form-group">
+                <label>Plataforma</label>
+                <input type="text" name="platform" placeholder="Amazon, eBay, Proveedor mayorista...">
+            </div>
+            <div class="form-group">
+                <label>Método de Pago</label>
+                <select name="payment_method">
+                    <option value="efectivo">Efectivo</option>
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="transferencia">Transferencia</option>
+                    <option value="paypal">PayPal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Notas</label>
+                <textarea name="notes" rows="3"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Registrar Compra</button>
+            </div>
+        </form>
+    `;
+    
+    showModal('Nueva Compra', modalBody);
+    
+    document.getElementById('purchase-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await savePurchase(e.target);
+    });
+}
+
+async function savePurchase(form) {
+    const formData = new FormData(form);
+    const purchase = Object.fromEntries(formData);
+    
+    purchase.quantity = parseInt(purchase.quantity);
+    purchase.unit_price = parseFloat(purchase.unit_price);
+    
+    try {
+        await api.createPurchase(purchase);
+        showToast('Compra registrada exitosamente', 'success');
+        closeModal();
+        loadPurchases();
+        loadItems();
+        loadDashboard();
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+}
+
+// ========================================
+// MODAL DE CONTACTO
+// ========================================
+
+function showContactModal(contact = null) {
+    const isEdit = contact !== null;
+    const modalBody = `
+        <form id="contact-form">
+            <div class="form-group">
+                <label>Tipo *</label>
+                <select name="type" required>
+                    <option value="customer" ${contact?.type === 'customer' ? 'selected' : ''}>Cliente</option>
+                    <option value="vendor" ${contact?.type === 'vendor' ? 'selected' : ''}>Proveedor</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nombre *</label>
+                <input type="text" name="first_name" value="${contact?.first_name || ''}" required>
+            </div>
+            <div class="form-group">
+                <label>Apellidos</label>
+                <input type="text" name="last_name" value="${contact?.last_name || ''}">
+            </div>
+            <div class="form-group">
+                <label>Empresa</label>
+                <input type="text" name="company" value="${contact?.company || ''}">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="${contact?.email || ''}">
+            </div>
+            <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" name="phone" value="${contact?.phone || ''}">
+            </div>
+            <div class="form-group">
+                <label>Móvil</label>
+                <input type="text" name="mobile" value="${contact?.mobile || ''}">
+            </div>
+            <div class="form-group">
+                <label>Dirección</label>
+                <input type="text" name="address" value="${contact?.address || ''}">
+            </div>
+            <div class="form-group">
+                <label>Ciudad</label>
+                <input type="text" name="city" value="${contact?.city || ''}">
+            </div>
+            <div class="form-group">
+                <label>Provincia</label>
+                <input type="text" name="province" value="${contact?.province || ''}">
+            </div>
+            <div class="form-group">
+                <label>Código Postal</label>
+                <input type="text" name="postal_code" value="${contact?.postal_code || ''}">
+            </div>
+            <div class="form-group">
+                <label>País</label>
+                <input type="text" name="country" value="${contact?.country || 'España'}">
+            </div>
+            <div class="form-group">
+                <label>Notas</label>
+                <textarea name="notes" rows="3">${contact?.notes || ''}</textarea>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">${isEdit ? 'Guardar Cambios' : 'Crear Contacto'}</button>
+            </div>
+        </form>
+    `;
+    
+    showModal(isEdit ? 'Editar Contacto' : 'Nuevo Contacto', modalBody);
+    
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const contactData = Object.fromEntries(formData);
+        
+        try {
+            if (isEdit) {
+                await api.updateContact(contact.id, contactData);
+                showToast('Contacto actualizado exitosamente', 'success');
+            } else {
+                await api.createContact(contactData);
+                showToast('Contacto creado exitosamente', 'success');
+            }
+            closeModal();
+            loadContacts();
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    });
+}
+
+async function editContact(id) {
+    try {
+        const contact = await api.getContact(id);
+        showContactModal(contact);
+    } catch (error) {
+        showToast('Error al cargar contacto', 'error');
+    }
+}
+
+async function deleteContact(id) {
+    if (!confirm('¿Estás seguro de que quieres eliminar este contacto?')) {
+        return;
+    }
+    
+    try {
+        await api.deleteContact(id);
+        showToast('Contacto eliminado exitosamente', 'success');
+        loadContacts();
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+}
+
+function viewContactQR(id) {
+    try {
+        const contact = contacts.find(c => c.id === id);
+        if (contact && contact.qr_code) {
+            showModal('Código QR del Contacto', `
+                <div style="text-align: center; padding: 20px;">
+                    <h3>${contact.first_name} ${contact.last_name || ''}</h3>
+                    ${contact.company ? `<p>${contact.company}</p>` : ''}
+                    <img src="${contact.qr_code}" alt="QR Code" style="max-width: 300px; margin: 20px 0;">
+                    <div class="form-actions">
+                        <button class="btn btn-primary" onclick="downloadQR('${contact.qr_code}', 'contacto_${contact.id}.png')">
+                            <i class="fas fa-download"></i> Descargar QR
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+    } catch (error) {
+        showToast('Error al mostrar QR', 'error');
     }
 }
 
