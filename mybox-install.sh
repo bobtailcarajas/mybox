@@ -445,12 +445,17 @@ function ask_vm_or_lxc() {
 function create_vm() {
   msg_info "Creating Virtual Machine"
   
+  # Si SD está vacío, usar local-lvm por defecto
+  if [[ -z "$SD" ]]; then
+    SD="local-lvm"
+  fi
+  
   # Crear la VM usando qm
   qm create $CT_ID --name $HN --memory $RAM_SIZE --cores $CORE_COUNT \
     --net0 virtio,bridge=$BRG${MAC}${VLAN} --scsihw virtio-scsi-pci --ostype l26
   
   # Añadir disco
-  qm set $CT_ID --scsi0 $SD:$DISK_SIZE,discard=on,ssd=1
+  qm set $CT_ID --scsi0 ${SD}:${DISK_SIZE},discard=on,ssd=1
   
   # Configurar cloud-init
   cat > /tmp/cloud-init-${CT_ID}.txt << EOF
@@ -503,6 +508,11 @@ EOF
 function create_lxc() {
   msg_info "Creating Container"
   
+  # Si SD está vacío, usar local-lvm por defecto
+  if [[ -z "$SD" ]]; then
+    SD="local-lvm"
+  fi
+  
   # Descargar plantilla si no existe
   TEMPLATE="/var/lib/vz/template/cache/${var_os}-${var_version}-standard_12.7-1_amd64.tar.zst"
   if [[ ! -f "$TEMPLATE" ]]; then
@@ -519,7 +529,7 @@ function create_lxc() {
     --cores $CORE_COUNT \
     --memory $RAM_SIZE \
     --swap 512 \
-    --rootfs $SD:$DISK_SIZE \
+    --rootfs ${SD}:${DISK_SIZE} \
     --net0 name=eth0,bridge=$BRG,ip=$NET${GATE}${MTU}${MAC}${VLAN} \
     --onboot 1 \
     --features nesting=1 \
