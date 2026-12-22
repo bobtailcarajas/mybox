@@ -406,6 +406,28 @@ function advanced_settings() {
   fi
 }
 
+# Función para calcular el siguiente ID disponible
+function get_nextid() {
+  if command -v pct >/dev/null 2>&1; then
+    NEXTID=$(pct list | tail -n +2 | cut -f1 | sort -nr | head -n1)
+    if [[ -z "$NEXTID" ]]; then
+      NEXTID=100
+    else
+      NEXTID=$((NEXTID + 1))
+    fi
+  elif command -v qm >/dev/null 2>&1; then
+    NEXTID=$(qm list | tail -n +2 | cut -f1 | sort -nr | head -n1)
+    if [[ -z "$NEXTID" ]]; then
+      NEXTID=100
+    else
+      NEXTID=$((NEXTID + 1))
+    fi
+  else
+    NEXTID=100
+  fi
+  echo "$NEXTID"
+}
+
 # Función para preguntar si quiere VM o LXC
 function ask_vm_or_lxc() {
   if whiptail --backtitle "Proxmox VE Helper Scripts" --title "${APP} Installation" --yesno "Would you like to create a Virtual Machine (VM) or a Container (LXC)?\n\nYES = Virtual Machine (VM)\nNO = Container (LXC)" 12 70; then
@@ -580,6 +602,9 @@ function start() {
       echo -e "⚠  User exited script \n"
       exit
     fi
+    
+    # Calcular NEXTID antes de cualquier uso
+    NEXTID=$(get_nextid)
     
     # Preguntar si quiere VM o LXC
     ask_vm_or_lxc
