@@ -1,0 +1,281 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           MyBox v1.1.0                                       ║
+║                    Instalador Interactivo VM/LXC                            ║
+║                         22 de Diciembre de 2024                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+🚀 NOVEDADES PRINCIPALES
+========================
+
+✅ Instalador interactivo estilo Proxmox Helper Scripts
+✅ Selección entre Máquina Virtual (VM) o Contenedor (LXC)
+✅ Menús gráficos en consola (whiptail)
+✅ Configuración automática completa
+✅ Menú de gestión integrado
+✅ Scripts de respaldo y actualización automática
+
+📦 ARCHIVOS NUEVOS
+==================
+
+1. mybox-install.sh
+   └─ Instalador principal interactivo
+   └─ Se ejecuta en la consola del servidor Proxmox
+   └─ Pregunta si quiere VM o LXC
+   └─ Guía paso a paso con whiptail
+
+2. install/mybox-install.sh
+   └─ Instalador específico para contenedor/VM
+   └─ Se ejecuta dentro del contenedor/VM creado
+   └─ Instala todas las dependencias
+   └─ Configura el servicio systemd
+
+3. install/mybox-install.func
+   └─ Funciones de instalación para MyBox
+   └─ Menú de gestión integrado
+   └─ Cambio de contraseña de admin
+   └─ Verificación de dependencias
+
+4. GUIA-INSTALACION-V1.1.md
+   └─ Guía de instalación completa
+   └─ Comparación VM vs LXC
+   └─ Solución de problemas
+   └─ Configuración avanzada
+
+🔄 FLUJO DE INSTALACIÓN
+=======================
+
+1. Usuario ejecuta en consola Proxmox:
+   bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
+
+2. El instalador pregunta:
+   ┌─────────────────────────────────────────────────────────────────┐
+   │ Would you like to create a Virtual Machine (VM) or a Container? │
+   │                                                                 │
+   │ YES = Virtual Machine (VM)                                     │
+   │ NO  = Container (LXC)                                          │
+   └─────────────────────────────────────────────────────────────────┘
+
+3. Si elige VM:
+   └─ Crea VM Debian 12 con cloud-init
+   └─ Configura red, disco, CPU, RAM
+   └─ Instala MyBox automáticamente
+
+4. Si elige LXC:
+   └─ Crea contenedor Debian 12
+   └─ Configura red, disco, CPU, RAM
+   └─ Instala MyBox automáticamente
+
+5. Proceso de instalación (automático):
+   └─ Instala dependencias (curl, git, wget, etc.)
+   └─ Instala Node.js 18
+   └─ Crea usuario mybox
+   └─ Clona repositorio desde GitHub
+   └─ Instala dependencias npm
+   └─ Configura variables de entorno
+   └─ Inicializa base de datos
+   └─ Crea servicio systemd
+   └─ Configura firewall
+   └─ Crea scripts de gestión
+   └─ Inicia servicio
+
+🎯 VM vs LXC: ¿CUÁL ELEGIR?
+============================
+
+LXC (Recomendado):
+┌─────────────────────────────────────────────────────────────────┐
+│ ✅ Menor uso de recursos                                        │
+│ ✅ Inicio más rápido                                            │
+│ ✅ Ideal para MyBox                                             │
+│ ✅ Suficiente para la mayoría de casos de uso                  │
+│ ✅ RAM: 2 GB mínimo                                             │
+│ ✅ Disco: 8 GB mínimo                                           │
+│ ✅ CPU: 2 núcleos mínimo                                        │
+└─────────────────────────────────────────────────────────────────┘
+
+VM:
+┌─────────────────────────────────────────────────────────────────┐
+│ ✅ Mayor aislamiento                                             │
+│ ✅ Mejor para entornos de producción críticos                   │
+│ ✅ Mayor uso de recursos (más RAM/CPU)                          │
+│ ✅ Más tiempo de instalación                                    │
+│ ✅ RAM: 4 GB mínimo (recomendado)                               │
+│ ✅ Disco: 16 GB mínimo                                          │
+│ ✅ CPU: 2 núcleos mínimo                                        │
+└─────────────────────────────────────────────────────────────────┘
+
+🔧 SCRIPTS AUTOMÁTICOS
+======================
+
+1. /usr/local/bin/mybox-backup
+   └─ Respaldo automático de la base de datos
+   └─ Se ejecuta diariamente a las 2:00 AM
+   └─ Mantiene los últimos 7 respaldos
+   └─ Guarda en /var/lib/mybox/backups/
+
+2. /usr/local/bin/mybox-update
+   └─ Actualiza MyBox desde GitHub
+   └─ Reinstala dependencias
+   └─ Reinicia el servicio
+
+3. /usr/local/bin/mybox-menu
+   └─ Menú de gestión integrado
+   └─ Ver estado del servicio
+   └─ Ver logs del servicio
+   └─ Reiniciar servicio
+   └─ Crear respaldo manual
+   └─ Actualizar aplicación
+   └─ Cambiar contraseña de admin
+
+📋 MENÚ DE GESTIÓN
+==================
+
+Al ejecutar /usr/local/bin/mybox-menu:
+
+┌─────────────────────────────────────────────────────────────────┐
+│ Proxmox VE Helper Scripts - MyBox                               │
+│ Management Menu                                                 │
+│                                                                 │
+│ Choose an option:                                               │
+│                                                                 │
+│ 1. View service status                                         │
+│ 2. View service logs                                           │
+│ 3. Restart service                                             │
+│ 4. Create backup                                               │
+│ 5. Update application                                          │
+│ 6. Change admin password                                       │
+│ 7. Exit                                                        │
+└─────────────────────────────────────────────────────────────────┘
+
+🌐 ACCESO A LA APLICACIÓN
+=========================
+
+URL: http://[IP-DEL-CONTENEDOR-VM]:3000
+Usuario: admin
+Contraseña: admin123
+
+⚠️  Importante: Cambia la contraseña después del primer login.
+
+📊 REQUISITOS DEL SISTEMA
+=========================
+
+Para el Servidor Proxmox:
+┌─────────────────────────────────────────────────────────────────┐
+│ • Proxmox VE 7.x o superior                                     │
+│ • Acceso root al servidor                                       │
+│ • Conexión a internet                                           │
+└─────────────────────────────────────────────────────────────────┘
+
+Para la Aplicación (LXC):
+┌─────────────────────────────────────────────────────────────────┐
+│ • RAM: 2 GB mínimo                                              │
+│ • Disco: 8 GB mínimo                                            │
+│ • CPU: 2 núcleos mínimo                                         │
+│ • Node.js 18 (instalado automáticamente)                        │
+└─────────────────────────────────────────────────────────────────┘
+
+Para la Aplicación (VM):
+┌─────────────────────────────────────────────────────────────────┐
+│ • RAM: 4 GB mínimo (recomendado)                                │
+│ • Disco: 16 GB mínimo                                           │
+│ • CPU: 2 núcleos mínimo                                         │
+│ • Node.js 18 (instalado automáticamente)                        │
+└─────────────────────────────────────────────────────────────────┘
+
+🔄 ACTUALIZACIONES
+==================
+
+Opción 1: Desde el menú de gestión
+┌─────────────────────────────────────────────────────────────────┐
+│ /usr/local/bin/mybox-menu                                       │
+│ Opción 5: Update application                                    │
+└─────────────────────────────────────────────────────────────────┘
+
+Opción 2: Manual
+┌─────────────────────────────────────────────────────────────────┐
+│ cd /opt/mybox                                                   │
+│ git fetch --all                                                 │
+│ git reset --hard origin/main                                    │
+│ npm install --production                                        │
+│ systemctl restart mybox                                         │
+└─────────────────────────────────────────────────────────────────┘
+
+🐛 SOLUCIÓN DE PROBLEMAS
+========================
+
+El servicio no inicia:
+┌─────────────────────────────────────────────────────────────────┐
+│ journalctl -u mybox -n 50                                       │
+│ ls -la /opt/mybox                                               │
+│ ls -la /var/lib/mybox                                           │
+│ systemctl restart mybox                                         │
+└─────────────────────────────────────────────────────────────────┘
+
+Problemas de red:
+┌─────────────────────────────────────────────────────────────────┐
+│ LXC: pct exec [ID] ip a s dev eth0                             │
+│ VM:  qm guest exec [ID] -- hostname -I                         │
+│ Firewall: ufw status                                            │
+└─────────────────────────────────────────────────────────────────┘
+
+Restablecer contraseña:
+┌─────────────────────────────────────────────────────────────────┐
+│ /usr/local/bin/mybox-menu                                       │
+│ Opción 6: Change admin password                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+📚 DOCUMENTACIÓN
+================
+
+• README.md - Documentación principal
+• GUIA-INSTALACION-V1.1.md - Guía de instalación completa
+• VERSION-HISTORY.md - Historial de versiones
+• CHANGELOG.md - Registro de cambios
+• CONTRIBUTING.md - Guía de contribución
+• RELEASING.md - Proceso de release
+
+🔗 ENLACES
+==========
+
+Repositorio: https://github.com/bobtailcarajas/mybox
+Release v1.1.0: https://github.com/bobtailcarajas/mybox/releases/tag/v1.1.0
+Issues: https://github.com/bobtailcarajas/mybox/issues
+
+📝 CAMBIOS EN ESTÁ VERSION
+==========================
+
+Agregado:
+✨ Instalador interactivo estilo Proxmox Helper Scripts
+✨ Selección entre VM y LXC
+✨ Menús gráficos en consola (whiptail)
+✨ Menú de gestión integrado
+✨ Scripts de respaldo automático
+✨ Scripts de actualización automática
+✨ Configuración automática de firewall
+✨ Logs rotados automáticamente
+✨ Instalación automática de Node.js 18
+✨ Usuario dedicado mybox
+✨ Variables de entorno configuradas automáticamente
+
+Cambiado:
+🔧 Instalador mejorado con interfaz gráfica
+🔧 Proceso de instalación más robusto
+🔧 Configuración más completa del contenedor/VM
+🔧 Documentación actualizada
+
+Mejorado:
+🚀 Instalación más intuitiva paso a paso
+🚀 Mejor experiencia de usuario en consola
+🚀 Configuración automática completa
+🚀 Gestión simplificada del servicio
+
+Corregido:
+🐛 Problema de credenciales en clone de GitHub
+🐛 Ruta del repositorio en scripts
+🐛 Validación de dependencias
+
+═══════════════════════════════════════════════════════════════════════════════
+
+ INSTALACIÓN RÁPIDA:
+ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
+
+═══════════════════════════════════════════════════════════════════════════════
