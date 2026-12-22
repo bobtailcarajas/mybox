@@ -13,10 +13,9 @@ DGN="\e[32m"
 BGN="\e[4;92m"
 CL="\e[0m"
 
-# Actualizar sistema
+# Actualizar sistema (solo índices, no upgrade completo para no consumir muchos recursos)
 msg_info "Updating system"
 apt-get update -qq
-apt-get upgrade -y -qq
 msg_ok "System updated"
 
 # Instalar dependencias básicas
