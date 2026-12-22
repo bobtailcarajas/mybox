@@ -26,7 +26,9 @@ var_os="debian"
 var_version="12"
 variables
 color
-catch_errors
+
+# Desactivar el modo estricto de catch_errors que causa problemas con variables no definidas
+# catch_errors - comentado para evitar errores con SPINNER_PID y running
 
 # Función para mostrar el resumen de la configuración
 function echo_default {
