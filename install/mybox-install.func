@@ -1,0 +1,229 @@
+#!/usr/bin/env bash
+# Funciones específicas para MyBox
+# Basado en el patrón de Proxmox Helper Scripts
+# License: MIT
+
+# Colores (si no están definidos por build.func)
+if [[ -z "$BL" ]]; then
+  BL='\e[1;34m'
+  DGN='\e[0;36m'
+  GN='\e[0;32m'
+  RD='\e[0;31m'
+  YW='\e[0;33m'
+  CL='\e[0m'
+fi
+
+# Función para mostrar la configuración por defecto del contenedor
+show_default_settings() {
+  echo -e "${DGN}Using Container:${CL}"
+  echo -e "${DGN}  Container ID: ${BGN}${CT_ID}${CL}"
+  echo -e "${DGN}  Hostname: ${BGN}${HN}${CL}"
+  echo -e "${DGN}  Disk Size: ${BGN}${DISK_SIZE}${CL}GB"
+  echo -e "${DGN}  CPU Cores: ${BGN}${CORE_COUNT}${CL}"
+  echo -e "${DGN}  RAM: ${BGN}${RAM_SIZE}${CL}MB"
+  echo -e "${DGN}  Bridge: ${BGN}${BRG}${CL}"
+  echo -e "${DGN}  Network: ${BGN}${NET}${CL}"
+  echo -e "${DGN}  Gateway: ${BGN}${GATE:-Default}${CL}"
+  echo -e "${BL}Creating a ${APP} LXC using the above settings${CL}"
+}
+
+# Función para mostrar la configuración por defecto de la VM
+show_default_vm_settings() {
+  echo -e "${DGN}Using Virtual Machine:${CL}"
+  echo -e "${DGN}  VM ID: ${BGN}${VM_ID}${CL}"
+  echo -e "${DGN}  Hostname: ${BGN}${VM_NAME}${CL}"
+  echo -e "${DGN}  Disk Size: ${BGN}${VM_DISK}${CL}GB"
+  echo -e "${DGN}  CPU Cores: ${BGN}${VM_CPU}${CL}"
+  echo -e "${DGN}  RAM: ${BGN}${VM_RAM}${CL}MB"
+  echo -e "${DGN}  OS: ${BGN}${VM_OS} ${VM_VERSION}${CL}"
+  echo -e "${DGN}  Bridge: ${BGN}${VM_BRIDGE}${CL}"
+  echo -e "${DGN}  Network: ${BGN}${VM_NETWORK}${CL}"
+  echo -e "${BL}Creating a ${APP} VM using the above settings${CL}"
+}
+
+# Función para verificar si MyBox ya está instalado
+is_mybox_installed() {
+  [[ -d /opt/mybox ]] && [[ -f /etc/systemd/system/mybox.service ]]
+}
+
+# Función para mostrar información del contenedor/VM creado
+show_access_info() {
+  local type=$1  # "lxc" o "vm"
+  local id=$2
+  
+  if [[ "$type" == "lxc" ]]; then
+    local ip=$(pct exec "$id" ip a s dev eth0 | awk '/inet / {print $2}' | cut -d/ -f1)
+    echo -e "\n${GN}✓${CL} ${APP} LXC created successfully!"
+    echo -e "${GN}✓${CL} Container ID: ${BL}$id${CL}"
+    echo -e "${GN}✓${CL} Hostname: ${BL}$HN${CL}"
+    echo -e "${GN}✓${CL} IP Address: ${BL}$ip${CL}"
+    echo -e "${GN}✓${CL} Access URL: ${BL}http://$ip:3000${CL}"
+  else
+    local ip=$(qm guest exec "$id" -- hostname -I | awk '{print $1}')
+    echo -e "\n${GN}✓${CL} ${APP} VM created successfully!"
+    echo -e "${GN}✓${CL} VM ID: ${BL}$id${CL}"
+    echo -e "${GN}✓${CL} Hostname: ${BL}$VM_NAME${CL}"
+    echo -e "${GN}✓${CL} IP Address: ${BL}$ip${CL}"
+    echo -e "${GN}✓${CL} Access URL: ${BL}http://$ip:3000${CL}"
+  fi
+  
+  echo -e "${GN}✓${CL} Default login: ${BL}admin / admin123${CL}"
+  echo -e "\n${YW}⚠ Important: Change the default password after first login!${CL}"
+}
+
+# Función para mostrar el menú de gestión
+show_management_menu() {
+  while true; do
+    choice=$(whiptail --backtitle "Proxmox VE Helper Scripts - ${APP}" \
+      --title "Management Menu" \
+      --menu "Choose an option:" 15 60 7 \
+      "1" "View service status" \
+      "2" "View service logs" \
+      "3" "Restart service" \
+      "4" "Create backup" \
+      "5" "Update application" \
+      "6" "Change admin password" \
+      "7" "Exit" \
+      3>&1 1>&2 2>&3)
+    
+    case $choice in
+      1)
+        systemctl status mybox --no-pager
+        read -p "Press Enter to continue..."
+        ;;
+      2)
+        journalctl -u mybox -f --no-pager
+        ;;
+      3)
+        systemctl restart mybox
+        msg_ok "Service restarted"
+        read -p "Press Enter to continue..."
+        ;;
+      4)
+        /usr/local/bin/mybox-backup
+        msg_ok "Backup created"
+        read -p "Press Enter to continue..."
+        ;;
+      5)
+        /usr/local/bin/mybox-update
+        read -p "Press Enter to continue..."
+        ;;
+      6)
+        change_admin_password
+        ;;
+      7)
+        exit 0
+        ;;
+      *)
+        msg_error "Invalid option"
+        ;;
+    esac
+  done
+}
+
+# Función para cambiar la contraseña de admin
+change_admin_password() {
+  msg_info "Changing admin password"
+  
+  read -s -p "Enter new password: " new_password
+  echo
+  read -s -p "Confirm new password: " confirm_password
+  echo
+  
+  if [ "$new_password" != "$confirm_password" ]; then
+    msg_error "Passwords do not match"
+    return 1
+  fi
+  
+  if [ ${#new_password} -lt 6 ]; then
+    msg_error "Password must be at least 6 characters long"
+    return 1
+  fi
+  
+  # Usar Node.js para actualizar la contraseña
+  cd /opt/mybox
+  
+  # Escapar comillas en la contraseña para SQL
+  escaped_password=$(echo "$new_password" | sed "s/'/''/g")
+  
+  node -e "
+    const bcrypt = require('bcryptjs');
+    const sqlite3 = require('sqlite3').verbose();
+    const db = new sqlite3.Database('/var/lib/mybox/mybox.db');
+    
+    const hashedPassword = bcrypt.hashSync('${escaped_password}', 10);
+    
+    db.run('UPDATE users SET password = ? WHERE username = ?', [hashedPassword, 'admin'], (err) => {
+      if (err) {
+        console.error('Error updating password:', err.message);
+        process.exit(1);
+      }
+      console.log('Password updated successfully');
+      db.close();
+    });
+  "
+  
+  if [ $? -eq 0 ]; then
+    msg_ok "Admin password changed successfully"
+    systemctl restart mybox
+  else
+    msg_error "Failed to change admin password"
+  fi
+}
+
+# Función para mostrar el estado del servicio
+show_service_status() {
+  if systemctl is-active --quiet mybox; then
+    echo -e "${GN}✓${CL} ${APP} service is ${GN}running${CL}"
+  else
+    echo -e "${RD}✗${CL} ${APP} service is ${RD}stopped${CL}"
+  fi
+}
+
+# Función para mostrar información del sistema
+show_system_info() {
+  echo -e "${BL}System Information:${CL}"
+  echo -e "  ${DGN}OS:${CL} $(lsb_release -d | cut -f2)"
+  echo -e "  ${DGN}Node.js:${CL} $(node --version)"
+  echo -e "  ${DGN}npm:${CL} $(npm --version)"
+  echo -e "  ${DGN}RAM:${CL} $(free -h | awk '/^Mem/ {print $2}')"
+  echo -e "  ${DGN}Disk:${CL} $(df -h / | awk 'NR==2 {print $2}')"
+  echo -e "  ${DGN}Uptime:${CL} $(uptime -p)"
+}
+
+# Función para verificar dependencias
+check_dependencies() {
+  local missing=()
+  
+  command -v node &>/dev/null || missing+=("Node.js")
+  command -v npm &>/dev/null || missing+=("npm")
+  command -v git &>/dev/null || missing+=("git")
+  
+  if [ ${#missing[@]} -gt 0 ]; then
+    msg_error "Missing dependencies: ${missing[*]}"
+    return 1
+  fi
+  
+  return 0
+}
+
+# Función para mostrar el progreso de instalación
+show_installation_progress() {
+  local steps=(
+    "Installing dependencies"
+    "Installing Node.js"
+    "Setting up directories"
+    "Downloading MyBox"
+    "Installing npm packages"
+    "Configuring environment"
+    "Initializing database"
+    "Creating systemd service"
+    "Starting service"
+  )
+  
+  echo -e "${BL}Installation Steps:${CL}"
+  for i in "${!steps[@]}"; do
+    echo -e "  ${DGN}$((i+1)).${CL} ${steps[$i]}"
+  done
+  echo
+}

@@ -1,6 +1,6 @@
 # MyBox - Sistema de Gestión de Inventario
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/tu-usuario/mybox/releases)
+[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/bobtailcarajas/mybox/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Proxmox](https://img.shields.io/badge/Proxmox-Compatible-orange.svg)](https://www.proxmox.com/)
 
@@ -8,17 +8,27 @@ Aplicación web completa para la gestión de inventario con códigos QR, diseña
 
 ## 🚀 Instalación Rápida en Proxmox
 
-```bash
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/tu-usuario/mybox/main/mybox-install.sh)"
-```
-
-O descarga el script directamente:
+**Instalador interactivo estilo Proxmox Helper Scripts:**
 
 ```bash
-wget https://raw.githubusercontent.com/tu-usuario/mybox/main/mybox-install.sh
-chmod +x mybox-install.sh
-sudo ./mybox-install.sh
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
 ```
+
+**El instalador te guiará paso a paso:**
+- ✅ Configuración por defecto o avanzada
+- ✅ Elección de ID, hostname, disco, RAM, CPU
+- ✅ Configuración de red (IP estática o DHCP)
+- ✅ Menú de gestión integrado después de la instalación
+
+### 🎯 Novedades en v1.1.0
+
+- ✨ **Instalador interactivo** con menús whiptail
+- ✨ **Menú de gestión** integrado en el contenedor
+- ✨ **Respaldo automático** diario
+- ✨ **Actualización automática** con un comando
+- ✨ **Cambio de contraseña** desde el menú
+
+[Ver guía completa de instalación →](GUIA-INSTALACION-V1.1.md)
 
 ## 📦 Características
 

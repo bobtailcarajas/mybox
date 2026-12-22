@@ -4,8 +4,107 @@ Este documento registra el historial completo de versiones del proyecto MyBox.
 
 ## 📋 Índice de Versiones
 
+- [v1.1.0](#v110---2024-12-22) - Instalador interactivo con VM/LXC
 - [v1.0.0](#v100---2024-12-22) - Versión inicial
 - [Próximas versiones](#próximas-versiones) - Roadmap
+
+---
+
+## v1.1.0 - 2024-12-22
+
+### 🚀 Instalador Interactivo con VM/LXC
+
+**Fecha de lanzamiento:** 22 de Diciembre de 2024
+
+**Novedades Principales:**
+- ✨ Instalador interactivo estilo Proxmox Helper Scripts
+- ✨ Selección entre Máquina Virtual (VM) o Contenedor (LXC)
+- ✨ Menús gráficos en consola (whiptail)
+- ✨ Configuración automática completa
+- ✨ Menú de gestión integrado
+- ✨ Scripts de respaldo y actualización automática
+
+### 📦 Archivos Nuevos
+
+- `mybox-install.sh` - Instalador principal interactivo
+- `install/mybox-install.sh` - Instalador específico para contenedor/VM
+- `install/mybox-install.func` - Funciones de instalación para MyBox
+- `GUIA-INSTALACION-V1.1.md` - Guía de instalación actualizada
+
+### 🔧 Características del Instalador
+
+#### Selección de Tipo de Instalación
+- **VM (Máquina Virtual)**: Debian 12 completa con cloud-init
+- **LXC (Contenedor)**: Contenedor ligero Debian 12 (recomendado)
+
+#### Proceso de Instalación
+1. Preguntar si quiere VM o LXC
+2. Mostrar configuración por defecto
+3. Confirmar creación
+4. Instalar automáticamente MyBox
+5. Configurar servicio systemd
+6. Configurar firewall
+7. Crear scripts de gestión
+8. Mostrar información de acceso
+
+#### Menú de Gestión Integrado
+```bash
+/usr/local/bin/mybox-menu
+```
+- Ver estado del servicio
+- Ver logs del servicio
+- Reiniciar servicio
+- Crear respaldo manual
+- Actualizar aplicación
+- Cambiar contraseña de admin
+
+### 🔄 Scripts Automáticos
+
+#### Respaldo Automático (`/usr/local/bin/mybox-backup`)
+- Se ejecuta diariamente a las 2:00 AM
+- Mantiene los últimos 7 respaldos
+- Guarda en `/var/lib/mybox/backups/`
+
+#### Actualización Automática (`/usr/local/bin/mybox-update`)
+- Actualiza desde GitHub
+- Reinstala dependencias
+- Reinicia el servicio
+
+### 📊 Requisitos de Recursos
+
+#### Para LXC (Recomendado)
+- RAM: 2 GB mínimo
+- Disco: 8 GB mínimo
+- CPU: 2 núcleos mínimo
+
+#### Para VM
+- RAM: 4 GB mínimo (recomendado)
+- Disco: 16 GB mínimo
+- CPU: 2 núcleos mínimo
+
+### 🛠️ Mejoras Técnicas
+
+- Instalación más robusta con manejo de errores
+- Configuración automática completa
+- Logs rotados automáticamente
+- Variables de entorno seguras
+- Usuario dedicado `mybox`
+- Firewall configurado automáticamente
+- Cron job para respaldos
+- Documentación actualizada
+
+### 📝 Cambios en Documentación
+
+- Nueva guía de instalación `GUIA-INSTALACION-V1.1.md`
+- README actualizado con información de VM/LXC
+- CHANGELOG actualizado
+- VERSION-HISTORY actualizado
+
+### 🐛 Correcciones
+
+- Corregido problema de credenciales en clone de GitHub
+- Corregida ruta del repositorio en scripts
+- Mejorada validación de dependencias
 
 ---
 

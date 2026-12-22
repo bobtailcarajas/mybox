@@ -5,6 +5,34 @@ Todos los cambios notables en este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2024-12-22
+
+### Agregado
+- ✨ Instalador interactivo estilo Proxmox Helper Scripts con menús whiptail
+- ✨ Script de instalación específico para contenedor LXC
+- ✨ Funciones de instalación para MyBox (`mybox-install.func`)
+- ✨ Menú de gestión integrado en el contenedor
+- ✨ Cambio de contraseña de admin desde el menú
+- ✨ Script de respaldo automático con cron job
+- ✨ Script de actualización automática
+- ✨ Configuración automática de firewall
+- ✨ Logs rotados automáticamente
+- ✨ Instalación automática de Node.js 18
+- ✨ Creación de usuario mybox dedicado
+- ✨ Variables de entorno configuradas automáticamente
+
+### Cambiado
+- 🔧 Instalador mejorado con interfaz gráfica de consola
+- 🔧 Proceso de instalación más robusto con manejo de errores
+- 🔧 Configuración más completa del contenedor
+- 🔧 Documentación actualizada con nuevas características
+
+### Mejoras
+- 🚀 Instalación más intuitiva paso a paso
+- 🚀 Mejor experiencia de usuario en consola
+- 🚀 Configuración automática completa
+- 🚀 Gestión simplificada del servicio
+
 ## [1.0.0] - 2024-12-22
 
 ### Agregado
