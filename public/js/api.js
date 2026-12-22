@@ -1,0 +1,269 @@
+// ========================================
+// API CLIENT
+// ========================================
+
+class API {
+    constructor() {
+        this.baseURL = '/api';
+        this.token = localStorage.getItem('token');
+    }
+
+    setToken(token) {
+        this.token = token;
+        localStorage.setItem('token', token);
+    }
+
+    clearToken() {
+        this.token = null;
+        localStorage.removeItem('token');
+    }
+
+    async request(endpoint, options = {}) {
+        const url = `${this.baseURL}${endpoint}`;
+        const config = {
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            },
+            ...options
+        };
+
+        if (this.token) {
+            config.headers['Authorization'] = `Bearer ${this.token}`;
+        }
+
+        try {
+            const response = await fetch(url, config);
+            
+            if (response.status === 401 || response.status === 403) {
+                this.clearToken();
+                window.location.reload();
+                throw new Error('Sesión expirada');
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Error en la solicitud');
+            }
+
+            return data;
+        } catch (error) {
+            console.error('API Error:', error);
+            throw error;
+        }
+    }
+
+    // Autenticación
+    async login(username, password) {
+        const data = await this.request('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ username, password })
+        });
+        this.setToken(data.token);
+        return data;
+    }
+
+    async getProfile() {
+        return this.request('/auth/profile');
+    }
+
+    async changePassword(currentPassword, newPassword) {
+        return this.request('/auth/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ currentPassword, newPassword })
+        });
+    }
+
+    // Artículos
+    async getItems(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/items?${queryString}`);
+    }
+
+    async getItem(id) {
+        return this.request(`/items/${id}`);
+    }
+
+    async createItem(item) {
+        return this.request('/items', {
+            method: 'POST',
+            body: JSON.stringify(item)
+        });
+    }
+
+    async updateItem(id, item) {
+        return this.request(`/items/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(item)
+        });
+    }
+
+    async deleteItem(id) {
+        return this.request(`/items/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
+    async getQRCode(id) {
+        return this.request(`/items/${id}/qr`);
+    }
+
+    async scanCode(code) {
+        return this.request('/items/scan', {
+            method: 'POST',
+            body: JSON.stringify({ code })
+        });
+    }
+
+    async getItemStats() {
+        return this.request('/items/stats/overview');
+    }
+
+    // Categorías
+    async getCategories() {
+        return this.request('/categories');
+    }
+
+    async createCategory(category) {
+        return this.request('/categories', {
+            method: 'POST',
+            body: JSON.stringify(category)
+        });
+    }
+
+    async updateCategory(id, category) {
+        return this.request(`/categories/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(category)
+        });
+    }
+
+    async deleteCategory(id) {
+        return this.request(`/categories/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
+    // Ubicaciones
+    async getLocations() {
+        return this.request('/locations');
+    }
+
+    async createLocation(location) {
+        return this.request('/locations', {
+            method: 'POST',
+            body: JSON.stringify(location)
+        });
+    }
+
+    async updateLocation(id, location) {
+        return this.request(`/locations/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(location)
+        });
+    }
+
+    async deleteLocation(id) {
+        return this.request(`/locations/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
+    // Ventas
+    async getSales(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/sales?${queryString}`);
+    }
+
+    async createSale(sale) {
+        return this.request('/sales', {
+            method: 'POST',
+            body: JSON.stringify(sale)
+        });
+    }
+
+    async getSalesStats(period = 'month') {
+        return this.request(`/sales/stats/summary?period=${period}`);
+    }
+
+    // Configuración
+    async getConfig() {
+        return this.request('/config');
+    }
+
+    async updateConfig(config) {
+        return this.request('/config', {
+            method: 'PUT',
+            body: JSON.stringify(config)
+        });
+    }
+
+    async getFieldVisibility() {
+        return this.request('/config/fields/visibility');
+    }
+
+    // Importar/Exportar
+    async exportJSON() {
+        const response = await fetch(`${this.baseURL}/import-export/export/json`, {
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            }
+        });
+        return response.blob();
+    }
+
+    async exportCSV() {
+        const response = await fetch(`${this.baseURL}/import-export/export/csv`, {
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            }
+        });
+        return response.blob();
+    }
+
+    async importJSON(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch(`${this.baseURL}/import-export/import/json`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            },
+            body: formData
+        });
+
+        return response.json();
+    }
+
+    async importCSV(file) {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch(`${this.baseURL}/import-export/import/csv`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            },
+            body: formData
+        });
+
+        return response.json();
+    }
+
+    // Descargar blob
+    downloadBlob(blob, filename) {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    }
+}
+
+// Instancia global
+const api = new API();

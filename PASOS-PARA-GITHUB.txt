@@ -1,0 +1,312 @@
+═══════════════════════════════════════════════════════════════════════
+                    GUÍA RÁPIDA - SUBIR A GITHUB
+                     Proyecto: MyBox v1.0.0
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 1: CREAR REPOSITORIO EN GITHUB
+═══════════════════════════════════════════════════════════════════════
+
+1. Ve a https://github.com e inicia sesión
+2. Click en el botón "+" (esquina superior derecha)
+3. Selecciona "New repository"
+4. Completa:
+   - Repository name: mybox
+   - Description: MyBox - Aplicación de gestión de inventario con códigos QR
+   - Visibility: Public ✓
+   - NO marques "Add a README file" (ya lo tenemos)
+   - NO marques "Add .gitignore" (ya lo tenemos)
+5. Click en "Create repository"
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 2: ACTUALIZAR URLs EN LOS ARCHIVOS
+═══════════════════════════════════════════════════════════════════════
+
+Abre estos archivos y reemplaza "tu-usuario" con tu usuario de GitHub:
+
+1. package.json
+   Línea: "url": "https://github.com/tu-usuario/mybox.git"
+   Cambiar a: "url": "https://github.com/TU-USUARIO/mybox.git"
+
+2. mybox-install.sh
+   Línea: GITHUB_REPO="tu-usuario/mybox"
+   Cambiar a: GITHUB_REPO="TU-USUARIO/mybox"
+
+3. README.md
+   Busca todas las referencias a "tu-usuario" y cámbialas
+
+4. GITHUB-SETUP.md
+   Actualiza las referencias
+
+COMANDO PARA BUSCAR Y REEMPLAZAR (PowerShell):
+────────────────────────────────────────────────
+Get-ChildItem -Recurse -File | ForEach-Object {
+    (Get-Content $_.FullName) -replace 'tu-usuario', 'TU-USUARIO' | Set-Content $_.FullName
+}
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 3: INICIALIZAR GIT Y SUBIR
+═══════════════════════════════════════════════════════════════════════
+
+Abre PowerShell en la carpeta del proyecto y ejecuta:
+
+# Inicializar git
+git init
+
+# Agregar todos los archivos
+git add .
+
+# Hacer el primer commit
+git commit -m "Initial commit: MyBox v1.0.0
+
+- Sistema completo de gestión de inventario
+- Códigos QR automáticos
+- 4 temas visuales
+- Multiidioma (ES/EN)
+- Scripts de instalación para Proxmox
+- Documentación completa en español
+- CI/CD con GitHub Actions
+- PWA ready"
+
+# Agregar el repositorio remoto
+# IMPORTANT: Reemplaza TU-USUARIO con tu usuario de GitHub
+git remote add origin https://github.com/TU-USUARIO/mybox.git
+
+# Cambiar a la rama main
+git branch -M main
+
+# Subir los archivos
+git push -u origin main
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 4: CREAR LA PRIMERA RELEASE
+═══════════════════════════════════════════════════════════════════════
+
+1. Ve a tu repositorio en GitHub
+2. Click en "Releases" (barra lateral derecha)
+3. Click en "Create a new release"
+4. Completa:
+   
+   Tag: v1.0.0
+   (Esto creará el tag automáticamente)
+   
+   Release title: MyBox v1.0.0 - Versión inicial
+   
+   Descripción:
+   ─────────────────────────────────────────
+   ## 🎉 Primera versión de MyBox
+   
+   ### Características principales
+   - ✨ Sistema completo de gestión de inventario
+   - 📦 CRUD completo de artículos
+   - 🏷️ Categorías con colores
+   - 📍 Ubicaciones jerárquicas
+   - 💰 Registro de ventas
+   - 🎫 Códigos QR automáticos
+   - 🎨 4 temas visuales
+   - 🌍 Multiidioma (ES/EN)
+   - 📥 Importación/Exportación JSON/CSV
+   - 🔐 Autenticación segura
+   
+   ### Instalación
+   ```bash
+   bash -c "$(wget -qLO - https://raw.githubusercontent.com/TU-USUARIO/mybox/main/mybox-install.sh)"
+   ```
+   
+   ### Documentación
+   - [README.md](README.md)
+   - [CHANGELOG.md](CHANGELOG.md)
+   ─────────────────────────────────────────
+   
+5. Click en "Publish release"
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 5: PROBAR INSTALACIÓN DESDE GITHUB
+═══════════════════════════════════════════════════════════════════════
+
+En tu servidor Proxmox, ejecuta:
+
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/TU-USUARIO/mybox/main/mybox-install.sh)"
+
+Esto debería:
+1. Descargar el script de instalación
+2. Instalar todas las dependencias
+3. Configurar el servicio
+4. Iniciar la aplicación
+5. Mostrar la URL de acceso
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 PASO 6: VERIFICAR TODO
+═══════════════════════════════════════════════════════════════════════
+
+Checklist:
+[ ] Repositorio creado en GitHub
+[ ] URLs actualizadas en los archivos
+[ ] Código subido a GitHub
+[ ] Release v1.0.0 creada
+[ ] Instalación probada desde GitHub
+[ ] Aplicación accesible en http://[IP]:3000
+[ ] Login funciona (admin/admin123)
+
+═══════════════════════════════════════════════════════════════════════
+
+🔄 PARA FUTURAS ACTUALIZACIONES
+═══════════════════════════════════════════════════════════════════════
+
+Cuando hagas cambios en el código:
+
+# 1. Actualizar versión en package.json
+# Ejemplo: "version": "1.1.0"
+
+# 2. Actualizar CHANGELOG.md
+# Agregar entrada para la nueva versión
+
+# 3. Hacer commit
+git add .
+git commit -m "feat: nueva funcionalidad X
+
+- Descripción del cambio
+- Más detalles"
+
+# 4. Crear tag
+git tag -a v1.1.0 -m "MyBox v1.1.0
+
+- Nueva funcionalidad X
+- Mejoras en Y"
+
+# 5. Subir cambios
+git push origin main
+git push origin v1.1.0
+
+# 6. Crear release en GitHub
+# - Ir a Releases → Draft a new release
+# - Seleccionar tag v1.1.0
+# - Escribir descripción
+# - Publicar
+
+═══════════════════════════════════════════════════════════════════════
+
+🎯 COMANDOS ÚTILES
+═══════════════════════════════════════════════════════════════════════
+
+# Ver el estado del repositorio
+git status
+
+# Ver el historial de commits
+git log --oneline
+
+# Ver los tags
+git tag -l
+
+# Ver las ramas
+git branch -a
+
+# Descargar últimos cambios
+git pull origin main
+
+# Ver differences
+git diff
+
+═══════════════════════════════════════════════════════════════════════
+
+📚 ARCHIVOS IMPORTANTES CREADOS
+═══════════════════════════════════════════════════════════════════════
+
+✅ mybox-install.sh
+   → Script de instalación estilo Proxmox Helper Scripts
+   
+✅ GITHUB-SETUP.md
+   → Guía completa para configurar GitHub
+   
+✅ CHANGELOG.md
+   → Historial de cambios
+   
+✅ VERSION-HISTORY.md
+   → Historial de versiones y roadmap
+   
+✅ CONTRIBUTING.md
+   → Guía para contribuidores
+   
+✅ RELEASING.md
+   → Proceso de lanzamiento
+   
+✅ .gitignore
+   → Archivos ignorados por git
+   
+✅ LICENSE
+   → Licencia MIT
+   
+✅ GITHUB-ACTIONS.yml
+   → CI/CD automático
+
+═══════════════════════════════════════════════════════════════════════
+
+🔗 ENLACES ÚTILES
+═══════════════════════════════════════════════════════════════════════
+
+- GitHub: https://github.com
+- Git Docs: https://git-scm.com/doc
+- Semantic Versioning: https://semver.org
+- Conventional Commits: https://www.conventionalcommits.org
+- GitHub Actions: https://docs.github.com/actions
+
+═══════════════════════════════════════════════════════════════════════
+
+⚠️  IMPORTANTE
+═══════════════════════════════════════════════════════════════════════
+
+1. NO subas el archivo .env (ya está en .gitignore)
+2. NO subas node_modules (ya está en .gitignore)
+3. NO subas la base de datos (ya está en .gitignore)
+4. Cambia la contraseña de admin después del primer login
+5. Cambia el JWT_SECRET en producción
+
+═══════════════════════════════════════════════════════════════════════
+
+✅ CHECKLIST FINAL
+═══════════════════════════════════════════════════════════════════════
+
+Antes de subir a GitHub:
+[ ] Leíste esta guía
+[ ] Actualizaste las URLs con tu usuario
+[ ] Verificaste que .gitignore está correcto
+[ ] Probaste la aplicación localmente
+[ ] Todos los archivos están en orden
+
+Después de subir:
+[ ] Verificaste que el repositorio es público
+[ ] Creaste la release v1.0.0
+[ ] Probaste la instalación desde GitHub
+[ ] La aplicación funciona correctamente
+[ ] Guardaste la URL del repositorio
+
+═══════════════════════════════════════════════════════════════════════
+
+🎉 ¡LISTO!
+═══════════════════════════════════════════════════════════════════════
+
+Tu proyecto MyBox ahora está:
+✅ En GitHub (público)
+✅ Con control de versiones
+✅ Con script de instalación automática
+✅ Con documentación completa
+✅ Listo para actualizaciones futuras
+
+URL de tu repositorio:
+https://github.com/TU-USUARIO/mybox
+
+URL de instalación:
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/TU-USUARIO/mybox/main/mybox-install.sh)"
+
+═══════════════════════════════════════════════════════════════════════
+
+¿Necesitas ayuda?
+- Revisa GITHUB-SETUP.md para más detalles
+- Abre un issue en GitHub
+- Contacta: tu-email@ejemplo.com
+
+═══════════════════════════════════════════════════════════════════════

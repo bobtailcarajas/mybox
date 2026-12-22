@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventario</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/themes.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-dark">
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <i class="fas fa-boxes"></i>
+                    <h1>Sistema de Inventario</h1>
+                    <p>Gestión completa de inventario</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> Usuario</label>
+                        <input type="text" id="username" name="username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> Contraseña</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    <div class="error-message" id="login-error"></div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                </form>
+                <div class="login-footer">
+                    <p>Usuario por defecto: <strong>admin</strong> / Contraseña: <strong>admin123</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen" class="screen">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-boxes"></i>
+                <span class="sidebar-title">Inventario</span>
+                <button class="sidebar-toggle" id="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="items">
+                    <i class="fas fa-box"></i>
+                    <span>Artículos</span>
+                </a>
+                <a href="#" class="nav-item" data-page="sales">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Ventas</span>
+                </a>
+                <a href="#" class="nav-item" data-page="locations">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Ubicaciones</span>
+                </a>
+                <a href="#" class="nav-item" data-page="categories">
+                    <i class="fas fa-tags"></i>
+                    <span>Categorías</span>
+                </a>
+                <a href="#" class="nav-item" data-page="qr-scanner">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Escanear QR</span>
+                </a>
+                <div class="nav-separator"></div>
+                <a href="#" class="nav-item" data-page="import-export">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Importar/Exportar</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="current-user">admin</span>
+                </div>
+                <button class="btn btn-sm" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="page-title">Dashboard</h1>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="theme-toggle" title="Cambiar tema">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pages Container -->
+            <div class="pages-container">
+                <!-- Dashboard Page -->
+                <div id="dashboard-page" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #3B82F6;">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-total-items">0</h3>
+                                <p>Artículos</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #10B981;">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-total-value">€0</h3>
+                                <p>Valor Inventario</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #F59E0B;">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-low-stock">0</h3>
+                                <p>Stock Bajo</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #8B5CF6;">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-total-sales">0</h3>
+                                <p>Ventas</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2><i class="fas fa-clock"></i> Últimos Artículos</h2>
+                            </div>
+                            <div class="card-body">
+                                <div id="recent-items" class="items-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Page -->
+                <div id="items-page" class="page">
+                    <div class="page-header">
+                        <h2>Gestión de Artículos</h2>
+                        <button class="btn btn-primary" id="add-item-btn">
+                            <i class="fas fa-plus"></i> Nuevo Artículo
+                        </button>
+                    </div>
+
+                    <div class="filters-bar">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="item-search" placeholder="Buscar artículos...">
+                        </div>
+                        <select id="filter-category" class="form-control">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                        <select id="filter-location" class="form-control">
+                            <option value="">Todas las ubicaciones</option>
+                        </select>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="items-table">
+                                    <thead>
+                                        <tr>
+                                            <th>SKU</th>
+                                            <th>Nombre</th>
+                                            <th>Categoría</th>
+                                            <th>Ubicación</th>
+                                            <th>Precio Compra</th>
+                                            <th>Precio Venta</th>
+                                            <th>Stock</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="items-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sales Page -->
+                <div id="sales-page" class="page">
+                    <div class="page-header">
+                        <h2>Registro de Ventas</h2>
+                        <button class="btn btn-primary" id="add-sale-btn">
+                            <i class="fas fa-plus"></i> Nueva Venta
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="sales-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Artículo</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio Unit.</th>
+                                            <th>Total</th>
+                                            <th>Comprador</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="sales-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Locations Page -->
+                <div id="locations-page" class="page">
+                    <div class="page-header">
+                        <h2>Gestión de Ubicaciones</h2>
+                        <button class="btn btn-primary" id="add-location-btn">
+                            <i class="fas fa-plus"></i> Nueva Ubicación
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="locations-list" class="grid-cards"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories Page -->
+                <div id="categories-page" class="page">
+                    <div class="page-header">
+                        <h2>Gestión de Categorías</h2>
+                        <button class="btn btn-primary" id="add-category-btn">
+                            <i class="fas fa-plus"></i> Nueva Categoría
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="categories-list" class="grid-cards"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Scanner Page -->
+                <div id="qr-scanner-page" class="page">
+                    <div class="page-header">
+                        <h2>Escanear Código QR</h2>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="qr-scanner-container">
+                                <video id="qr-video" autoplay></video>
+                                <canvas id="qr-canvas" style="display:none;"></canvas>
+                                <div class="qr-input-section">
+                                    <label>O introduce el código manualmente:</label>
+                                    <div class="input-group">
+                                        <input type="text" id="qr-manual-input" placeholder="Código QR o barra">
+                                        <button class="btn btn-primary" id="qr-manual-search">
+                                            <i class="fas fa-search"></i> Buscar
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="qr-result" class="qr-result"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Import/Export Page -->
+                <div id="import-export-page" class="page">
+                    <div class="page-header">
+                        <h2>Importar / Exportar Datos</h2>
+                    </div>
+                    <div class="import-export-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-download"></i> Exportar</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Descarga tus datos en formato JSON o CSV</p>
+                                <button class="btn btn-primary btn-block" id="export-json">
+                                    <i class="fas fa-file-code"></i> Exportar JSON
+                                </button>
+                                <button class="btn btn-primary btn-block" id="export-csv">
+                                    <i class="fas fa-file-csv"></i> Exportar CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-upload"></i> Importar</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Sube un archivo JSON o CSV</p>
+                                <form id="import-form">
+                                    <input type="file" id="import-file" accept=".json,.csv" required>
+                                    <button type="submit" class="btn btn-primary btn-block">
+                                        <i class="fas fa-upload"></i> Importar
+                                    </button>
+                                </form>
+                                <div id="import-result"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings-page" class="page">
+                    <div class="page-header">
+                        <h2>Configuración</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-palette"></i> Apariencia</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Tema</label>
+                                    <select id="setting-theme" class="form-control">
+                                        <option value="dark">Oscuro</option>
+                                        <option value="light">Claro</option>
+                                        <option value="blue">Azul</option>
+                                        <option value="green">Verde</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Idioma</label>
+                                    <select id="setting-language" class="form-control">
+                                        <option value="es">Español</option>
+                                        <option value="en">English</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-eye"></i> Campos Visibles</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="checkbox-group" id="field-visibility">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_categories" checked>
+                                        <span>Mostrar Categorías</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_locations" checked>
+                                        <span>Mostrar Ubicaciones</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_vendors" checked>
+                                        <span>Mostrar Vendedores</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_buyers" checked>
+                                        <span>Mostrar Compradores</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_warranty">
+                                        <span>Mostrar Garantía</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_serial">
+                                        <span>Mostrar Número de Serie</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_barcode">
+                                        <span>Mostrar Código de Barras</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_min_quantity" checked>
+                                        <span>Mostrar Stock Mínimo</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_notes" checked>
+                                        <span>Mostrar Notas</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="enable_qr" checked>
+                                        <span>Habilitar Códigos QR</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user"></i> Cuenta</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="change-password-form">
+                                    <div class="form-group">
+                                        <label>Contraseña Actual</label>
+                                        <input type="password" id="current-password" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Nueva Contraseña</label>
+                                        <input type="password" id="new-password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-key"></i> Cambiar Contraseña
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Título</h2>
+                <button class="modal-close" id="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

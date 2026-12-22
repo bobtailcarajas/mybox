@@ -1,0 +1,250 @@
+╔════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║          ¡BIENVENIDO AL SISTEMA DE INVENTARIO!                    ║
+║                                                                    ║
+║                    Lee este archivo primero                       ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════
+
+📖 ¿CÓMO USAR ESTA CARPETA?
+
+Esta carpeta contiene el código fuente completo del Sistema de 
+Inventario, listo para instalar en Proxmox o cualquier servidor Linux.
+
+═══════════════════════════════════════════════════════════════════════
+
+🚀 INSTALACIÓN RÁPIDA (3 PASOS):
+
+1️⃣  VERIFICAR ARCHIVOS
+    python verify-installation.py
+
+2️⃣  CREAR PAQUETE (opcional)
+    .\crear-paquete.ps1
+
+3️⃣  INSTALAR EN PROXMOX
+    sudo ./install-proxmox.sh
+
+═══════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTACIÓN DISPONIBLE:
+
+📄 LEEME-PRIMERO.txt (este archivo)
+   → Instrucciones básicas de uso
+
+📄 INSTRUCCIONES-FINALES.txt
+   → Resumen completo y comandos útiles
+
+📄 GUIA-INSTALACION-RAPIDA.md
+   → Guía paso a paso para cada método de instalación
+
+📄 README.md
+   → Documentación técnica completa
+
+📄 RESUMEN-PROYECTO.md
+   → Características y estructura del proyecto
+
+📄 CHECKLIST-FINAL.md
+   → Lista de verificación completa
+
+═══════════════════════════════════════════════════════════════════════
+
+🎯 MÉTODOS DE INSTALACIÓN:
+
+✅ MÉTODO 1: PROXMOX (Recomendado)
+   Para: Servidores Proxmox VE
+   Comando: sudo ./install-proxmox.sh
+   Ventaja: Instalación automática completa
+
+✅ MÉTODO 2: MANUAL EN LXC
+   Para: Contenedores LXC existentes
+   Comando: ./install.sh
+   Ventaja: Control manual completo
+
+✅ MÉTODO 3: DESARROLLO LOCAL
+   Para: Pruebas y desarrollo
+   Comando: npm install && npm start
+   Ventaja: Ideal para desarrollo
+
+═══════════════════════════════════════════════════════════════════════
+
+🔑 CREDENCIALES POR DEFECTO:
+
+Usuario:    admin
+Contraseña: admin123
+
+⚠️  ¡IMPORTANTE! Cambiar la contraseña después del primer login
+
+═══════════════════════════════════════════════════════════════════════
+
+🌐 ACCESO DESPUÉS DE INSTALAR:
+
+http://[IP-DEL-SERVIDOR]:3000
+
+Ejemplo:
+http://192.168.1.100:3000
+
+═══════════════════════════════════════════════════════════════════════
+
+✨ CARACTERÍSTICAS PRINCIPALES:
+
+✓ Gestión completa de inventario
+✓ Registro de ventas
+✓ Códigos QR automáticos
+✓ 4 temas visuales
+✓ Multiidioma (Español/Inglés)
+✓ Importación/Exportación JSON/CSV
+✓ Autenticación segura
+✓ Interfaz moderna y responsive
+
+═══════════════════════════════════════════════════════════════════════
+
+🛠️  COMANDOS MÁS ÚTILES:
+
+VERIFICAR INSTALACIÓN:
+  python verify-installation.py
+
+CREAR PAQUETE ZIP:
+  .\crear-paquete.ps1
+
+INSTALAR EN PROXMOX:
+  sudo ./install-proxmox.sh
+
+VER LOGS:
+  journalctl -u inventory-app -f
+
+REINICIAR SERVICIO:
+  systemctl restart inventory-app
+
+═══════════════════════════════════════════════════════════════════════
+
+📋 REQUISITOS MÍNIMOS:
+
+PARA PROXMOX:
+  • Proxmox VE 7.x o superior
+  • 512MB RAM
+  • 8GB disco
+  • Acceso root
+
+PARA INSTALACIÓN MANUAL:
+  • Linux (Debian 12 recomendado)
+  • Node.js 18+
+  • 512MB RAM
+  • 8GB disco
+
+PARA DESARROLLO:
+  • Node.js 18+
+  • npm o yarn
+
+═══════════════════════════════════════════════════════════════════════
+
+🔒 SEGURIDAD - ANTES DE USAR EN PRODUCCIÓN:
+
+⚠️  IMPORTANTE:
+
+1. Cambiar contraseña de admin
+2. Cambiar JWT_SECRET en .env
+3. Configurar firewall
+4. Hacer backups regulares
+5. Mantener sistema actualizado
+
+═══════════════════════════════════════════════════════════════════════
+
+💾 BACKUP - MUY IMPORTANTE:
+
+HACER BACKUP:
+  cp /opt/inventory-app/data/inventory.db /backup/inventory-$(date +%Y%m%d).db
+
+RESTAURAR:
+  systemctl stop inventory-app
+  cp /backup/inventory-YYYYMMDD.db /opt/inventory-app/data/inventory.db
+  systemctl start inventory-app
+
+═══════════════════════════════════════════════════════════════════════
+
+🐛 ¿PROBLEMAS?
+
+SI ALGO NO FUNCIONA:
+
+1. Revisar logs:
+   journalctl -u inventory-app -n 50
+
+2. Verificar configuración:
+   cat /opt/inventory-app/.env
+
+3. Reiniciar servicio:
+   systemctl restart inventory-app
+
+4. Revisar documentación:
+   Ver GUIA-INSTALACION-RAPIDA.md
+
+═══════════════════════════════════════════════════════════════════════
+
+📞 AYUDA ADICIONAL:
+
+Para más información, lee:
+  • README.md (documentación completa)
+  • GUIA-INSTALACION-RAPIDA.md (guía paso a paso)
+  • RESUMEN-PROYECTO.md (características)
+
+═══════════════════════════════════════════════════════════════════════
+
+🎯 PRÓXIMOS PASOS:
+
+1. Leer este archivo ✓
+2. Verificar instalación:
+   python verify-installation.py
+3. Crear paquete:
+   .\crear-paquete.ps1
+4. Copiar al servidor
+5. Instalar:
+   sudo ./install-proxmox.sh
+6. Acceder:
+   http://[IP]:3000
+7. Cambiar contraseña
+8. ¡Disfrutar!
+
+═══════════════════════════════════════════════════════════════════════
+
+✅ CHECKLIST RÁPIDO:
+
+Antes de instalar:
+  [ ] Leíste este archivo
+  [ ] Verificaste los archivos (python verify-installation.py)
+  [ ] Tienes Node.js 18+ (para instalación manual)
+  [ ] Tienes Proxmox VE 7+ (para instalación automática)
+  [ ] Tienes 512MB RAM mínimo
+  [ ] Tienes 8GB disco mínimo
+
+Después de instalar:
+  [ ] Accedes a http://[IP]:3000
+  [ ] Inicias sesión con admin/admin123
+  [ ] Cambias la contraseña
+  [ ] Haces un backup
+  [ ] Configuras firewall
+
+═══════════════════════════════════════════════════════════════════════
+
+🎉 ¡LISTO PARA EMPEZAR!
+
+El proyecto está 100% completo y listo para usar.
+
+Para instalar en Proxmox:
+  sudo ./install-proxmox.sh
+
+Para instalación manual:
+  ./install.sh
+
+Para desarrollo local:
+  npm install
+  npm start
+
+═══════════════════════════════════════════════════════════════════════
+
+Sistema de Inventario - Versión 1.0
+Desarrollado con ❤️ para la gestión eficiente de inventarios
+
+Licencia: MIT
+
+═══════════════════════════════════════════════════════════════════════
