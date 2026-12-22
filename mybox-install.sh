@@ -13,7 +13,7 @@ cat <<"EOF"
  / __  /  __/ /_/ / /_/ / / /
 /_/ /_/\___/\__, /_____/_/ / 
             /____/           
- 
+  
 EOF
 }
 header_info
@@ -24,152 +24,36 @@ var_cpu="2"
 var_ram="2048"
 var_os="debian"
 var_version="12"
-
-# Verificar que las funciones de build.func están disponibles
-if ! declare -f variables >/dev/null 2>&1; then
-  echo "Error: No se pueden cargar las funciones de Proxmox Helper Scripts"
-  exit 1
-fi
-
-# Ejecutar las funciones de inicialización
 variables
 color
 catch_errors
 
-# Verificar que NEXTID está definido
-if [[ -z "$NEXTID" ]]; then
-  echo "Error: No se pudo determinar el siguiente ID disponible"
-  exit 1
-fi
-
-# Función para preguntar si quiere VM o LXC
-function ask_vm_or_lxc() {
-  if whiptail --backtitle "Proxmox VE Helper Scripts" --title "${APP} Installation" --yesno "Would you like to create a Virtual Machine (VM) or a Container (LXC)?\n\nYES = Virtual Machine (VM)\nNO = Container (LXC)" 12 70; then
-    # VM seleccionada
-    msg_info "Creating Virtual Machine"
-    create_vm
-  else
-    # LXC seleccionado
-    msg_info "Creating Container"
-    create_lxc
+# Función para mostrar el resumen de la configuración
+function echo_default {
+  echo -e "${DGN}Using Configuration:${CL}"
+  echo -e "${DGN}  Distribution: ${BGN}$var_os $var_version${CL}"
+  echo -e "${DGN}  Container Type: ${BGN}$([[ $CT_TYPE == "1" ]] && echo "Unprivileged" || echo "Privileged")${CL}"
+  echo -e "${DGN}  Container ID: ${BGN}$CT_ID${CL}"
+  echo -e "${DGN}  Hostname: ${BGN}$HN${CL}"
+  echo -e "${DGN}  Disk Size: ${BGN}$DISK_SIZE${CL}GB"
+  echo -e "${DGN}  CPU Cores: ${BGN}$CORE_COUNT${CL}"
+  echo -e "${DGN}  RAM: ${BGN}$RAM_SIZE${CL}MB"
+  echo -e "${DGN}  Bridge: ${BGN}$BRG${CL}"
+  echo -e "${DGN}  IP Address: ${BGN}$NET${CL}"
+  if [[ ! -z "$GATE" ]]; then
+    echo -e "${DGN}  Gateway: ${BGN}${GATE#,gw=}${CL}"
   fi
+  echo -e "${DGN}  Root Password: ${BGN}$([[ -z "$PW" ]] && echo "Automatic Login" || echo "Set")${CL}"
+  echo -e "${DGN}  SSH Access: ${BGN}$SSH${CL}"
+  echo
 }
 
-# Función para crear VM
-function create_vm() {
-  # Configuración por defecto para VM
-  VM_ID=$NEXTID
-  VM_NAME=$NSAPP
-  VM_DISK=$var_disk
-  VM_CPU=$var_cpu
-  VM_RAM=$var_ram
-  VM_OS=$var_os
-  VM_VERSION=$var_version
-  VM_BRIDGE="vmbr0"
-  VM_NETWORK="dhcp"
-  
-  # Mostrar configuración
-  echo -e "${DGN}Using Virtual Machine:${CL}"
-  echo -e "${DGN}  VM ID: ${BGN}$VM_ID${CL}"
-  echo -e "${DGN}  Hostname: ${BGN}$VM_NAME${CL}"
-  echo -e "${DGN}  Disk Size: ${BGN}$VM_DISK${CL}GB"
-  echo -e "${DGN}  CPU Cores: ${BGN}$VM_CPU${CL}"
-  echo -e "${DGN}  RAM: ${BGN}$VM_RAM${CL}MB"
-  echo -e "${DGN}  OS: ${BGN}$VM_OS $VM_VERSION${CL}"
-  echo -e "${DGN}  Network: ${BGN}$VM_NETWORK${CL}"
-  
-  if ! (whiptail --backtitle "Proxmox VE Helper Scripts" --title "CONFIRM VM" --yesno "Create ${APP} Virtual Machine with these settings?" 10 60); then
-    exit-script
-  fi
-  
-  # Crear la VM
-  msg_info "Creating ${APP} VM"
-  
-  # Descargar imagen de Debian
-  wget -q https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2 -O /var/lib/vz/template/cache/debian-12-genericcloud-amd64.qcow2
-  
-  # Crear VM
-  qm create $VM_ID \
-    --name $VM_NAME \
-    --memory $VM_RAM \
-    --cores $VM_CPU \
-    --net0 virtio,bridge=$VM_BRIDGE \
-    --scsihw virtio-scsi-pci \
-    --agent enabled=1
-  
-  # Crear disco
-  qm set $VM_ID \
-    --scsi0 local-lvm:vm-$VM_ID-disk-0,discard=on,iothread=1,size=${VM_DISK}G
-  
-  # Importar imagen
-  qm set $VM_ID \
-    --ide2 local-lvm:cloudinit \
-    --boot c --bootdisk scsi0 \
-    --serial0 socket --vga serial0
-  
-  # Configurar cloud-init
-  qm set $VM_ID \
-    --ciuser admin \
-    --cipassword $(openssl rand -base64 12) \
-    --ipconfig0 ip=dhcp
-  
-  # Iniciar VM
-  qm start $VM_ID
-  msg_ok "Created ${APP} VM"
-  
-  # Esperar a que la VM esté lista
-  msg_info "Waiting for VM to be ready"
-  sleep 30
-  
-  # Instalar MyBox en la VM
-  msg_info "Installing ${APP} in VM"
-  qm exec $VM_ID -- bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/install/mybox-install.sh)"
-  msg_ok "Installed ${APP} in VM"
-  
-  # Mostrar información de acceso
-  VM_IP=$(qm guest exec $VM_ID -- hostname -I | awk '{print $1}')
-  echo -e "${GN}✓${CL} ${APP} VM created successfully!"
-  echo -e "${GN}✓${CL} VM ID: ${BL}$VM_ID${CL}"
-  echo -e "${GN}✓${CL} Hostname: ${BL}$VM_NAME${CL}"
-  echo -e "${GN}✓${CL} IP Address: ${BL}$VM_IP${CL}"
-  echo -e "${GN}✓${CL} Access URL: ${BL}http://$VM_IP:3000${CL}"
-  echo -e "${GN}✓${CL} Default login: ${BL}admin / admin123${CL}"
-  echo -e "\n${YW}⚠ Important: Change the default password after first login!${CL}"
-}
-
-# Función para crear LXC
-function create_lxc() {
-  # Verificar que NEXTID está definido
-  if [[ -z "$NEXTID" ]]; then
-    echo "Error: No se pudo determinar el siguiente ID disponible"
-    exit 1
-  fi
-  
-  # Preguntar por el ID del contenedor
-  CONTAINER_ID=$(whiptail --backtitle "Proxmox VE Helper Scripts - ${APP}" \
-    --title "Container ID" \
-    --inputbox "Enter container ID (suggested: $NEXTID):" 10 60 "$NEXTID" 3>&1 1>&2 2>&3)
-  
-  if [[ $? -ne 0 ]]; then
-    echo "User cancelled"
-    exit 0
-  fi
-  
-  # Preguntar por el hostname
-  HOSTNAME=$(whiptail --backtitle "Proxmox VE Helper Scripts - ${APP}" \
-    --title "Hostname" \
-    --inputbox "Enter hostname:" 10 60 "mybox" 3>&1 1>&2 2>&3)
-  
-  if [[ $? -ne 0 ]]; then
-    echo "User cancelled"
-    exit 0
-  fi
-  
-  # Configuración por defecto para LXC
+# Función para mostrar configuración por defecto
+function default_settings() {
   CT_TYPE="1"
   PW=""
-  CT_ID=$CONTAINER_ID
-  HN=$HOSTNAME
+  CT_ID=$NEXTID
+  HN=$NSAPP
   DISK_SIZE="$var_disk"
   CORE_COUNT="$var_cpu"
   RAM_SIZE="$var_ram"
@@ -186,43 +70,436 @@ function create_lxc() {
   VLAN=""
   SSH="no"
   VERB="no"
+  echo_default
+}
+
+# Función para configuración avanzada
+function advanced_settings() {
+  whiptail --backtitle "Proxmox VE Helper Scripts" --msgbox --title "Here is an instructional tip:" "To make a selection, use the Spacebar." 8 58
+  whiptail --backtitle "Proxmox VE Helper Scripts" --msgbox --title "Default distribution for $APP" "${var_os} ${var_version} \n \nIf the default Linux distribution is not adhered to, script support will be discontinued. \n" 10 58
   
-  # Mostrar configuración
-  echo -e "${DGN}Using Container:${CL}"
-  echo -e "${DGN}  Container ID: ${BGN}$CT_ID${CL}"
-  echo -e "${DGN}  Hostname: ${BGN}$HN${CL}"
-  echo -e "${DGN}  Disk Size: ${BGN}$DISK_SIZE${CL}GB"
-  echo -e "${DGN}  CPU Cores: ${BGN}$CORE_COUNT${CL}"
-  echo -e "${DGN}  RAM: ${BGN}$RAM_SIZE${CL}MB"
-  echo -e "${DGN}  OS: ${BGN}$var_os $var_version${CL}"
-  echo -e "${DGN}  Network: ${BGN}$NET${CL}"
+  # Preguntar por distribución
+  if [ "$var_os" != "alpine" ]; then
+    var_os=""
+    while [ -z "$var_os" ]; do
+      if var_os=$(whiptail --backtitle "Proxmox VE Helper Scripts" --title "DISTRIBUTION" --radiolist "Choose Distribution:" 10 58 2 \
+        "debian" "" OFF \
+        "ubuntu" "" OFF \
+        3>&1 1>&2 2>&3); then
+        if [ -n "$var_os" ]; then
+          echo -e "${DGN}Using Distribution: ${BGN}$var_os${CL}"
+        fi
+      else
+        exit-script
+      fi
+    done
+  fi
+
+  # Preguntar por versión de Debian
+  if [ "$var_os" == "debian" ]; then
+    var_version=""
+    while [ -z "$var_version" ]; do
+      if var_version=$(whiptail --backtitle "Proxmox VE Helper Scripts" --title "DEBIAN VERSION" --radiolist "Choose Version" 10 58 2 \
+        "11" "Bullseye" OFF \
+        "12" "Bookworm" OFF \
+        3>&1 1>&2 2>&3); then
+        if [ -n "$var_version" ]; then
+          echo -e "${DGN}Using $var_os Version: ${BGN}$var_version${CL}"
+        fi
+      else
+        exit-script
+      fi
+    done
+  fi
+
+  # Preguntar por versión de Ubuntu
+  if [ "$var_os" == "ubuntu" ]; then
+    var_version=""
+    while [ -z "$var_version" ]; do
+      if var_version=$(whiptail --backtitle "Proxmox VE Helper Scripts" --title "UBUNTU VERSION" --radiolist "Choose Version" 10 58 3 \
+        "20.04" "Focal" OFF \
+        "22.04" "Jammy" OFF \
+        "24.04" "Noble" OFF \
+        3>&1 1>&2 2>&3); then
+        if [ -n "$var_version" ]; then
+          echo -e "${DGN}Using $var_os Version: ${BGN}$var_version${CL}"
+        fi
+      else
+        exit-script
+      fi
+    done
+  fi
+
+  # Preguntar por tipo de contenedor
+  CT_TYPE=""
+  while [ -z "$CT_TYPE" ]; do
+    if CT_TYPE=$(whiptail --backtitle "Proxmox VE Helper Scripts" --title "CONTAINER TYPE" --radiolist "Choose Type" 10 58 2 \
+      "1" "Unprivileged" OFF \
+      "0" "Privileged" OFF \
+      3>&1 1>&2 2>&3); then
+      if [ -n "$CT_TYPE" ]; then
+        echo -e "${DGN}Using Container Type: ${BGN}$CT_TYPE${CL}"
+      fi
+    else
+      exit-script
+    fi
+  done
+
+  # Preguntar por contraseña root
+  while true; do
+    if PW1=$(whiptail --backtitle "Proxmox VE Helper Scripts" --passwordbox "\nSet Root Password (needed for root ssh access)" 9 58 --title "PASSWORD (leave blank for automatic login)" 3>&1 1>&2 2>&3); then
+      if [[ ! -z "$PW1" ]]; then
+        if [[ "$PW1" == *" "* ]]; then
+          whiptail --msgbox "Password cannot contain spaces. Please try again." 8 58
+        elif [ ${#PW1} -lt 5 ]; then
+          whiptail --msgbox "Password must be at least 5 characters long. Please try again." 8 58
+        else
+          if PW2=$(whiptail --backtitle "Proxmox VE Helper Scripts" --passwordbox "\nVerify Root Password" 9 58 --title "PASSWORD VERIFICATION" 3>&1 1>&2 2>&3); then
+            if [[ "$PW1" == "$PW2" ]]; then
+              PW="-password $PW1"
+              echo -e "${DGN}Using Root Password: ${BGN}********${CL}"
+              break
+            else
+              whiptail --msgbox "Passwords do not match. Please try again." 8 58
+            fi
+          else
+            exit-script
+          fi
+        fi
+      else
+        PW1="Automatic Login"
+        PW=""
+        echo -e "${DGN}Using Root Password: ${BGN}$PW1${CL}"
+        break
+      fi
+    else
+      exit-script
+    fi
+  done
+
+  # Preguntar por ID del contenedor
+  if CT_ID=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set Container ID" 8 58 $NEXTID --title "CONTAINER ID" 3>&1 1>&2 2>&3); then
+    if [ -z "$CT_ID" ]; then
+      CT_ID="$NEXTID"
+      echo -e "${DGN}Using Container ID: ${BGN}$CT_ID${CL}"
+    else
+      echo -e "${DGN}Container ID: ${BGN}$CT_ID${CL}"
+    fi
+  else
+    exit
+  fi
+
+  # Preguntar por hostname
+  if CT_NAME=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set Hostname" 8 58 $NSAPP --title "HOSTNAME" 3>&1 1>&2 2>&3); then
+    if [ -z "$CT_NAME" ]; then
+      HN="$NSAPP"
+    else
+      HN=$(echo ${CT_NAME,,} | tr -d ' ')
+    fi
+    echo -e "${DGN}Using Hostname: ${BGN}$HN${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por tamaño de disco
+  if DISK_SIZE=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set Disk Size in GB" 8 58 $var_disk --title "DISK SIZE" 3>&1 1>&2 2>&3); then
+    if [ -z "$DISK_SIZE" ]; then
+      DISK_SIZE="$var_disk"
+      echo -e "${DGN}Using Disk Size: ${BGN}$DISK_SIZE${CL}"
+    else
+      if ! [[ $DISK_SIZE =~ $INTEGER ]]; then
+        echo -e "${RD}⚠ DISK SIZE MUST BE AN INTEGER NUMBER!${CL}"
+        advanced_settings
+      fi
+      echo -e "${DGN}Using Disk Size: ${BGN}$DISK_SIZE${CL}"
+    fi
+  else
+    exit-script
+  fi
+
+  # Preguntar por núcleos CPU
+  if CORE_COUNT=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Allocate CPU Cores" 8 58 $var_cpu --title "CORE COUNT" 3>&1 1>&2 2>&3); then
+    if [ -z "$CORE_COUNT" ]; then
+      CORE_COUNT="$var_cpu"
+      echo -e "${DGN}Allocated Cores: ${BGN}$CORE_COUNT${CL}"
+    else
+      echo -e "${DGN}Allocated Cores: ${BGN}$CORE_COUNT${CL}"
+    fi
+  else
+    exit-script
+  fi
+
+  # Preguntar por RAM
+  if RAM_SIZE=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Allocate RAM in MiB" 8 58 $var_ram --title "RAM" 3>&1 1>&2 2>&3); then
+    if [ -z "$RAM_SIZE" ]; then
+      RAM_SIZE="$var_ram"
+      echo -e "${DGN}Allocated RAM: ${BGN}$RAM_SIZE${CL}"
+    else
+      echo -e "${DGN}Allocated RAM: ${BGN}$RAM_SIZE${CL}"
+    fi
+  else
+    exit-script
+  fi
+
+  # Preguntar por bridge
+  if BRG=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a Bridge" 8 58 vmbr0 --title "BRIDGE" 3>&1 1>&2 2>&3); then
+    if [ -z "$BRG" ]; then
+      BRG="vmbr0"
+      echo -e "${DGN}Using Bridge: ${BGN}$BRG${CL}"
+    else
+      echo -e "${DGN}Using Bridge: ${BGN}$BRG${CL}"
+    fi
+  else
+    exit-script
+  fi
+
+  # Preguntar por IP address
+  while true; do
+    NET=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a Static IPv4 CIDR Address (/24)" 8 58 dhcp --title "IP ADDRESS" 3>&1 1>&2 2>&3)
+    exit_status=$?
+    if [ $exit_status -eq 0 ]; then
+      if [ "$NET" = "dhcp" ]; then
+        echo -e "${DGN}Using IP Address: ${BGN}$NET${CL}"
+        break
+      else
+        if [[ "$NET" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[1-2][0-9]|3[0-2])$ ]]; then
+          echo -e "${DGN}Using IP Address: ${BGN}$NET${CL}"
+          break
+        else
+          whiptail --backtitle "Proxmox VE Helper Scripts" --msgbox "$NET is an invalid IPv4 CIDR address. Please enter a valid IPv4 CIDR address or 'dhcp'" 8 58
+        fi
+      fi
+    else
+      exit-script
+    fi
+  done
+
+  # Preguntar por gateway si no es DHCP
+  if [ "$NET" != "dhcp" ]; then
+    while true; do
+      GATE1=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Enter gateway IP address" 8 58 --title "Gateway IP" 3>&1 1>&2 2>&3)
+      if [ -z "$GATE1" ]; then
+        whiptail --backtitle "Proxmox VE Helper Scripts" --msgbox "Gateway IP address cannot be empty" 8 58
+      elif [[ ! "$GATE1" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+        whiptail --backtitle "Proxmox VE Helper Scripts" --msgbox "Invalid IP address format" 8 58
+      else
+        GATE=",gw=$GATE1"
+        echo -e "${DGN}Using Gateway IP Address: ${BGN}$GATE1${CL}"
+        break
+      fi
+    done
+  else
+    GATE=""
+    echo -e "${DGN}Using Gateway IP Address: ${BGN}Default${CL}"
+  fi
+
+  # Preguntar por APT-Cacher
+  if APT_CACHER_IP=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set APT-Cacher IP (leave blank for default)" 8 58 --title "APT-Cacher IP" 3>&1 1>&2 2>&3); then
+    APT_CACHER="${APT_CACHER_IP:+yes}"
+    echo -e "${DGN}Using APT-Cacher IP Address: ${BGN}${APT_CACHER_IP:-Default}${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por IPv6
+  if (whiptail --backtitle "Proxmox VE Helper Scripts" --defaultno --title "IPv6" --yesno "Disable IPv6?" 10 58); then
+    DISABLEIP6="yes"
+  else
+    DISABLEIP6="no"
+  fi
+  echo -e "${DGN}Disable IPv6: ${BGN}$DISABLEIP6${CL}"
+
+  # Preguntar por MTU
+  if MTU1=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set Interface MTU Size (leave blank for default)" 8 58 --title "MTU SIZE" 3>&1 1>&2 2>&3); then
+    if [ -z $MTU1 ]; then
+      MTU1="Default"
+      MTU=""
+    else
+      MTU=",mtu=$MTU1"
+    fi
+    echo -e "${DGN}Using Interface MTU Size: ${BGN}$MTU1${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por DNS Search Domain
+  if SD=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a DNS Search Domain (leave blank for HOST)" 8 58 --title "DNS Search Domain" 3>&1 1>&2 2>&3); then
+    if [ -z $SD ]; then
+      SX=Host
+      SD=""
+    else
+      SX=$SD
+      SD="-searchdomain=$SD"
+    fi
+    echo -e "${DGN}Using DNS Search Domain: ${BGN}$SX${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por DNS Server IP
+  if NX=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a DNS Server IP (leave blank for HOST)" 8 58 --title "DNS SERVER IP" 3>&1 1>&2 2>&3); then
+    if [ -z $NX ]; then
+      NX=Host
+      NS=""
+    else
+      NS="-nameserver=$NX"
+    fi
+    echo -e "${DGN}Using DNS Server IP Address: ${BGN}$NX${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por MAC Address
+  if MAC1=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a MAC Address(leave blank for default)" 8 58 --title "MAC ADDRESS" 3>&1 1>&2 2>&3); then
+    if [ -z $MAC1 ]; then
+      MAC1="Default"
+      MAC=""
+    else
+      MAC=",hwaddr=$MAC1"
+      echo -e "${DGN}Using MAC Address: ${BGN}$MAC1${CL}"
+    fi
+  else
+    exit-script
+  fi
+
+  # Preguntar por VLAN
+  if VLAN1=$(whiptail --backtitle "Proxmox VE Helper Scripts" --inputbox "Set a Vlan(leave blank for default)" 8 58 --title "VLAN" 3>&1 1>&2 2>&3); then
+    if [ -z $VLAN1 ]; then
+      VLAN1="Default"
+      VLAN=""
+    else
+      VLAN=",tag=$VLAN1"
+    fi
+    echo -e "${DGN}Using Vlan: ${BGN}$VLAN1${CL}"
+  else
+    exit-script
+  fi
+
+  # Preguntar por SSH access
+  if [[ "$PW" == -password* ]]; then
+    if (whiptail --backtitle "Proxmox VE Helper Scripts" --defaultno --title "SSH ACCESS" --yesno "Enable Root SSH Access?" 10 58); then
+      SSH="yes"
+    else
+      SSH="no"
+    fi
+    echo -e "${DGN}Enable Root SSH Access: ${BGN}$SSH${CL}"
+  else
+    SSH="no"
+    echo -e "${DGN}Enable Root SSH Access: ${BGN}$SSH${CL}"
+  fi
+
+  # Preguntar por verbose mode
+  if (whiptail --backtitle "Proxmox VE Helper Scripts" --defaultno --title "VERBOSE MODE" --yesno "Enable Verbose Mode?" 10 58); then
+    VERB="yes"
+  else
+    VERB="no"
+  fi
+  echo -e "${DGN}Enable Verbose Mode: ${BGN}$VERB${CL}"
+
+  if (whiptail --backtitle "Proxmox VE Helper Scripts" --title "ADVANCED SETTINGS COMPLETE" --yesno "Ready to create ${APP} LXC?" 10 58); then
+    echo -e "${RD}Creating a ${APP} LXC using the above advanced settings${CL}"
+  else
+    clear
+    header_info
+    echo -e "${RD}Using Advanced Settings${CL}"
+    advanced_settings
+  fi
+}
+
+# Función para preguntar si quiere VM o LXC
+function ask_vm_or_lxc() {
+  if whiptail --backtitle "Proxmox VE Helper Scripts" --title "${APP} Installation" --yesno "Would you like to create a Virtual Machine (VM) or a Container (LXC)?\n\nYES = Virtual Machine (VM)\nNO = Container (LXC)" 12 70; then
+    # VM seleccionada
+    CREATE_VM="yes"
+  else
+    # LXC seleccionado
+    CREATE_VM="no"
+  fi
+}
+
+# Función para crear VM
+function create_vm() {
+  msg_info "Creating Virtual Machine"
   
-  if ! (whiptail --backtitle "Proxmox VE Helper Scripts" --title "CONFIRM LXC" --yesno "Create ${APP} Container with these settings?" 10 60); then
-    echo "User cancelled"
-    exit 0
+  # Crear la VM usando qm
+  qm create $CT_ID --name $HN --memory $RAM_SIZE --cores $CORE_COUNT \
+    --net0 virtio,bridge=$BRG${MAC}${VLAN} --scsihw virtio-scsi-pci --ostype l26
+  
+  # Añadir disco
+  qm set $CT_ID --scsi0 $SD:$DISK_SIZE,discard=on,ssd=1
+  
+  # Configurar cloud-init
+  cat > /tmp/cloud-init-${CT_ID}.txt << EOF
+#cloud-config
+hostname: $HN
+users:
+  - default
+  - name: admin
+    passwd: \$(openssl passwd -6 admin123)
+    groups: [sudo, admin]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+ssh_pwauth: true
+runcmd:
+  - apt-get update
+  - apt-get install -y curl wget git
+EOF
+  
+  qm set $CT_ID --ide2 $SD:cloudinit
+  qm set $CT_ID --citype nocloud --ipconfig0 ip=$NET${GATE} --ciuser admin --cipassword admin123
+  qm set $CT_ID --agent enabled=1
+  qm set $CT_ID --cicustom "user=local:snippets/cloud-init-${CT_ID}.txt"
+  
+  # Iniciar la VM
+  qm start $CT_ID
+  
+  msg_ok "Created Virtual Machine"
+  
+  # Esperar a que la VM esté lista
+  msg_info "Waiting for VM to be ready"
+  sleep 30
+  
+  # Instalar MyBox en la VM
+  msg_info "Installing ${APP} in VM"
+  qm guest exec $CT_ID -- bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/install/mybox-install.sh)"
+  msg_ok "Installed ${APP} in VM"
+  
+  # Mostrar información de acceso
+  VM_IP=$(qm guest exec $CT_ID -- hostname -I | awk '{print $1}')
+  echo -e "${GN}✓${CL} ${APP} VM created successfully!"
+  echo -e "${GN}✓${CL} VM ID: ${BL}$CT_ID${CL}"
+  echo -e "${GN}✓${CL} Hostname: ${BL}$HN${CL}"
+  echo -e "${GN}✓${CL} IP Address: ${BL}$VM_IP${CL}"
+  echo -e "${GN}✓${CL} Access URL: ${BL}http://$VM_IP:3000${CL}"
+  echo -e "${GN}✓${CL} Default login: ${BL}admin / admin123${CL}"
+  echo -e "\n${YW}⚠ Important: Change the default password after first login!${CL}"
+}
+
+# Función para crear LXC
+function create_lxc() {
+  msg_info "Creating Container"
+  
+  # Descargar plantilla si no existe
+  TEMPLATE="/var/lib/vz/template/cache/${var_os}-${var_version}-standard_12.7-1_amd64.tar.zst"
+  if [[ ! -f "$TEMPLATE" ]]; then
+    msg_info "Downloading ${var_os} ${var_version} template"
+    wget -q "https://github.com/tteck/Proxmox/releases/download/v1/${var_os}-${var_version}-standard_12.7-1_amd64.tar.zst" \
+      -O "$TEMPLATE"
+    msg_ok "Downloaded ${var_os} ${var_version} template"
   fi
   
-  # Crear el contenedor manualmente usando pct
-  msg_info "Creating ${APP} LXC"
-  
-  # Descargar plantilla de Debian 12
-  if [[ ! -f /var/lib/vz/template/cache/debian-12-standard_*.tar.zst ]]; then
-    msg_info "Downloading Debian 12 template"
-    wget -q https://github.com/tteck/Proxmox/releases/download/v1/debian-12-standard_12.7-1_amd64.tar.zst \
-      -O /var/lib/vz/template/cache/debian-12-standard_12.7-1_amd64.tar.zst
-    msg_ok "Downloaded Debian 12 template"
-  fi
-  
-  # Crear contenedor
-  pct create $CT_ID /var/lib/vz/template/cache/debian-12-standard_12.7-1_amd64.tar.zst \
+  # Crear el contenedor
+  pct create $CT_ID "$TEMPLATE" \
     --hostname $HN \
-    --memory $RAM_SIZE \
-    --cores $CORE_COUNT \
-    --disk-size ${DISK_SIZE}G \
-    --net0 name=eth0,bridge=$BRG,ip=$NET \
     --unprivileged $CT_TYPE \
+    --cores $CORE_COUNT \
+    --memory $RAM_SIZE \
+    --swap 512 \
+    --rootfs $SD:$DISK_SIZE \
+    --net0 name=eth0,bridge=$BRG,ip=$NET${GATE}${MTU}${MAC}${VLAN} \
     --onboot 1 \
-    --start 0
+    --features nesting=1 \
+    $PW
   
   if [[ $? -ne 0 ]]; then
     msg_error "Failed to create container"
@@ -306,6 +583,20 @@ function start() {
     
     # Preguntar si quiere VM o LXC
     ask_vm_or_lxc
+    
+    # Mostrar configuración y preguntar por advanced settings
+    if (whiptail --backtitle "Proxmox VE Helper Scripts" --title "Configuration" --yesno "Use Default Settings?" 8 58); then
+      default_settings
+    else
+      advanced_settings
+    fi
+    
+    # Crear VM o LXC según la elección
+    if [[ "$CREATE_VM" == "yes" ]]; then
+      create_vm
+    else
+      create_lxc
+    fi
     
   else
     # Estamos dentro del contenedor/VM
