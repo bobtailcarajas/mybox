@@ -625,13 +625,16 @@ function find_existing_installations() {
   
   # Buscar contenedores LXC con MyBox instalado
   if command -v pct >/dev/null 2>&1; then
-    while read -r line; do
+    # Formato: VMID Status Lock Name (columnas 1,2,3,4)
+    while IFS= read -r line; do
       if [[ -n "$line" ]]; then
         local ctid=$(echo "$line" | awk '{print $1}')
-        local ctname=$(echo "$line" | awk '{print $2}')
+        local status=$(echo "$line" | awk '{print $2}')
+        local ctname=$(echo "$line" | awk '{for(i=4;i<=NF;i++) printf "%s ", $i; print ""}' | xargs)
+        
         # Verificar si tiene /opt/mybox
         if pct exec "$ctid" -- test -d /opt/mybox 2>/dev/null; then
-          installations+=("LXC:$ctid:$ctname")
+          installations+=("LXC:${ctid}:${ctname}")
         fi
       fi
     done < <(pct list 2>/dev/null | tail -n +2)
@@ -639,19 +642,22 @@ function find_existing_installations() {
   
   # Buscar VMs con MyBox instalado
   if command -v qm >/dev/null 2>&1; then
-    while read -r line; do
+    # Formato: VMID Name State (columnas 1,2,3)
+    while IFS= read -r line; do
       if [[ -n "$line" ]]; then
         local vmid=$(echo "$line" | awk '{print $1}')
         local vmname=$(echo "$line" | awk '{print $2}')
+        
         # Verificar si tiene /opt/mybox (usando qm guest exec)
         if qm guest exec "$vmid" -- test -d /opt/mybox 2>/dev/null; then
-          installations+=("VM:$vmid:$vmname")
+          installations+=("VM:${vmid}:${vmname}")
         fi
       fi
     done < <(qm list 2>/dev/null | tail -n +2)
   fi
   
-  echo "${installations[@]}"
+  # Imprimir una instalación por línea
+  printf '%s\n' "${installations[@]}"
 }
 
 # Función para actualizar instalación existente
@@ -667,22 +673,40 @@ function update_existing() {
     # Actualizar LXC
     msg_info "Updating ${APP} in LXC ${inst_id}"
     pct exec "$inst_id" -- bash -c "
+      set -e
       cd /opt/mybox
+      echo 'Obteniendo cambios de GitHub...'
       git fetch --all
+      echo 'Actualizando al último commit...'
       git reset --hard origin/main
+      echo 'Instalando dependencias...'
       npm install --production
+      echo 'Reiniciando servicio...'
       systemctl restart mybox
+      echo 'Verificando versión...'
+      cat package.json | grep version
+      echo 'Servicio status:'
+      systemctl status mybox --no-pager -l
     "
     msg_ok "Updated ${APP} in LXC ${inst_id}"
   else
     # Actualizar VM
     msg_info "Updating ${APP} in VM ${inst_id}"
     qm guest exec "$inst_id" -- bash -c "
+      set -e
       cd /opt/mybox
+      echo 'Obteniendo cambios de GitHub...'
       git fetch --all
+      echo 'Actualizando al último commit...'
       git reset --hard origin/main
+      echo 'Instalando dependencias...'
       npm install --production
+      echo 'Reiniciando servicio...'
       systemctl restart mybox
+      echo 'Verificando versión...'
+      cat package.json | grep version
+      echo 'Servicio status:'
+      systemctl status mybox --no-pager -l
     "
     msg_ok "Updated ${APP} in VM ${inst_id}"
   fi
@@ -721,11 +745,14 @@ function start() {
         
         # Crear menú para seleccionar instalación
         local menu_options=()
-        while IFS=: read -r type id name; do
-          if [[ -n "$type" ]]; then
-            menu_options+=("$id" "$name ($type)" OFF)
+        while IFS= read -r line; do
+          if [[ -n "$line" ]]; then
+            IFS=: read -r type id name <<< "$line"
+            if [[ -n "$type" ]]; then
+              menu_options+=("$id" "$name ($type)" OFF)
+            fi
           fi
-        done < <(echo "$existing" | tr ' ' '\n')
+        done < <(echo "$existing")
         
         if [[ ${#menu_options[@]} -eq 0 ]]; then
           msg_error "No installations found!"
@@ -742,13 +769,15 @@ function start() {
         fi
         
         # Encontrar la instalación seleccionada
-        for inst in $existing; do
-          IFS=: read -r type id name <<< "$inst"
-          if [[ "$id" == "$selection" ]]; then
-            update_existing "$type" "$id" "$name"
-            return
+        while IFS= read -r line; do
+          if [[ -n "$line" ]]; then
+            IFS=: read -r type id name <<< "$line"
+            if [[ "$id" == "$selection" ]]; then
+              update_existing "$type" "$id" "$name"
+              return
+            fi
           fi
-        done
+        done < <(echo "$existing")
         
         msg_error "Installation not found!"
         exit 1
