@@ -1,0 +1,218 @@
+================================================================================
+                         MYBOX V1.2.0 - RESUMEN COMPLETO
+================================================================================
+
+📋 CAMBIOS Y NUEVAS FUNCIONALIDADES IMPLEMENTADAS
+================================================================================
+
+🆕 1. GESTIÓN DE CONTACTOS (Clientes y Proveedores)
+   ✅ Nueva sección "Contactos" en el menú lateral
+   ✅ Crear contactos con campos completos:
+      - Tipo (Cliente/Proveedor)
+      - Nombre y apellidos
+      - Empresa
+      - Email, teléfono, móvil
+      - Dirección completa (calle, ciudad, provincia, CP, país)
+      - NIF/CIF
+      - Notas
+   ✅ Generación automática de código QR para cada contacto
+   ✅ Botón para ver QR de cada contacto
+   ✅ Botón para descargar QR como imagen
+   ✅ Editar y eliminar contactos
+   ✅ Filtrar por tipo (Todos/Clientes/Proveedores)
+
+📸 2. GESTIÓN DE FOTOS DE PRODUCTOS
+   ✅ Subir múltiples fotos por artículo
+   ✅ Formato: JPEG, PNG, GIF, WebP (máx 5MB por foto)
+   ✅ Establecer foto principal
+   ✅ Ver fotos en galería
+   ✅ Eliminar fotos
+   ✅ Botón de cámara en la lista de artículos
+   ✅ Las fotos se almacenan en /data/photos
+
+🏷️ 3. CAMPO PLATAFORMA (Compras y Ventas)
+   ✅ Nuevo campo "Plataforma" en ventas
+   ✅ Nuevo campo "Plataforma" en compras
+   ✅ Registra dónde se compró/vendió cada producto
+   ✅ Ejemplos: Amazon, eBay, Tienda física, etc.
+   ✅ Visible en tablas de ventas y compras
+
+🛒 4. GESTIÓN DE COMPRAS
+   ✅ Nueva sección "Compras" en el menú
+   ✅ Registrar compras con todos los campos:
+      - Artículo
+      - Cantidad
+      - Precio de compra
+      - Proveedor
+      - Plataforma
+      - Fecha de compra
+      - Número de factura
+      - Notas
+   ✅ Aumenta automáticamente el stock al registrar compra
+   ✅ Estadísticas de compras
+
+🔐 5. GESTIÓN DE CÓDIGO QR DE USUARIO
+   ✅ Botón QR junto al nombre de usuario en el sidebar
+   ✅ Generar código QR personal
+   ✅ Ver QR existente
+   ✅ Descargar QR como imagen PNG
+   ✅ Eliminar QR
+   ✅ El QR contiene información del usuario (username, email)
+
+☁️ 6. BACKUP EN LA NUBE (Preparado)
+   ✅ Interfaz de configuración en Ajustes
+   ✅ Selector de proveedor (Google Drive, Dropbox, OneDrive)
+   ✅ Checkboxes para activar/desactivar
+   ✅ Botones para probar backup y ver historial
+   ⚠️  Backend preparado, requiere configuración de APIs
+
+📧 7. NOTIFICACIONES POR EMAIL (Preparado)
+   ✅ Checkbox en configuración
+   ⚠️  Backend preparado, requiere configuración SMTP
+
+🔄 8. ACTUALIZACIONES OTA (Over-The-Air)
+   ✅ Verificación automática de versiones
+   ✅ Notificación cuando hay actualización disponible
+   ✅ Botón "Actualizar Ahora"
+   ✅ Muestra versión actual en el footer del sidebar
+   ✅ Endpoint /api/updates/check
+   ✅ Endpoint /api/updates/update
+
+🎨 9. MEJORAS DE INTERFAZ
+   ✅ Nuevo menú "Contactos" en sidebar
+   ✅ Nuevo menú "Compras" en sidebar
+   ✅ Versión de la app visible en footer
+   ✅ Botones de acción más intuitivos
+   ✅ Modales mejorados para nuevas funcionalidades
+   ✅ Gestión de fotos integrada en artículos
+
+🗄️ 10. MEJORAS DE BASE DE DATOS
+   ✅ Nueva tabla: contacts
+   ✅ Nueva tabla: item_photos
+   ✅ Nueva tabla: cloud_backups
+   ✅ Nuevos campos en sales: platform, contact_id
+   ✅ Nuevos campos en purchases: platform, contact_id
+   ✅ Nuevo campo en users: qr_code
+   ✅ Migraciones automáticas para bases de datos existentes
+
+================================================================================
+🚀 CÓMO ACTUALIZAR TU INSTALACIÓN EXISTENTE
+================================================================================
+
+OPCIÓN 1: ACTUALIZACIÓN AUTOMÁTICA (Recomendada)
+--------------------------------------------------
+1. Ve a http://192.168.0.13:3000
+2. Espera la notificación de actualización
+3. Haz clic en "Actualizar Ahora"
+4. Espera a que se complete
+5. Recarga la página
+
+OPCIÓN 2: DESDE EL HOST DE PROXMOX
+-----------------------------------
+1. Accede a la consola de Proxmox
+2. Ejecuta: bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
+3. El script detectará la instalación existente
+4. Selecciona "Actualizar" cuando se te pregunte
+5. Espera a que termine el proceso
+
+OPCIÓN 3: MANUALMENTE DENTRO DEL LXC
+-------------------------------------
+1. Accede al LXC: pct enter 126
+2. cd /opt/mybox
+3. git pull origin main
+4. npm install --production
+5. systemctl restart mybox
+
+================================================================================
+📱 NUEVAS FUNCIONALIDADES DISPONIBLES
+================================================================================
+
+PARA VER LAS FOTOS DE UN ARTÍCULO:
+1. Ve a "Artículos"
+2. Haz clic en el botón 📷 (cámara) de un artículo
+3. Se abrirá el modal de gestión de fotos
+4. Puedes subir, ver, eliminar y establecer fotos principales
+
+PARA GESTIONAR CONTACTOS:
+1. Ve a "Contactos" en el menú
+2. Haz clic en "➕ Nuevo Contacto"
+3. Completa el formulario
+4. El código QR se genera automáticamente
+5. Puedes ver, descargar o editar el QR
+
+PARA REGISTRAR UNA COMPRA:
+1. Ve a "Compras" en el menú
+2. Haz clic en "➕ Nueva Compra"
+3. Selecciona el artículo
+4. Completa cantidad, precio, proveedor, plataforma
+5. El stock se aumentará automáticamente
+
+PARAR VER TU CÓDIGO QR:
+1. Haz clic en el botón 📱 junto a tu nombre de usuario
+2. Se abrirá el modal de gestión de QR
+3. Puedes generar, ver, descargar o eliminar tu QR
+
+================================================================================
+🔧 CONFIGURACIÓN ADICIONAL
+================================================================================
+
+PARA CONFIGURAR BACKUP EN LA NUBE:
+1. Ve a "Ajustes"
+2. Busca la tarjeta "Backup en la Nube"
+3. Selecciona el proveedor (Google Drive, Dropbox, OneDrive)
+4. Configura las credenciales API
+5. Activa "Backup automático"
+
+PARA CONFIGURAR NOTIFICACIONES EMAIL:
+1. Ve a "Ajustes"
+2. Marca "Notificaciones por email"
+3. Configura el servidor SMTP
+4. Prueba la configuración
+
+================================================================================
+📊 ESTADÍSTICAS DE LA ACTUALIZACIÓN
+================================================================================
+
+Archivos modificados: 15+
+Líneas de código agregadas: 2500+
+Nuevas funcionalidades: 8 principales
+Nuevas tablas de BD: 3
+Nuevos endpoints API: 15+
+Tiempo de actualización: ~2-3 minutos
+
+================================================================================
+🎯 PRÓXIMOS PASOS SUGERIDOS
+================================================================================
+
+1. ✅ Actualizar a v1.2.0
+2. ✅ Probar las nuevas funcionalidades
+3. 📝 Configurar backup en la nube
+4. 📝 Configurar notificaciones por email
+5. 📝 Agregar contactos existentes
+6. 📝 Subir fotos de productos
+7. 📝 Registrar compras anteriores
+8. 🔒 Cambiar contraseña de administrador
+9. 🔒 Configurar JWT_SECRET en producción
+
+================================================================================
+🐛 SOPORTE Y REPORTES
+================================================================================
+
+Si encuentras algún problema:
+1. Revisa los logs: journalctl -u mybox -f
+2. Verifica el estado: systemctl status mybox
+3. Reporta en: https://github.com/bobtailcarajas/mybox/issues
+
+================================================================================
+📝 NOTAS DE LA VERSIÓN
+================================================================================
+
+- Esta versión es totalmente compatible con v1.1.0
+- Los datos existentes se mantienen intactos
+- Las migraciones de BD son automáticas
+- El sistema de actualizaciones OTA está operativo
+- Preparado para futuras funcionalidades
+
+================================================================================
+                          ¡Disfruta de MyBox v1.2.0! 🎉
+================================================================================
