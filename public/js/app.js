@@ -136,6 +136,9 @@ function setupEventListeners() {
     // Logout
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
     
+    // User QR
+    document.getElementById('user-qr-btn').addEventListener('click', showUserQRModal);
+    
     // Navigation
     document.querySelectorAll('.nav-item').forEach(item => {
         item.addEventListener('click', (e) => {
@@ -1747,4 +1750,127 @@ function showToast(message, type = 'info') {
         toast.style.animation = 'slideIn 0.3s reverse';
         setTimeout(() => toast.remove(), 300);
     }, 3000);
+}
+
+// ========================================
+// GESTIÓN DE QR DE USUARIO
+// ========================================
+
+async function showUserQRModal() {
+    try {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!user.id) {
+            showToast('Error: usuario no identificado', 'error');
+            return;
+        }
+        
+        // Verificar si ya tiene QR
+        let qrData = null;
+        try {
+            qrData = await api.getUserQR(user.id);
+        } catch (error) {
+            // No tiene QR aún, está bien
+        }
+        
+        let modalBody = `
+            <div class="user-qr-management">
+                <div class="qr-section">
+                    <h4><i class="fas fa-user"></i> Usuario: ${user.username}</h4>
+                    ${qrData && qrData.qr_code ? `
+                        <div class="qr-display" style="text-align: center; margin: 20px 0;">
+                            <img src="${qrData.qr_code}" alt="Código QR del usuario" style="max-width: 300px; border: 1px solid #ddd; padding: 10px;">
+                            <div class="qr-actions" style="margin-top: 15px;">
+                                <button class="btn btn-primary" onclick="downloadUserQR('${qrData.qr_code}', '${user.username}')">
+                                    <i class="fas fa-download"></i> Descargar QR
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteUserQR(${user.id})" style="margin-left: 10px;">
+                                    <i class="fas fa-trash"></i> Eliminar QR
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="no-qr" style="text-align: center; margin: 20px 0;">
+                            <p>No tienes un código QR generado.</p>
+                            <button class="btn btn-primary" onclick="generateUserQR(${user.id})">
+                                <i class="fas fa-qrcode"></i> Generar Código QR
+                            </button>
+                        </div>
+                    `}
+                </div>
+                <div class="qr-info">
+                    <h5><i class="fas fa-info-circle"></i> Información</h5>
+                    <p>El código QR contiene la información básica de tu usuario (nombre y email). Puede ser útil para:</p>
+                    <ul>
+                        <li>Identificación rápida</li>
+                        <li>Compartir credenciales de forma segura</li>
+                        <li>Integración con otros sistemas</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        
+        showModal('Mi Código QR de Usuario', modalBody);
+        
+    } catch (error) {
+        showToast('Error al cargar información del usuario', 'error');
+    }
+}
+
+async function generateUserQR(userId) {
+    try {
+        showToast('Generando código QR...', 'info');
+        
+        const response = await fetch(`/api/auth/${userId}/generate-qr`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast('Código QR generado exitosamente', 'success');
+            showUserQRModal(); // Recargar el modal para mostrar el QR
+        } else {
+            const error = await response.json();
+            showToast(error.error || 'Error al generar código QR', 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error al generar código QR', 'error');
+    }
+}
+
+async function deleteUserQR(userId) {
+    if (!confirm('¿Estás seguro de que quieres eliminar tu código QR?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/auth/${userId}/qr`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            showToast('Código QR eliminado', 'success');
+            showUserQRModal(); // Recargar el modal
+        } else {
+            const error = await response.json();
+            showToast(error.error || 'Error al eliminar código QR', 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error al eliminar código QR', 'error');
+    }
+}
+
+function downloadUserQR(qrData, username) {
+    const link = document.createElement('a');
+    link.href = qrData;
+    link.download = `qr_usuario_${username}.png`;
+    link.click();
 }

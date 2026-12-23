@@ -1,5 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const QRCode = require('qrcode');
 const { db } = require('../db/database');
 const { generateToken, authenticate } = require('../middleware/auth');
 const router = express.Router();
@@ -103,6 +104,117 @@ router.post('/change-password', authenticate, (req, res) => {
       }
     );
   });
+});
+
+// Generar código QR para usuario
+router.post('/:userId/generate-qr', authenticate, async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    // Obtener datos del usuario
+    db.get('SELECT * FROM users WHERE id = ?', [userId], async (err, user) => {
+      if (err) {
+        return res.status(500).json({ error: 'Error en la base de datos' });
+      }
+      
+      if (!user) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+      
+      // Generar datos para el QR (información básica del usuario)
+      const qrData = JSON.stringify({
+        username: user.username,
+        email: user.email,
+        generated_at: new Date().toISOString(),
+        app: 'MyBox'
+      });
+      
+      // Generar código QR como data URL
+      QRCode.toDataURL(qrData, {
+        width: 300,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      }, (qrErr, qrDataUrl) => {
+        if (qrErr) {
+          return res.status(500).json({ error: 'Error al generar código QR' });
+        }
+        
+        // Guardar el QR en la base de datos
+        db.run(
+          'UPDATE users SET qr_code = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+          [qrDataUrl, userId],
+          (updateErr) => {
+            if (updateErr) {
+              return res.status(500).json({ error: 'Error al guardar código QR' });
+            }
+            
+            res.json({
+              message: 'Código QR generado exitosamente',
+              qr_code: qrDataUrl
+            });
+          }
+        );
+      });
+    });
+    
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Obtener código QR de usuario
+router.get('/:userId/qr', authenticate, (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    db.get('SELECT qr_code FROM users WHERE id = ?', [userId], (err, user) => {
+      if (err) {
+        return res.status(500).json({ error: 'Error en la base de datos' });
+      }
+      
+      if (!user) {
+        return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+      
+      if (!user.qr_code) {
+        return res.status(404).json({ error: 'El usuario no tiene código QR generado' });
+      }
+      
+      res.json({ qr_code: user.qr_code });
+    });
+    
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Eliminar código QR de usuario
+router.delete('/:userId/qr', authenticate, (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    db.run(
+      'UPDATE users SET qr_code = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [userId],
+      function(err) {
+        if (err) {
+          return res.status(500).json({ error: 'Error en la base de datos' });
+        }
+        
+        if (this.changes === 0) {
+          return res.status(404).json({ error: 'Usuario no encontrado' });
+        }
+        
+        res.json({ message: 'Código QR eliminado exitosamente' });
+      }
+    );
+    
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 module.exports = router;
