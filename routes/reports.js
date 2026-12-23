@@ -4,7 +4,7 @@ const db = require('../db/database');
 const auth = require('../middleware/auth');
 
 // Reporte de inventario general
-router.get('/inventory', auth, async (req, res) => {
+router.get('/inventory', auth.authenticate, async (req, res) => {
   try {
     const { category_id, location_id, status } = req.query;
 
@@ -73,7 +73,7 @@ router.get('/inventory', auth, async (req, res) => {
 });
 
 // Reporte de ventas por período
-router.get('/sales', auth, async (req, res) => {
+router.get('/sales', auth.authenticate, async (req, res) => {
   try {
     const { start_date, end_date, group_by = 'day' } = req.query;
 
@@ -164,7 +164,7 @@ router.get('/sales', auth, async (req, res) => {
 });
 
 // Reporte de compras por período
-router.get('/purchases', auth, async (req, res) => {
+router.get('/purchases', auth.authenticate, async (req, res) => {
   try {
     const { start_date, end_date, group_by = 'month' } = req.query;
 
@@ -235,7 +235,7 @@ router.get('/purchases', auth, async (req, res) => {
 });
 
 // Reporte de valor del inventario
-router.get('/inventory-value', auth, async (req, res) => {
+router.get('/inventory-value', auth.authenticate, async (req, res) => {
   try {
     const { group_by = 'category' } = req.query;
 
@@ -320,7 +320,7 @@ router.get('/inventory-value', auth, async (req, res) => {
 });
 
 // Reporte de productos con stock bajo
-router.get('/low-stock', auth, async (req, res) => {
+router.get('/low-stock', auth.authenticate, async (req, res) => {
   try {
     const items = await new Promise((resolve, reject) => {
       db.all(`
@@ -354,7 +354,7 @@ router.get('/low-stock', auth, async (req, res) => {
 });
 
 // Dashboard con métricas clave
-router.get('/dashboard', auth, async (req, res) => {
+router.get('/dashboard', auth.authenticate, async (req, res) => {
   try {
     // Métricas básicas
     const metrics = await new Promise((resolve, reject) => {

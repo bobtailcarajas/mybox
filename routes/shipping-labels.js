@@ -5,7 +5,7 @@ const auth = require('../middleware/auth');
 const PDFDocument = require('pdfkit');
 
 // Generar etiqueta de envío para un contacto
-router.get('/contact/:contactId', auth, async (req, res) => {
+router.get('/contact/:contactId', auth.authenticate, async (req, res) => {
   try {
     const { contactId } = req.params;
     const { format = 'pdf' } = req.query;
@@ -106,7 +106,7 @@ router.get('/contact/:contactId', auth, async (req, res) => {
 });
 
 // Generar etiqueta de envío para una venta
-router.get('/sale/:saleId', auth, async (req, res) => {
+router.get('/sale/:saleId', auth.authenticate, async (req, res) => {
   try {
     const { saleId } = req.params;
     const { format = 'pdf' } = req.query;
@@ -144,7 +144,7 @@ router.get('/sale/:saleId', auth, async (req, res) => {
 });
 
 // Generar múltiples etiquetas (lote)
-router.post('/batch', auth, async (req, res) => {
+router.post('/batch', auth.authenticate, async (req, res) => {
   try {
     const { contactIds } = req.body;
 
