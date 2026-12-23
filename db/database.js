@@ -41,6 +41,7 @@ const initDB = () => {
       name TEXT NOT NULL,
       description TEXT,
       parent_id INTEGER,
+      qr_code TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (parent_id) REFERENCES locations(id)
     )`);
@@ -312,6 +313,57 @@ function runMigrations() {
     db.run(`INSERT OR IGNORE INTO config (key, value) VALUES (?, ?)`, [key, value], (err) => {
       if (err) console.error(`Error al agregar configuración ${key}:`, err);
     });
+  });
+
+  // Migración: Agregar columna qr_code a users si no existe
+  db.all(`PRAGMA table_info(users)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de users:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('qr_code')) {
+      db.run(`ALTER TABLE users ADD COLUMN qr_code TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna qr_code a users:', err);
+        else console.log('Migración: Columna qr_code agregada a users');
+      });
+    }
+  });
+
+  // Migración: Agregar columna qr_code a locations si no existe
+  db.all(`PRAGMA table_info(locations)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de locations:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('qr_code')) {
+      db.run(`ALTER TABLE locations ADD COLUMN qr_code TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna qr_code a locations:', err);
+        else console.log('Migración: Columna qr_code agregada a locations');
+      });
+    }
+  });
+
+  // Migración: Agregar columna qr_code a items si no existe
+  db.all(`PRAGMA table_info(items)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de items:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('qr_code')) {
+      db.run(`ALTER TABLE items ADD COLUMN qr_code TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna qr_code a items:', err);
+        else console.log('Migración: Columna qr_code agregada a items');
+      });
+    }
   });
 }
 

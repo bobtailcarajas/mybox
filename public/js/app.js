@@ -574,6 +574,28 @@ async function showItemModal(itemId = null) {
                 <label>Notas</label>
                 <textarea name="notes" rows="3">${item?.notes || ''}</textarea>
             </div>
+            ${item ? `
+            <div class="form-group">
+                <label>Fotos del Artículo</label>
+                <div class="photos-section">
+                    <div class="photo-actions">
+                        <button type="button" class="btn btn-secondary" onclick="manageItemPhotos(${item.id})">
+                            <i class="fas fa-camera"></i> Gestionar Fotos
+                        </button>
+                    </div>
+                    <div class="photo-gallery" id="item-photos-${item.id}">
+                        <p class="text-muted">Las fotos se gestionan desde el botón "Gestionar Fotos"</p>
+                    </div>
+                </div>
+            </div>
+            ` : `
+            <div class="form-group">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Nota:</strong> Podrás agregar fotos al artículo después de guardarlo.
+                </div>
+            </div>
+            `}
             <div class="form-actions">
                 <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar</button>
@@ -1409,6 +1431,9 @@ function displayLocationsList(locs) {
                     <i class="fas fa-map-marker-alt"></i> ${loc.name}
                 </div>
                 <div class="grid-card-actions">
+                    <button class="btn btn-sm btn-info" onclick="viewLocationQR(${loc.id})" title="Ver código QR">
+                        <i class="fas fa-qrcode"></i>
+                    </button>
                     <button class="btn btn-sm btn-primary" onclick="editLocation(${loc.id})">
                         <i class="fas fa-edit"></i>
                     </button>
@@ -1505,6 +1530,124 @@ async function deleteLocation(id) {
     } catch (error) {
         showToast(error.message, 'error');
     }
+}
+
+async function viewLocationQR(locationId) {
+    try {
+        const location = locations.find(l => l.id === locationId);
+        if (!location) {
+            showToast('Ubicación no encontrada', 'error');
+            return;
+        }
+        
+        let qrData = null;
+        try {
+            qrData = await api.getLocationQR(locationId);
+        } catch (error) {
+            // No tiene QR aún, generar uno
+        }
+        
+        let modalBody = `
+            <div class="location-qr-management">
+                <div class="qr-section">
+                    <h4><i class="fas fa-map-marker-alt"></i> Ubicación: ${location.name}</h4>
+                    ${qrData && qrData.qr_code ? `
+                        <div class="qr-display" style="text-align: center; margin: 20px 0;">
+                            <img src="${qrData.qr_code}" alt="Código QR de la ubicación" style="max-width: 300px; border: 1px solid #ddd; padding: 10px;">
+                            <div class="qr-actions" style="margin-top: 15px;">
+                                <button class="btn btn-primary" onclick="downloadLocationQR('${qrData.qr_code}', '${location.name.replace(/'/g, "\\'")}')">
+                                    <i class="fas fa-download"></i> Descargar QR
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteLocationQR(${locationId})" style="margin-left: 10px;">
+                                    <i class="fas fa-trash"></i> Eliminar QR
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="no-qr" style="text-align: center; margin: 20px 0;">
+                            <p>Esta ubicación no tiene código QR generado.</p>
+                            <button class="btn btn-primary" onclick="generateLocationQR(${locationId})">
+                                <i class="fas fa-qrcode"></i> Generar Código QR
+                            </button>
+                        </div>
+                    `}
+                </div>
+                <div class="qr-info">
+                    <h5><i class="fas fa-info-circle"></i> Información</h5>
+                    <p>El código QR contiene la información básica de la ubicación. Puede ser útil para:</p>
+                    <ul>
+                        <li>Identificación rápida de ubicaciones</li>
+                        <li>Inventario con escaneo</li>
+                        <li>Gestión de espacio</li>
+                    </ul>
+                </div>
+            </div>
+        `;
+        
+        showModal('Código QR de Ubicación', modalBody);
+        
+    } catch (error) {
+        showToast('Error al cargar información de la ubicación', 'error');
+    }
+}
+
+async function generateLocationQR(locationId) {
+    try {
+        showToast('Generando código QR...', 'info');
+        
+        const response = await fetch(`/api/locations/${locationId}/generate-qr`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`,
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            const data = await response.json();
+            showToast('Código QR generado exitosamente', 'success');
+            viewLocationQR(locationId); // Recargar el modal para mostrar el QR
+        } else {
+            const error = await response.json();
+            showToast(error.error || 'Error al generar código QR', 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error al generar código QR', 'error');
+    }
+}
+
+async function deleteLocationQR(locationId) {
+    if (!confirm('¿Estás seguro de que quieres eliminar el código QR de esta ubicación?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/locations/${locationId}/qr`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            showToast('Código QR eliminado', 'success');
+            viewLocationQR(locationId); // Recargar el modal
+        } else {
+            const error = await response.json();
+            showToast(error.error || 'Error al eliminar código QR', 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error al eliminar código QR', 'error');
+    }
+}
+
+function downloadLocationQR(qrData, locationName) {
+    const link = document.createElement('a');
+    link.href = qrData;
+    link.download = `qr_ubicacion_${locationName.replace(/[^a-zA-Z0-9]/g, '_')}.png`;
+    link.click();
 }
 
 // ========================================

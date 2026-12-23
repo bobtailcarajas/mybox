@@ -170,6 +170,22 @@ class API {
         });
     }
 
+    async getLocationQR(id) {
+        return this.request(`/locations/${id}/qr`);
+    }
+
+    async generateLocationQR(id) {
+        return this.request(`/locations/${id}/generate-qr`, {
+            method: 'POST'
+        });
+    }
+
+    async deleteLocationQR(id) {
+        return this.request(`/locations/${id}/qr`, {
+            method: 'DELETE'
+        });
+    }
+
     // Ventas
     async getSales(params = {}) {
         const queryString = new URLSearchParams(params).toString();
