@@ -210,6 +210,7 @@ function setupEventListeners() {
     
     // Contacts
     document.getElementById('add-contact-btn').addEventListener('click', () => showContactModal());
+    document.getElementById('batch-labels-btn').addEventListener('click', () => generateBatchLabels());
     
     // Categories
     document.getElementById('add-category-btn').addEventListener('click', () => showCategoryModal());
@@ -997,6 +998,9 @@ function displayContacts(contacts) {
                     <button class="btn btn-sm btn-danger" onclick="deleteContact(${contact.id})">
                         <i class="fas fa-trash"></i> Eliminar
                     </button>
+                    <button class="btn btn-sm btn-primary" onclick="generateShippingLabel(${contact.id})">
+                        <i class="fas fa-tag"></i> Etiqueta
+                    </button>
                     ${contact.qr_code ? `
                         <button class="btn btn-sm" onclick="viewContactQR(${contact.id})">
                             <i class="fas fa-qrcode"></i> Ver QR
@@ -1006,6 +1010,86 @@ function displayContacts(contacts) {
             </div>
         </div>
     `).join('');
+}
+
+async function generateShippingLabel(contactId) {
+    try {
+        showToast('Generando etiqueta...', 'info');
+        const blob = await api.getShippingLabel(contactId);
+        
+        // Descargar la etiqueta
+        api.downloadBlob(blob, `etiqueta-contacto-${contactId}.pdf`);
+        
+        showToast('Etiqueta generada correctamente', 'success');
+    } catch (error) {
+        console.error('Error generando etiqueta:', error);
+        showToast('Error al generar la etiqueta', 'error');
+    }
+}
+
+async function generateBatchLabels() {
+    try {
+        const contacts = await api.getContacts();
+        
+        if (contacts.length === 0) {
+            showToast('No hay contactos para generar etiquetas', 'warning');
+            return;
+        }
+        
+        // Crear modal para seleccionar contactos
+        const modalBody = `
+            <form id="batch-labels-form">
+                <div class="form-group">
+                    <label>Seleccionar contactos para generar etiquetas:</label>
+                    <div id="batch-contacts-list" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 4px; padding: 10px;">
+                        ${contacts.map(contact => `
+                            <div style="margin-bottom: 8px;">
+                                <label style="display: flex; align-items: center; cursor: pointer;">
+                                    <input type="checkbox" class="batch-contact-checkbox" value="${contact.id}" style="margin-right: 8px;">
+                                    <span>${contact.first_name} ${contact.last_name || ''} ${contact.company ? `(${contact.company})` : ''}</span>
+                                </label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Generar Etiquetas</button>
+                </div>
+            </form>
+        `;
+        
+        showModal('Generar Etiquetas en Lote', modalBody);
+        
+        document.getElementById('batch-labels-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const checkboxes = document.querySelectorAll('.batch-contact-checkbox:checked');
+            const contactIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            
+            if (contactIds.length === 0) {
+                showToast('Selecciona al menos un contacto', 'warning');
+                return;
+            }
+            
+            try {
+                showToast('Generando etiquetas en lote...', 'info');
+                const blob = await api.getShippingLabelBatch(contactIds);
+                
+                // Descargar el PDF
+                api.downloadBlob(blob, `etiquetas-lote-${Date.now()}.pdf`);
+                
+                showToast('Etiquetas generadas correctamente', 'success');
+                closeModal();
+            } catch (error) {
+                console.error('Error generando etiquetas en lote:', error);
+                showToast('Error al generar las etiquetas', 'error');
+            }
+        });
+    } catch (error) {
+        console.error('Error cargando contactos:', error);
+        showToast('Error al cargar los contactos', 'error');
+    }
 }
 
 function showSaleModal() {
