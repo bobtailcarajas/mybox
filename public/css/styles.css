@@ -349,7 +349,7 @@ textarea:focus {
 }
 
 .mobile-menu-toggle {
-    display: none;
+    display: block;
     background: none;
     border: none;
     color: var(--text-primary);
@@ -360,7 +360,7 @@ textarea:focus {
 }
 
 .mobile-menu-toggle:hover {
-    color: var(--primary-color);
+    color: var(--primary);
 }
 
 .mobile-overlay {

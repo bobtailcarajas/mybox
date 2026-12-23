@@ -1,4 +1,4 @@
-// ========================================
+﻿// ========================================
 // APLICACIÓN PRINCIPAL - PARTE 1: INICIALIZACIÓN
 // ========================================
 
@@ -145,15 +145,23 @@ function setupEventListeners() {
         });
     });
     
-    // Mobile menu
+        // Mobile menu
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
     const sidebar = document.getElementById('sidebar');
     const mobileOverlay = document.getElementById('mobile-overlay');
     
     function toggleMobileMenu() {
-        sidebar.classList.toggle('mobile-open');
-        mobileOverlay.classList.toggle('active');
-        document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+        if (window.innerWidth <= 768) {
+            // Mobile: use mobile-open class and overlay
+            sidebar.classList.toggle('mobile-open');
+            mobileOverlay.classList.toggle('active');
+            document.body.style.overflow = sidebar.classList.contains('mobile-open') ? 'hidden' : '';
+        } else {
+            // Desktop: use collapsed class
+            sidebar.classList.toggle('collapsed');
+            document.querySelector('.main-content').style.marginLeft = 
+                sidebar.classList.contains('collapsed') ? '0' : '260px';
+        }
     }
     
     mobileMenuToggle.addEventListener('click', toggleMobileMenu);
