@@ -136,9 +136,6 @@ function setupEventListeners() {
     // Logout
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
     
-    // User QR
-    document.getElementById('user-qr-btn').addEventListener('click', showUserQRModal);
-    
     // Navigation
     document.querySelectorAll('.nav-item').forEach(item => {
         item.addEventListener('click', (e) => {
