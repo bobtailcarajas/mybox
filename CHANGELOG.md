@@ -5,6 +5,72 @@ Todos los cambios notables en este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-23
+
+### Corregido
+- 🐛 **Eliminado QR del usuario admin**: El botón de QR para el usuario ya no aparece, ya que solo existe el usuario `admin` y no es necesario
+- 🐛 **Menú móvil mejorado**: El menú lateral ahora se puede ocultar/mostrar completamente en dispositivos móviles
+
+### Mejorado
+- 📱 **Overlay para menú móvil**: Se agrega un overlay semitransparente que permite cerrar el menú haciendo clic fuera de él
+- 📱 **Cierre automático del menú**: El menú se cierra automáticamente al:
+  - Navegar a otra página
+  - Hacer clic en el overlay
+  - Redimensionar la ventana (cuando se vuelve a tamaño escritorio)
+- 📱 **Bloqueo de scroll**: El scroll del body se bloquea cuando el menú móvil está abierto
+- 🎨 **Mejoras responsive**: Estilos mejorados para botones, formularios, tarjetas y modales en móviles
+- 🎨 **Soporte para pantallas pequeñas**: Mejoras específicas para dispositivos con ancho menor a 480px
+
+### Agregado
+- 📄 **Script de migración**: Script `scripts/migrar-homebox-a-mybox.js` para convertir datos de Homebox al formato de MyBox
+- 📖 **Guía de migración**: Documentación completa `GUIA-MIGRACION-HOMEBOX-MYBOX.md`
+
+### Técnico
+- 🔧 Refactorizado el código de manejo del menú móvil en `app.js`
+- 🔧 Agregada clase CSS `.mobile-overlay` con estados `active`
+- 🔧 Mejorada la detección de responsive design
+
+## [1.2.0] - 2026-12-23
+
+### Agregado
+- 📸 **Fotos de productos**: Sistema completo de gestión de fotos para artículos
+  - Subida de fotos desde la interfaz
+  - Establecer foto principal
+  - Ver fotos en galería
+  - Almacenamiento en `/opt/mybox/data/photos`
+- 👥 **Gestión de contactos**: CRUD completo de clientes y proveedores
+  - Datos completos: nombre, apellidos, empresa, dirección, ciudad, CP, país, email, teléfono
+  - Tipos: cliente o proveedor
+  - Generación automática de códigos QR
+- 🛒 **Módulo de compras**: Registro de compras con plataforma y contacto
+- 🏷️ **Campo plataforma**: Nuevo campo para ventas y compras (MercadoLibre, eBay, Amazon, etc.)
+- ☁️ **Backups en la nube**: Integración con Google Drive, Dropbox y OneDrive
+  - Creación de ZIP con base de datos y fotos
+  - Subida automática a servicios en la nube
+  - Historial de backups
+- 🔄 **Actualizaciones OTA**: Sistema de actualización desde la interfaz web
+  - Verificación de nuevas versiones
+  - Notificación de actualizaciones disponibles
+  - Actualización con un clic
+- 📱 **QR para ubicaciones**: Generación de códigos QR para ubicaciones de almacenamiento
+- 📱 **QR para contactos**: Generación de códigos QR para clientes y proveedores
+- ⚙️ **Configuración de backups**: Interfaz para configurar backups automáticos
+- 🌐 **Notificaciones por email**: Preparado para envío de notificaciones (configurable)
+
+### Mejorado
+- 🎨 **Interfaz de artículos**: Botón de cámara para gestionar fotos directamente
+- 📋 **Filtros mejorados**: Filtros por plataforma en ventas y compras
+- 📊 **Dashboard actualizado**: Estadísticas incluyen compras y contactos
+- 🔧 **API mejorada**: Nuevos endpoints para fotos, contactos, compras, backups y actualizaciones
+
+### Técnico
+- 🔧 Nueva tabla `contacts` en base de datos
+- 🔧 Nueva tabla `item_photos` para fotos de artículos
+- 🔧 Nueva tabla `cloud_backups` para historial de backups
+- 🔧 Columnas `platform` y `contact_id` en `sales` y `purchases`
+- 🔧 Migraciones automáticas para bases de datos existentes
+- 🔧 Dependencias agregadas: `axios`, `form-data`, `nodemailer`, `google-auth-library`, `googleapis`, `dropbox`, `archiver`
+
 ## [1.1.0] - 2024-12-22
 
 ### Agregado

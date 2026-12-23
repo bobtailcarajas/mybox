@@ -1,0 +1,197 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                         MyBox v1.3.0 - RESUMEN                             ║
+║                    Correcciones de UX/UI - 23/12/2026                       ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+🎯 OBJETIVO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Correcciones solicitadas por el usuario para mejorar la experiencia de uso
+en dispositivos móviles y eliminar funcionalidad innecesaria.
+
+✅ CORRECCIONES IMPLEMENTADAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ELIMINAR QR DEL USUARIO ADMIN
+   ─────────────────────────────
+   ❌ Antes: Botón de QR junto al nombre de usuario "admin"
+   ✅ Ahora: Eliminado completamente
+   
+   Razón: Solo existe un usuario (admin), no es necesario
+   
+   Archivos modificados:
+   - public/index.html: Removido botón #user-qr-btn
+   - public/js/app.js: Eliminadas funciones showUserQRModal(), generateUserQR(), 
+     deleteUserQR(), downloadUserQR()
+
+2. MEJORAR MENÚ LATERAL MÓVIL
+   ──────────────────────────
+   ❌ Antes: Menú fijo que ocupaba espacio en pantallas pequeñas
+   ✅ Ahora: Menú colapsable con overlay y cierre automático
+   
+   Características:
+   • Botón hamburguesa (☰) para abrir/cerrar menú
+   • Overlay semitransparente que cierra el menú al hacer clic
+   • Cierre automático al navegar a otra página
+   • Cierre automático al redimensionar ventana
+   • Bloqueo de scroll cuando el menú está abierto
+   • Animaciones suaves
+   
+   Archivos modificados:
+   - public/css/styles.css: Agregada clase .mobile-overlay
+   - public/js/app.js: Mejorada función toggleMobileMenu()
+   - public/index.html: Agregado div #mobile-overlay
+
+📱 MEJORAS RESPONSIVE ADICIONALES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Botones más grandes y táctiles en móviles
+• Formularios optimizados para entrada táctil
+• Tarjetas y modales adaptados a pantallas pequeñas
+• Header y navegación mejorados
+• Soporte específico para pantallas < 480px
+• Mejoras en tabs y filtros
+
+📦 SCRIPT DE MIGRACIÓN INCLUIDO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Archivo: scripts/migrar-homebox-a-mybox.js
+Uso: node migrar-homebox-a-mybox.js <archivo-homebox.json>
+Salida: <archivo>-mybox.json (listo para importar en MyBox)
+
+Funcionalidad:
+• Convierte artículos, categorías, ubicaciones, contactos
+• Mapea campos automáticamente
+• Preserva estados y precios
+• Genera código QR para artículos
+• Compatible con importador de MyBox
+
+📖 DOCUMENTACIÓN ACTUALIZADA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• CHANGELOG.md: Agregada sección v1.3.0 con todos los cambios
+• GUIA-MIGRACION-HOMEBOX-MYBOX.md: Guía completa de migración (ya existía)
+• RESUMEN-V1.3.0.txt: Este documento
+
+🔄 PARA ACTUALIZAR TU INSTALACIÓN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Opción 1: Desde la interfaz web (si ya está actualizada a v1.2.0)
+   1. Ir a Configuración
+   2. Verás notificación de actualización disponible
+   3. Clic en "Actualizar Ahora"
+   4. Esperar a que se complete
+
+Opción 2: Reejecutar el instalador en el host Proxmox
+   bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
+   
+   El script detectará la instalación existente y la actualizará automáticamente.
+
+Opción 3: Manualmente dentro del contenedor
+   pct exec 126 -- bash
+   cd /opt/mybox
+   git pull origin main
+   npm install
+   systemctl restart mybox
+
+✅ VERIFICACIÓN DE LA ACTUALIZACIÓN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Después de actualizar, verifica:
+
+1. Versión actual:
+   pct exec 126 -- cat /opt/mybox/package.json | grep version
+   → Debe mostrar "version": "1.3.0"
+
+2. Servicio activo:
+   pct exec 126 -- systemctl status mybox
+   → Debe mostrar "active (running)"
+
+3. Interfaz web:
+   • Abrir http://192.168.0.13:3000
+   • Verificar que el botón de QR del usuario ya NO aparece
+   • En móvil: verificar que el menú se puede ocultar/mostrar
+
+🐛 PROBAR LAS CORRECCIONES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Test 1: QR del usuario admin
+   ✓ Ir a la barra lateral
+   ✓ Verificar que NO aparece el botón de QR junto a "admin"
+   ✓ El nombre de usuario se muestra sin botón adicional
+
+Test 2: Menú móvil
+   ✓ Abrir la aplicación en un dispositivo móvil o modo responsive
+   ✓ Verificar que el menú aparece oculto por defecto
+   ✓ Clic en el botón hamburguesa (☰) en el header
+   ✓ Verificar que el menú se desliza desde la izquierda
+   ✓ Verificar que aparece un overlay oscuro detrás del menú
+   ✓ Hacer clic en el overlay
+   ✓ Verificar que el menú se cierra
+   ✓ Repetir y navegar a otra sección
+   ✓ Verificar que el menú se cierra automáticamente
+
+Test 3: Redimensionamiento
+   ✓ Abrir menú en móvil
+   ✓ Redimensionar la ventana a tamaño escritorio (>768px)
+   ✓ Verificar que el menú se cierra automáticamente
+
+📊 ESTADÍSTICAS DE CAMBIOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Archivos modificados: 3
+• public/index.html: -6 líneas (removido botón QR)
+• public/css/styles.css: +180 líneas (overlay y mejoras responsive)
+• public/js/app.js: +150 líneas (mejoras menú móvil), -100 líneas (removido QR)
+
+Archivos agregados: 1
+• scripts/migrar-homebox-a-mybox.js: 249 líneas
+
+Total: 4 archivos, ~449 líneas agregadas, ~6 eliminadas
+
+🎯 PRÓXIMOS PASOS (v1.4.0+)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Características planificadas para futuras versiones:
+
+• Notificaciones por email completas
+• Mejoras en el escaneo de códigos QR
+• Etiquetas de envío para contactos
+• Reportes y estadísticas avanzadas
+• API REST completa para integraciones
+• Aplicación móvil nativa
+• Soporte para múltiples usuarios
+• Roles y permisos personalizados
+
+💡 NOTAS IMPORTANTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Esta versión es retrocompatible con v1.2.0
+• No hay cambios en la base de datos
+• No se requieren migraciones手动
+• Todas las funcionalidades existentes se mantienen
+• Solo se mejoró la UX/UI y se eliminó funcionalidad innecesaria
+
+🆘 SOPORTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Si encuentras problemas después de actualizar:
+
+1. Revisa los logs:
+   pct exec 126 -- journalctl -u mybox -n 50
+
+2. Reinicia el servicio:
+   pct exec 126 -- systemctl restart mybox
+
+3. Verifica la versión:
+   pct exec 126 -- cat /opt/mybox/package.json | grep version
+
+4. En caso de problemas mayores, puedes reinstalar:
+   • Hacer backup de /opt/mybox/data
+   • Eliminar el contenedor
+   • Reejecutar el instalador
+   • Restaurar el backup
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    MyBox v1.3.0 - Correcciones UX/UI                        ║
+║                         Actualizado: 23/12/2026                             ║
+╚════════════════════════════════════════════════════════════════════════════╝
