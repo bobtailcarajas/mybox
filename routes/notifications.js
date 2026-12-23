@@ -29,7 +29,7 @@ const createTransporter = async () => {
 };
 
 // Enviar notificación por email
-router.post('/send', auth, async (req, res) => {
+router.post('/send', auth.authenticate, async (req, res) => {
   try {
     const { type, to, subject, message, data } = req.body;
     
@@ -74,7 +74,7 @@ router.post('/send', auth, async (req, res) => {
 });
 
 // Notificación de stock bajo
-router.post('/low-stock', auth, async (req, res) => {
+router.post('/low-stock', auth.authenticate, async (req, res) => {
   try {
     const { itemId } = req.body;
     
@@ -133,7 +133,7 @@ router.post('/low-stock', auth, async (req, res) => {
 });
 
 // Notificación de backup completado
-router.post('/backup-completed', auth, async (req, res) => {
+router.post('/backup-completed', auth.authenticate, async (req, res) => {
   try {
     const { backupId, provider, size } = req.body;
     
@@ -176,7 +176,7 @@ router.post('/backup-completed', auth, async (req, res) => {
 });
 
 // Obtener historial de notificaciones
-router.get('/history', auth, async (req, res) => {
+router.get('/history', auth.authenticate, async (req, res) => {
   try {
     const { limit = 50, offset = 0 } = req.query;
     
@@ -196,7 +196,7 @@ router.get('/history', auth, async (req, res) => {
 });
 
 // Configurar SMTP
-router.post('/smtp-config', auth, async (req, res) => {
+router.post('/smtp-config', auth.authenticate, async (req, res) => {
   try {
     const { host, port, user, password, from } = req.body;
     
@@ -225,7 +225,7 @@ router.post('/smtp-config', auth, async (req, res) => {
 });
 
 // Probar configuración SMTP
-router.post('/smtp-test', auth, async (req, res) => {
+router.post('/smtp-test', auth.authenticate, async (req, res) => {
   try {
     const transporter = await createTransporter();
     await transporter.verify();
