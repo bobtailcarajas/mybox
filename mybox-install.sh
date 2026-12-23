@@ -625,12 +625,22 @@ function find_existing_installations() {
   
   # Buscar contenedores LXC con MyBox instalado
   if command -v pct >/dev/null 2>&1; then
-    # Formato: VMID Status Lock Name (columnas 1,2,3,4)
+    # Formato: VMID Status Lock Name (columnas 1,2,3,4+)
     while IFS= read -r line; do
       if [[ -n "$line" ]]; then
         local ctid=$(echo "$line" | awk '{print $1}')
         local status=$(echo "$line" | awk '{print $2}')
-        local ctname=$(echo "$line" | awk '{for(i=4;i<=NF;i++) printf "%s ", $i; print ""}' | xargs)
+        local ctname=""
+        
+        # Extraer el nombre (desde la columna 4 en adelante)
+        local fields=($line)
+        if [[ ${#fields[@]} -ge 4 ]]; then
+          ctname="${fields[3]}"
+          # Si hay más campos, unirlos (por si el nombre tiene espacios)
+          for ((i=4; i<${#fields[@]}; i++)); do
+            ctname="$ctname ${fields[$i]}"
+          done
+        fi
         
         # Verificar si tiene /opt/mybox
         if pct exec "$ctid" -- test -d /opt/mybox 2>/dev/null; then
@@ -675,18 +685,28 @@ function update_existing() {
     pct exec "$inst_id" -- bash -c "
       set -e
       cd /opt/mybox
-      echo 'Obteniendo cambios de GitHub...'
-      git fetch --all
-      echo 'Actualizando al último commit...'
-      git reset --hard origin/main
-      echo 'Instalando dependencias...'
-      npm install --production
-      echo 'Reiniciando servicio...'
-      systemctl restart mybox
-      echo 'Verificando versión...'
-      cat package.json | grep version
-      echo 'Servicio status:'
-      systemctl status mybox --no-pager -l
+      
+      # Configurar git safe.directory siempre (por si hay problemas de permisos)
+      git config --global --add safe.directory /opt/mybox 2>/dev/null || true
+      
+      echo '📥 Obteniendo cambios de GitHub...'
+      git fetch --all || { echo '❌ Error al obtener cambios'; exit 1; }
+      
+      echo '🔄 Actualizando al último commit...'
+      git reset --hard origin/main || { echo '❌ Error al actualizar'; exit 1; }
+      
+      echo '📦 Instalando dependencias...'
+      npm install --production || { echo '❌ Error al instalar dependencias'; exit 1; }
+      
+      echo '🔄 Reiniciando servicio...'
+      systemctl restart mybox || { echo '❌ Error al reiniciar servicio'; exit 1; }
+      
+      echo '✅ Verificando versión...'
+      version=\$(cat package.json | grep '\"version\"' | head -1 | sed 's/.*: \"\([^\"]*\)\".*/\1/')
+      echo '📋 Versión actual: '\$version
+      
+      echo '📊 Estado del servicio:'
+      systemctl status mybox --no-pager -l | head -10
     "
     msg_ok "Updated ${APP} in LXC ${inst_id}"
   else
@@ -695,18 +715,28 @@ function update_existing() {
     qm guest exec "$inst_id" -- bash -c "
       set -e
       cd /opt/mybox
-      echo 'Obteniendo cambios de GitHub...'
-      git fetch --all
-      echo 'Actualizando al último commit...'
-      git reset --hard origin/main
-      echo 'Instalando dependencias...'
-      npm install --production
-      echo 'Reiniciando servicio...'
-      systemctl restart mybox
-      echo 'Verificando versión...'
-      cat package.json | grep version
-      echo 'Servicio status:'
-      systemctl status mybox --no-pager -l
+      
+      # Configurar git safe.directory siempre (por si hay problemas de permisos)
+      git config --global --add safe.directory /opt/mybox 2>/dev/null || true
+      
+      echo '📥 Obteniendo cambios de GitHub...'
+      git fetch --all || { echo '❌ Error al obtener cambios'; exit 1; }
+      
+      echo '🔄 Actualizando al último commit...'
+      git reset --hard origin/main || { echo '❌ Error al actualizar'; exit 1; }
+      
+      echo '📦 Instalando dependencias...'
+      npm install --production || { echo '❌ Error al instalar dependencias'; exit 1; }
+      
+      echo '🔄 Reiniciando servicio...'
+      systemctl restart mybox || { echo '❌ Error al reiniciar servicio'; exit 1; }
+      
+      echo '✅ Verificando versión...'
+      version=\$(cat package.json | grep '\"version\"' | head -1 | sed 's/.*: \"\([^\"]*\)\".*/\1/')
+      echo '📋 Versión actual: '\$version
+      
+      echo '📊 Estado del servicio:'
+      systemctl status mybox --no-pager -l | head -10
     "
     msg_ok "Updated ${APP} in VM ${inst_id}"
   fi
@@ -749,7 +779,9 @@ function start() {
           if [[ -n "$line" ]]; then
             IFS=: read -r type id name <<< "$line"
             if [[ -n "$type" ]]; then
-              menu_options+=("$id" "$name ($type)" OFF)
+              # Usar el ID como nombre si el nombre está vacío
+              local display_name="${name:-Contenedor $id}"
+              menu_options+=("$id" "$display_name ($type)" OFF)
             fi
           fi
         done < <(echo "$existing")
