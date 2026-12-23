@@ -17,7 +17,7 @@ const createTransporter = async () => {
     throw new Error('SMTP no configurado');
   }
 
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host: config.smtp_host,
     port: parseInt(config.smtp_port) || 587,
     secure: config.smtp_port === 465,
