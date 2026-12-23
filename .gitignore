@@ -64,3 +64,8 @@ backups/
 *.zip
 *.tar.gz
 *.tgz
+
+# Secrets - nunca subir a GitHub
+.github-token
+*.token
+secrets/
