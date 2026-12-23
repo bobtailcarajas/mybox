@@ -1,4 +1,4 @@
-/* ========================================
+ï»¿/* ========================================
    VARIABLES Y RESET
 ======================================== */
 :root {
@@ -355,6 +355,27 @@ textarea:focus {
     color: var(--text-primary);
     font-size: 20px;
     cursor: pointer;
+    padding: 10px;
+    margin-right: 10px;
+}
+
+.mobile-menu-toggle:hover {
+    color: var(--primary-color);
+}
+
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+}
+
+.mobile-overlay.active {
+    display: block;
 }
 
 .header h1 {
@@ -877,7 +898,7 @@ textarea:focus {
     color: var(--danger);
 } 
  / *   = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =  
-       O V E R L A Y   M Ó V I L  
+       O V E R L A Y   M ï¿½ V I L  
    = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =   * /  
  . m o b i l e - o v e r l a y   {  
          d i s p l a y :   n o n e ;  
@@ -894,7 +915,7 @@ textarea:focus {
          d i s p l a y :   b l o c k ;  
  }  
   
- / *   M e j o r a s   e s p e c í f i c a s   p a r a   m ó v i l   * /  
+ / *   M e j o r a s   e s p e c ï¿½ f i c a s   p a r a   m ï¿½ v i l   * /  
  @ m e d i a   ( m a x - w i d t h :   7 6 8 p x )   {  
          . b t n   {  
                  p a d d i n g :   1 0 p x   1 6 p x ;  
@@ -974,7 +995,7 @@ textarea:focus {
          }  
  }  
   
- / *   M e j o r a s   e s p e c í f i c a s   p a r a   p a n t a l l a s   m u y   p e q u e ñ a s   * /  
+ / *   M e j o r a s   e s p e c ï¿½ f i c a s   p a r a   p a n t a l l a s   m u y   p e q u e ï¿½ a s   * /  
  @ m e d i a   ( m a x - w i d t h :   4 8 0 p x )   {  
          . s i d e b a r   {  
                  w i d t h :   2 8 0 p x ;  
