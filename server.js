@@ -26,6 +26,9 @@ app.use('/api/contacts', require('./routes/contacts'));
 app.use('/api/photos', require('./routes/photos'));
 app.use('/api/cloud-backup', require('./routes/cloud-backup'));
 app.use('/api/updates', require('./routes/updates'));
+app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/shipping-labels', require('./routes/shipping-labels'));
+app.use('/api/reports', require('./routes/reports'));
 app.use('/api/config', require('./routes/config'));
 app.use('/api/import-export', require('./routes/importExport'));
 
@@ -36,5 +39,5 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🎉 MyBox - Servidor de inventario ejecutándose en puerto ${PORT}`);
-  console.log(`📦 Versión: 1.2.0`);
+  console.log(`📦 Versión: 1.4.0`);
 });

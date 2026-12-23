@@ -183,6 +183,18 @@ const initDB = () => {
       FOREIGN KEY (user_id) REFERENCES users(id)
     )`);
 
+    // Tabla de notificaciones
+    db.run(`CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL,
+      recipient TEXT NOT NULL,
+      subject TEXT,
+      message TEXT,
+      status TEXT DEFAULT 'sent',
+      error_message TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     // Insertar configuración por defecto
     const defaultConfig = [
       ['language', 'es'],
@@ -204,7 +216,12 @@ const initDB = () => {
       ['email_notifications', 'false'],
       ['auto_backup', 'false'],
       ['backup_provider', ''],
-      ['app_version', '1.2.0']
+      ['smtp_host', ''],
+      ['smtp_port', '587'],
+      ['smtp_user', ''],
+      ['smtp_password', ''],
+      ['smtp_from', 'MyBox <noreply@mybox.local>'],
+      ['app_version', '1.4.0']
     ];
 
     defaultConfig.forEach(([key, value]) => {

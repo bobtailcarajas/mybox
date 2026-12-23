@@ -364,6 +364,94 @@ class API {
         return response.json();
     }
 
+    // Notificaciones
+    async getNotificationsHistory() {
+        return this.request('/notifications/history');
+    }
+
+    async testSMTPConfig() {
+        return this.request('/notifications/smtp-test', {
+            method: 'POST'
+        });
+    }
+
+    async saveSMTPConfig(config) {
+        return this.request('/notifications/smtp-config', {
+            method: 'POST',
+            body: JSON.stringify(config)
+        });
+    }
+
+    async sendTestNotification() {
+        return this.request('/notifications/send', {
+            method: 'POST',
+            body: JSON.stringify({
+                recipient: 'admin@example.com',
+                subject: 'Prueba de Notificación - MyBox',
+                message: 'Esta es una notificación de prueba desde MyBox v1.4.0'
+            })
+        });
+    }
+
+    // Reportes
+    async getReportDashboard() {
+        return this.request('/reports/dashboard');
+    }
+
+    async getReportInventory() {
+        return this.request('/reports/inventory');
+    }
+
+    async getReportSales(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/reports/sales?${queryString}`);
+    }
+
+    async getReportPurchases(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/reports/purchases?${queryString}`);
+    }
+
+    async getReportInventoryValue() {
+        return this.request('/reports/inventory-value');
+    }
+
+    async getReportLowStock() {
+        return this.request('/reports/low-stock');
+    }
+
+    // Etiquetas de envío
+    async getShippingLabel(contactId) {
+        const response = await fetch(`${this.baseURL}/shipping-labels/contact/${contactId}`, {
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            }
+        });
+        
+        if (!response.ok) {
+            throw new Error('Error al generar etiqueta de envío');
+        }
+        
+        return response.blob();
+    }
+
+    async getShippingLabelBatch(contactIds) {
+        const response = await fetch(`${this.baseURL}/shipping-labels/batch`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${this.token}`
+            },
+            body: JSON.stringify({ contactIds })
+        });
+        
+        if (!response.ok) {
+            throw new Error('Error al generar etiquetas en lote');
+        }
+        
+        return response.blob();
+    }
+
     // Descargar blob
     downloadBlob(blob, filename) {
         const url = window.URL.createObjectURL(blob);

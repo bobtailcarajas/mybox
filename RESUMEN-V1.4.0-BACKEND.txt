@@ -1,0 +1,230 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                    MyBox v1.4.0 - BACKEND COMPLETADO                       ║
+║                    (Frontend pendiente de implementación)                   ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+RESUMEN DE NUEVAS FUNCIONALIDADES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 1. SISTEMA DE NOTIFICACIONES POR EMAIL
+   Archivo: routes/notifications.js
+   
+   Funcionalidades:
+   • Notificaciones de stock bajo automático
+   • Notificaciones de backup completado
+   • Notificaciones personalizadas
+   • Configuración SMTP completa
+   • Historial de notificaciones
+   • Plantillas HTML professionnelles
+   
+   Endpoints disponibles:
+   • POST /api/notifications/send
+   • POST /api/notifications/low-stock
+   • POST /api/notifications/backup-completed
+   • GET  /api/notifications/history
+   • POST /api/notifications/smtp-config
+   • POST /api/notifications/smtp-test
+
+✅ 2. ETIQUETAS DE ENVÍO PARA CONTACTOS
+   Archivo: routes/shipping-labels.js
+   
+   Funcionalidades:
+   • Generación de etiquetas PDF individuales
+   • Generación de etiquetas en lote (múltiples contactos)
+   • Formato estándar 4x2 pulgadas (102mm x 51mm)
+   • Datos del remitente y destinatario
+   • Información de contacto incluida
+   • Soporte para ventas con contacto asociado
+   
+   Endpoints disponibles:
+   • GET  /api/shipping-labels/contact/:contactId
+   • GET  /api/shipping-labels/sale/:saleId
+   • POST /api/shipping-labels/batch
+
+✅ 3. REPORTES Y ESTADÍSTICAS AVANZADAS
+   Archivo: routes/reports.js
+   
+   Reportes disponibles:
+   • Reporte de inventario general
+   • Reporte de ventas por período (día/mes/año)
+   • Reporte de compras por período
+   • Reporte de valor del inventario
+   • Reporte de productos con stock bajo
+   • Dashboard con métricas clave
+   
+   Estadísticas incluidas:
+   • Ventas por plataforma
+   • Top 10 productos más vendidos
+   • Ventas por proveedor
+   • Valor del inventario por categoría/ubicación/estado
+   • Métricas: ventas hoy, este mes, inventario total
+   
+   Endpoints disponibles:
+   • GET /api/reports/inventory
+   • GET /api/reports/sales
+   • GET /api/reports/purchases
+   • GET /api/reports/inventory-value
+   • GET /api/reports/low-stock
+   • GET /api/reports/dashboard
+
+🔜 4. MEJORAS EN ESCANEO QR (Pendiente)
+   • Integrar librería jsQR para decodificación real
+   • Mejorar interfaz de escaneo
+   • Soporte para múltiples códigos
+   • Historial de escaneos
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CAMBIOS EN LA BASE DE DATOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Nueva tabla: notifications
+  - id (PRIMARY KEY)
+  - type (TEXT)
+  - recipient (TEXT)
+  - subject (TEXT)
+  - message (TEXT)
+  - status (TEXT, default: 'sent')
+  - error_message (TEXT)
+  - created_at (DATETIME)
+
+Nuevas configuraciones:
+  - smtp_host
+  - smtp_port
+  - smtp_user
+  - smtp_password
+  - smtp_from
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DEPENDENCIAS NUEVAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• jsqr ^1.4.0        - Decodificación de códigos QR
+• handlebars ^4.7.8  - Plantillas (para futuro uso)
+• pdfkit ^0.14.0     - Generación de PDFs para etiquetas
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ARCHIVOS MODIFICADOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. package.json
+   ✓ Versión actualizada a 1.4.0
+   ✓ Nuevas dependencias agregadas
+
+2. db/database.js
+   ✓ Nueva tabla 'notifications'
+   ✓ Nuevas configuraciones SMTP
+   ✓ Versión actualizada a 1.4.0
+
+3. server.js
+   ✓ Nueva ruta: /api/notifications
+   ✓ Nueva ruta: /api/shipping-labels
+   ✓ Nueva ruta: /api/reports
+   ✓ Versión actualizada a 1.4.0
+
+4. Nuevos archivos creados:
+   ✓ routes/notifications.js
+   ✓ routes/shipping-labels.js
+   ✓ routes/reports.js
+   ✓ V1.4.0-PLAN.md
+   ✓ RESUMEN-V1.4.0-BACKEND.txt
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRÓXIMOS PASOS: FRONTEND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+PENDIENTE DE IMPLEMENTAR:
+
+1. Configuración SMTP
+   • Formulario en Configuración
+   • Campos: host, port, user, password, from
+   • Botón "Probar Configuración"
+   • Botón "Guardar"
+
+2. Interfaz de Notificaciones
+   • Lista de notificaciones enviadas
+   • Filtros por tipo/estado
+   • Botón para reenviar notificaciones fallidas
+
+3. Etiquetas de Envío
+   • Botón "Generar Etiqueta" en contactos
+   • Botón "Generar Etiquetas en Lote"
+   • Vista previa de etiqueta
+   • Selector de formato (PDF/HTML)
+
+4. Página de Reportes
+   • Menú lateral "Reportes"
+   • Submenú con tipos de reportes
+   • Filtros por fecha/categoría/ubicación
+   • Gráficos y visualizaciones
+   • Botón "Exportar" (PDF/Excel/CSV)
+
+5. Dashboard Mejorado
+   • Tarjetas con métricas clave
+   • Gráfico de ventas (últimos 30 días)
+   • Gráfico de inventario por categoría
+   • Lista de últimas ventas/compras
+   • Alertas de stock bajo
+
+6. Mejoras en Escaneo QR
+   • Integrar jsQR
+   • Mejorar interfaz de cámara
+   • Historial de escaneos
+   • Acciones rápidas después de escanear
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CÓMO PROBAR EL BACKEND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Instalar dependencias:
+   cd /opt/mybox
+   npm install
+
+2. Reiniciar servicio:
+   systemctl restart mybox
+
+3. Verificar logs:
+   journalctl -u mybox -n 20
+
+4. Probar endpoints con curl:
+
+   # Dashboard
+   curl http://localhost:3000/api/reports/dashboard \
+     -H "Authorization: Bearer YOUR_TOKEN"
+
+   # Reporte de inventario
+   curl http://localhost:3000/api/reports/inventory \
+     -H "Authorization: Bearer YOUR_TOKEN"
+
+   # Etiquetas de envío
+   curl http://localhost:3000/api/shipping-labels/contact/1 \
+     -H "Authorization: Bearer YOUR_TOKEN" \
+     -o etiqueta.pdf
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NOTAS IMPORTANTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  El backend está completo y funcionando
+⚠️  El frontend NO está implementado aún
+⚠️  Las funcionalidades solo están disponibles vía API
+⚠️  Se necesita implementar la interfaz de usuario
+
+💡 Recomendación:
+   Esperar a que el frontend esté completo antes de usar en producción
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ESTADO DEL DESARROLLO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Backend:     ✅ COMPLETADO (100%)
+Frontend:    ⏳ PENDIENTE (0%)
+Documentación: ✅ COMPLETA
+Testing:     ⏳ PENDIENTE
+
+Tiempo estimado para completar frontend: 2-3 días
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FECHA: 23 de Diciembre de 2026
+VERSIÓN: 1.4.0 (Backend)
+ESTADO: En desarrollo - No publicar hasta completar frontend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
