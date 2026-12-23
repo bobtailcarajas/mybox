@@ -619,10 +619,149 @@ function update_script() {
   fi
 }
 
+# Función para buscar instalaciones existentes de MyBox
+function find_existing_installations() {
+  local installations=()
+  
+  # Buscar contenedores LXC con MyBox instalado
+  if command -v pct >/dev/null 2>&1; then
+    while read -r line; do
+      if [[ -n "$line" ]]; then
+        local ctid=$(echo "$line" | awk '{print $1}')
+        local ctname=$(echo "$line" | awk '{print $2}')
+        # Verificar si tiene /opt/mybox
+        if pct exec "$ctid" -- test -d /opt/mybox 2>/dev/null; then
+          installations+=("LXC:$ctid:$ctname")
+        fi
+      fi
+    done < <(pct list 2>/dev/null | tail -n +2)
+  fi
+  
+  # Buscar VMs con MyBox instalado
+  if command -v qm >/dev/null 2>&1; then
+    while read -r line; do
+      if [[ -n "$line" ]]; then
+        local vmid=$(echo "$line" | awk '{print $1}')
+        local vmname=$(echo "$line" | awk '{print $2}')
+        # Verificar si tiene /opt/mybox (usando qm guest exec)
+        if qm guest exec "$vmid" -- test -d /opt/mybox 2>/dev/null; then
+          installations+=("VM:$vmid:$vmname")
+        fi
+      fi
+    done < <(qm list 2>/dev/null | tail -n +2)
+  fi
+  
+  echo "${installations[@]}"
+}
+
+# Función para actualizar instalación existente
+function update_existing() {
+  local inst_type=$1
+  local inst_id=$2
+  local inst_name=$3
+  
+  header_info
+  echo -e "${BL}Updating ${APP} on ${inst_type} ID: ${inst_id} (${inst_name})${CL}\n"
+  
+  if [[ "$inst_type" == "LXC" ]]; then
+    # Actualizar LXC
+    msg_info "Updating ${APP} in LXC ${inst_id}"
+    pct exec "$inst_id" -- bash -c "
+      cd /opt/mybox
+      git fetch --all
+      git reset --hard origin/main
+      npm install --production
+      systemctl restart mybox
+    "
+    msg_ok "Updated ${APP} in LXC ${inst_id}"
+  else
+    # Actualizar VM
+    msg_info "Updating ${APP} in VM ${inst_id}"
+    qm guest exec "$inst_id" -- bash -c "
+      cd /opt/mybox
+      git fetch --all
+      git reset --hard origin/main
+      npm install --production
+      systemctl restart mybox
+    "
+    msg_ok "Updated ${APP} in VM ${inst_id}"
+  fi
+  
+  # Mostrar información de acceso
+  local ip=""
+  if [[ "$inst_type" == "LXC" ]]; then
+    ip=$(pct exec "$inst_id" -- hostname -I 2>/dev/null | awk '{print $1}')
+  else
+    ip=$(qm guest exec "$inst_id" -- hostname -I 2>/dev/null | awk '{print $1}')
+  fi
+  
+  echo
+  echo -e "${GN}✓${CL} ${APP} updated successfully!"
+  echo -e "${GN}✓${CL} ${inst_type} ID: ${BL}${inst_id}${CL}"
+  echo -e "${GN}✓${CL} Hostname: ${BL}${inst_name}${CL}"
+  if [[ -n "$ip" ]]; then
+    echo -e "${GN}✓${CL} IP Address: ${BL}${ip}${CL}"
+    echo -e "${GN}✓${CL} Access URL: ${BL}http://${ip}:3000${CL}"
+  fi
+  echo
+}
+
 # Función principal
 function start() {
   if command -v pveversion >/dev/null 2>&1; then
     # Estamos en el servidor Proxmox
+    
+    # Buscar instalaciones existentes
+    local existing=$(find_existing_installations)
+    
+    if [[ -n "$existing" ]]; then
+      # Hay instalaciones existentes, preguntar si quiere actualizar o crear nueva
+      if whiptail --backtitle "Proxmox VE Helper Scripts" --title "${APP} Detection" --yesno "Se detectaron instalaciones existentes de ${APP}.\n\n¿Deseas actualizar una instalación existente?\n\nYES = Actualizar instalación existente\nNO = Crear nueva instalación" 12 70; then
+        # Quiere actualizar
+        
+        # Crear menú para seleccionar instalación
+        local menu_options=()
+        while IFS=: read -r type id name; do
+          if [[ -n "$type" ]]; then
+            menu_options+=("$id" "$name ($type)" OFF)
+          fi
+        done < <(echo "$existing" | tr ' ' '\n')
+        
+        if [[ ${#menu_options[@]} -eq 0 ]]; then
+          msg_error "No installations found!"
+          exit 1
+        fi
+        
+        # Mostrar menú de selección
+        local selection=$(whiptail --backtitle "Proxmox VE Helper Scripts" --title "Select Installation to Update" --radiolist "Choose ${APP} installation:" 15 70 5 "${menu_options[@]}" 3>&1 1>&2 2>&3)
+        
+        if [[ $? -ne 0 ]]; then
+          clear
+          echo -e "⚠  User exited script \n"
+          exit
+        fi
+        
+        # Encontrar la instalación seleccionada
+        for inst in $existing; do
+          IFS=: read -r type id name <<< "$inst"
+          if [[ "$id" == "$selection" ]]; then
+            update_existing "$type" "$id" "$name"
+            return
+          fi
+        done
+        
+        msg_error "Installation not found!"
+        exit 1
+      else
+        # Quiere crear nueva instalación
+        echo -e "${BL}Creating new ${APP} installation...${CL}\n"
+      fi
+    else
+      # No hay instalaciones existentes, crear nueva
+      echo -e "${BL}Creating new ${APP} installation...${CL}\n"
+    fi
+    
+    # Confirmación para crear nueva instalación
     if ! (whiptail --backtitle "Proxmox VE Helper Scripts" --title "${APP} Installation" --yesno "This will create a new ${APP} instance. Proceed?" 10 60); then
       clear
       echo -e "⚠  User exited script \n"
