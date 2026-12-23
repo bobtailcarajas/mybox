@@ -58,12 +58,14 @@ async function loadInitialData() {
 async function checkAppVersion() {
     try {
         const versionInfo = await api.checkVersion();
-        document.getElementById('version-info').textContent = `MyBox v${versionInfo.version}`;
+        document.getElementById('version-info').textContent = `MyBox v${versionInfo.currentVersion}`;
         
         // Verificar actualizaciones en segundo plano
         checkForUpdates();
     } catch (error) {
         console.error('Error al verificar versión:', error);
+        // Si hay error, mostrar versión por defecto
+        document.getElementById('version-info').textContent = 'MyBox v1.2.0';
     }
 }
 
@@ -460,6 +462,9 @@ function displayItems(itemsToDisplay) {
                 <button class="btn btn-sm btn-secondary" onclick="viewItemQR(${item.id})">
                     <i class="fas fa-qrcode"></i>
                 </button>
+                <button class="btn btn-sm btn-info" onclick="manageItemPhotos(${item.id})" title="Gestionar fotos">
+                    <i class="fas fa-camera"></i>
+                </button>
                 <button class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">
                     <i class="fas fa-trash"></i>
                 </button>
@@ -665,6 +670,151 @@ function downloadQR(qrData, itemId) {
     link.href = qrData;
     link.download = `qr_item_${itemId}.png`;
     link.click();
+}
+
+// ========================================
+// GESTIÓN DE FOTOS DE PRODUCTOS
+// ========================================
+
+async function manageItemPhotos(itemId) {
+    try {
+        const photos = await api.getItemPhotos(itemId);
+        const item = items.find(i => i.id === itemId);
+        const itemName = item ? item.name : `Artículo #${itemId}`;
+        
+        let photosHtml = '<div class="photo-gallery">';
+        
+        if (photos.length === 0) {
+            photosHtml += '<p class="text-muted">No hay fotos para este artículo</p>';
+        } else {
+            photos.forEach(photo => {
+                photosHtml += `
+                    <div class="photo-item ${photo.is_primary ? 'primary' : ''}" data-photo-id="${photo.id}">
+                        <img src="${photo.file_path}" alt="${photo.caption || 'Foto del producto'}" 
+                             style="max-width: 150px; max-height: 150px; cursor: pointer;"
+                             onclick="viewPhoto(${photo.id}, '${photo.file_path}')">
+                        <div class="photo-actions">
+                            ${!photo.is_primary ? `
+                                <button class="btn btn-sm btn-success" onclick="setPrimaryPhoto(${itemId}, ${photo.id})" title="Hacer principal">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                            ` : '<span class="badge badge-primary">Principal</span>'}
+                            <button class="btn btn-sm btn-danger" onclick="deletePhoto(${itemId}, ${photo.id})" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        photosHtml += '</div>';
+        
+        const modalBody = `
+            <div class="photo-management">
+                <div class="upload-section">
+                    <h4><i class="fas fa-upload"></i> Subir Nueva Foto</h4>
+                    <form id="photo-upload-form" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Seleccionar archivo:</label>
+                            <input type="file" id="photo-file" name="photo" accept="image/*" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción (opcional):</label>
+                            <input type="text" id="photo-caption" name="caption" placeholder="Descripción de la foto">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Subir Foto
+                        </button>
+                    </form>
+                </div>
+                <div class="existing-photos">
+                    <h4><i class="fas fa-images"></i> Fotos Existentes (${photos.length})</h4>
+                    ${photosHtml}
+                </div>
+            </div>
+        `;
+        
+        showModal(`Fotos de ${itemName}`, modalBody);
+        
+        // Agregar event listener para el formulario de subida
+        document.getElementById('photo-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await uploadPhoto(itemId);
+        });
+        
+    } catch (error) {
+        showToast('Error al cargar fotos', 'error');
+    }
+}
+
+async function uploadPhoto(itemId) {
+    try {
+        const fileInput = document.getElementById('photo-file');
+        const captionInput = document.getElementById('photo-caption');
+        
+        if (!fileInput.files[0]) {
+            showToast('Selecciona un archivo', 'error');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('photo', fileInput.files[0]);
+        if (captionInput.value) {
+            formData.append('caption', captionInput.value);
+        }
+        
+        const response = await fetch(`/api/photos/${itemId}`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: formData
+        });
+        
+        if (response.ok) {
+            showToast('Foto subida correctamente', 'success');
+            manageItemPhotos(itemId); // Recargar la galería
+        } else {
+            showToast('Error al subir la foto', 'error');
+        }
+        
+    } catch (error) {
+        showToast('Error al subir la foto', 'error');
+    }
+}
+
+async function setPrimaryPhoto(itemId, photoId) {
+    try {
+        await api.setPrimaryPhoto(itemId, photoId);
+        showToast('Foto principal actualizada', 'success');
+        manageItemPhotos(itemId); // Recargar la galería
+    } catch (error) {
+        showToast('Error al actualizar foto principal', 'error');
+    }
+}
+
+async function deletePhoto(itemId, photoId) {
+    if (!confirm('¿Estás seguro de que quieres eliminar esta foto?')) {
+        return;
+    }
+    
+    try {
+        await api.deletePhoto(itemId, photoId);
+        showToast('Foto eliminada', 'success');
+        manageItemPhotos(itemId); // Recargar la galería
+    } catch (error) {
+        showToast('Error al eliminar la foto', 'error');
+    }
+}
+
+function viewPhoto(photoId, filePath) {
+    const modalBody = `
+        <div class="photo-viewer text-center">
+            <img src="${filePath}" alt="Foto del producto" style="max-width: 100%; max-height: 70vh;">
+        </div>
+    `;
+    showModal('Vista de Foto', modalBody);
 }
 
 // ========================================

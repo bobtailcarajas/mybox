@@ -239,11 +239,8 @@ class API {
         return this.request(`/photos/item/${itemId}`);
     }
 
-    async uploadPhoto(itemId, file) {
-        const formData = new FormData();
-        formData.append('photo', file);
-        
-        const response = await fetch(`${this.baseURL}/photos/upload/${itemId}`, {
+    async uploadPhoto(itemId, formData) {
+        const response = await fetch(`${this.baseURL}/photos/item/${itemId}`, {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${this.token}`
@@ -266,7 +263,7 @@ class API {
     }
 
     async setPrimaryPhoto(photoId) {
-        return this.request(`/photos/${photoId}/set-primary`, {
+        return this.request(`/photos/${photoId}/primary`, {
             method: 'PUT'
         });
     }

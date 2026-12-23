@@ -471,7 +471,62 @@
                                         <input type="checkbox" data-field="enable_qr" checked>
                                         <span>Habilitar Códigos QR</span>
                                     </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_platform" checked>
+                                        <span>Mostrar Plataforma</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="show_photos" checked>
+                                        <span>Mostrar Fotos</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="email_notifications">
+                                        <span>Notificaciones por Email</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="auto_backup">
+                                        <span>Backup Automático</span>
+                                    </label>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-cloud"></i> Backup en la Nube</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Proveedor de Backup</label>
+                                    <select id="backup-provider" class="form-control">
+                                        <option value="">Seleccionar proveedor</option>
+                                        <option value="google_drive">Google Drive</option>
+                                        <option value="dropbox">Dropbox</option>
+                                        <option value="onedrive">OneDrive</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>
+                                        <input type="checkbox" id="email-notifications">
+                                        Habilitar notificaciones por email
+                                    </label>
+                                </div>
+                                <button class="btn btn-primary" id="test-backup-btn">
+                                    <i class="fas fa-upload"></i> Probar Backup
+                                </button>
+                                <button class="btn btn-secondary" id="view-backup-history-btn">
+                                    <i class="fas fa-history"></i> Ver Historial
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-camera"></i> Gestión de Fotos</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Las fotos de productos se gestionan desde la sección de Artículos.</p>
+                                <p class="text-muted">Puedes subir hasta 5MB por foto. Formatos: JPG, PNG, GIF, WEBP.</p>
                             </div>
                         </div>
 
