@@ -22,10 +22,17 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
   - Alertas de stock bajo con badge de cantidad actual/mínimo
   - Listas de últimas ventas y últimas compras con importes y fechas
   - Botón de actualización y gestión correcta del ciclo de vida de los gráficos
+- 📱 **Escaneo QR mejorado** (frontend completado):
+  - Decodificación real con jsQR (bucle de cámara con requestAnimationFrame)
+  - Soporte para QR de MyBox (JSON), SKU, código de barras e IDs
+  - Marco de superposición, indicador de estado y botón Iniciar/Detener cámara
+  - Debounce anti-repitición y feedback háptico en móviles
+  - Historial de escaneos (nueva tabla `scan_history`) con artículos encontrados y no encontrados
+  - La cámara se detiene al navegar o cerrar sesión
 - 📧 **Sistema de notificaciones por email**: historial, configuración SMTP, pruebas y reenvío
 - 🏷️ **Etiquetas de envío para contactos**: generación individual y por lote
 - 📈 **Reportes y estadísticas avanzadas** (API): inventario, ventas, compras, valor de inventario, stock bajo, dashboard de métricas
-- 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`, `DASHBOARD-V1.4.0.md`
+- 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`, `DASHBOARD-V1.4.0.md`, `ESCANNER-QR-V1.4.0.md`
 
 ### Corregido
 - 🐛 **Import de `db` en `routes/reports.js`, `routes/notifications.js` y `routes/shipping-labels.js`**: faltaba la destructuring (`const { db } = require(...)`), lo que hacía que todos sus endpoints devolvieran error 500 en tiempo de ejecución
@@ -33,6 +40,7 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - 🐛 **Reporte de compras por proveedor**: ahora hace fallback a `vendor_name` cuando la compra no tiene contacto asociado (antes mostraba "No especificado" para todas)
 - 🐛 **Métricas del dashboard**: `total_quantity` e `inventory_value` devuelven 0 (antes `null`) con tablas vacías; nuevas métricas `total_sales`, `total_revenue`, `total_purchases`, `total_purchase_value`
 - 🐛 **`public/css/styles.css` corrupto**: un bloque de ~4 KB escrito en UTF-16 (commit `c3bdc68`) dentro de un archivo UTF-8; reparado el archivo completo y restaurados los acentos perdidos
+- 🐛 **`POST /items/scan` con códigos no numéricos**: `parseInt(code)` producía `NaN` en el binding; ahora solo se pasa id numérico si el código lo es
 
 ### Técnico
 - 🔧 `api.js`: `getReportInventory()` y `getReportInventoryValue()` ahora aceptan parámetros

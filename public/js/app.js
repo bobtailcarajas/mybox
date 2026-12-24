@@ -223,6 +223,13 @@ function setupEventListeners() {
     
     // QR Scanner
     document.getElementById('qr-manual-search').addEventListener('click', handleManualQRScan);
+    document.getElementById('qr-camera-toggle').addEventListener('click', () => {
+        if (qrStream) {
+            stopQRScanner();
+        } else {
+            startQRScanner();
+        }
+    });
     
     // Import/Export
     document.getElementById('export-json').addEventListener('click', handleExportJSON);
@@ -271,6 +278,7 @@ async function handleLogin(e) {
 }
 
 function handleLogout() {
+    stopQRScanner();
     api.clearToken();
     showLogin();
     showToast('Sesión cerrada', 'info');
@@ -296,6 +304,9 @@ async function handleChangePassword(e) {
 // ========================================
 
 function navigateTo(page) {
+    // Detener la cámara del escáner QR al cambiar de página
+    stopQRScanner();
+
     // Update active nav item
     document.querySelectorAll('.nav-item').forEach(item => {
         item.classList.remove('active');
@@ -354,6 +365,7 @@ function navigateTo(page) {
             break;
         case 'qr-scanner':
             startQRScanner();
+            loadScanHistory();
             break;
         case 'reports':
             loadReports();
@@ -544,12 +556,20 @@ function renderRecentPurchases(purchases) {
     `).join('');
 }
 
-function formatActivityDate(dateStr) {
+function formatActivityDate(dateStr, withTime = false) {
     if (!dateStr) return 'N/D';
     // Las cadenas de solo fecha (YYYY-MM-DD) se interpretan en hora local para evitar desplazamientos de zona horaria
-    const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    const d = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(dateStr);
-    return isNaN(d) ? 'N/D' : d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+    const d = match
+        ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]) || 0, Number(match[5]) || 0)
+        : new Date(dateStr);
+    if (isNaN(d)) return 'N/D';
+    const options = { day: '2-digit', month: 'short', year: 'numeric' };
+    if (withTime) {
+        options.hour = '2-digit';
+        options.minute = '2-digit';
+    }
+    return d.toLocaleDateString('es-ES', options);
 }
 
 function destroyDashboardCharts() {
@@ -1942,67 +1962,174 @@ function downloadLocationQR(qrData, locationName) {
 // PARTE 12: ESCÁNER QR
 // ========================================
 
-let qrStream = null;
+// Escáner QR mejorado (v1.4.0): decodificación real con jsQR
+let qrStream = null;          // Stream activo de la cámara
+let qrScanRAF = null;         // requestAnimationFrame del bucle de escaneo
+let lastScannedCode = null;   // Último código detectado (para debounce)
+let lastScanTime = 0;         // Timestamp del último escaneo
 
 function startQRScanner() {
     const video = document.getElementById('qr-video');
-    const canvas = document.getElementById('qr-canvas');
-    
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
-            .then(stream => {
-                qrStream = stream;
-                video.srcObject = stream;
-                video.play();
-                
-                // Note: For actual QR scanning, you would use a library like jsQR
-                // This is a placeholder for manual input
-            })
-            .catch(err => {
-                console.error('Error accessing camera:', err);
-                document.getElementById('qr-result').innerHTML = 
-                    '<p class="text-muted">No se pudo acceder a la cámara. Usa la entrada manual.</p>';
-            });
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showQRCameraError('Tu navegador no permite acceder a la cámara. Usa la entrada manual.');
+        return;
     }
+
+    updateQRCameraToggle(true);
+
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+        .then(stream => {
+            qrStream = stream;
+            video.srcObject = stream;
+            return video.play();
+        })
+        .then(() => {
+            const wrapper = document.getElementById('qr-video-wrapper');
+            if (wrapper) wrapper.classList.remove('qr-camera-off');
+            setQRScanStatus('scanning');
+            scanQRFrame();
+        })
+        .catch(err => {
+            console.error('Error accessing camera:', err);
+            showQRCameraError('No se pudo acceder a la cámara. Usa la entrada manual.');
+        });
 }
 
 function stopQRScanner() {
+    if (qrScanRAF) {
+        cancelAnimationFrame(qrScanRAF);
+        qrScanRAF = null;
+    }
     if (qrStream) {
         qrStream.getTracks().forEach(track => track.stop());
         qrStream = null;
     }
+    updateQRCameraToggle(false);
+    const status = document.getElementById('qr-scan-status');
+    if (status) status.style.display = 'none';
+}
+
+// Bucle de decodificación: dibuja el vídeo en un canvas y busca códigos con jsQR
+function scanQRFrame() {
+    if (!qrStream) return;
+
+    const video = document.getElementById('qr-video');
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+        // Reducir resolución para rendimiento (los QR se leen bien a 640px de ancho)
+        const scale = Math.min(1, 640 / video.videoWidth);
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        if (typeof jsQR !== 'undefined') {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const result = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+            if (result && result.data) {
+                handleQRDetected(result.data);
+                return; // El bucle se reanuda en handleQRDetected
+            }
+        }
+    }
+    qrScanRAF = requestAnimationFrame(scanQRFrame);
+}
+
+function handleQRDetected(rawData) {
+    const now = Date.now();
+    // Evitar re-escanear el mismo código en menos de 3 segundos
+    if (rawData === lastScannedCode && now - lastScanTime < 3000) {
+        qrScanRAF = requestAnimationFrame(scanQRFrame);
+        return;
+    }
+    lastScannedCode = rawData;
+    lastScanTime = now;
+
+    // Feedback háptico en móviles
+    if (navigator.vibrate) {
+        try { navigator.vibrate(100); } catch (e) { /* ignorar */ }
+    }
+
+    const code = extractCodeFromQR(rawData);
+    setQRScanStatus('found', code);
+
+    scanAndDisplay(code).then(() => {
+        // Reanudar el escaneo después de 3 segundos
+        setTimeout(() => {
+            if (qrStream) {
+                setQRScanStatus('scanning');
+                qrScanRAF = requestAnimationFrame(scanQRFrame);
+            }
+        }, 3000);
+    });
+}
+
+// Los QR generados por MyBox contienen JSON {id, sku, name, barcode} o {id, name, code};
+// también se aceptan códigos planos (SKU, barra) de escáneres externos
+function extractCodeFromQR(rawData) {
+    const trimmed = String(rawData || '').trim();
+    if (trimmed.startsWith('{')) {
+        try {
+            const data = JSON.parse(trimmed);
+            return String(data.sku || data.barcode || data.id || data.code || '');
+        } catch (e) {
+            // No es JSON válido: usar el texto tal cual
+        }
+    }
+    return trimmed;
+}
+
+// Busca el artículo por código y muestra el resultado (cámara o entrada manual)
+async function scanAndDisplay(code) {
+    if (!code) {
+        document.getElementById('qr-result').innerHTML =
+            '<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> No se pudo extraer un código válido</div>';
+        return;
+    }
+
+    const resultDiv = document.getElementById('qr-result');
+    resultDiv.innerHTML = '<p class="text-muted"><i class="fas fa-spinner fa-spin"></i> Buscando artículo…</p>';
+
+    try {
+        const item = await api.scanCode(code);
+        displayQRResult(item);
+        showToast('Artículo encontrado', 'success');
+    } catch (error) {
+        resultDiv.innerHTML =
+            `<div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> ${escapeHtml(error.message || 'Artículo no encontrado')}</div>`;
+    }
+
+    loadScanHistory();
 }
 
 async function handleManualQRScan() {
-    const code = document.getElementById('qr-manual-input').value.trim();
-    
+    const input = document.getElementById('qr-manual-input');
+    const code = extractCodeFromQR(input.value);
+
     if (!code) {
         showToast('Introduce un código', 'warning');
         return;
     }
-    
-    try {
-        const item = await api.scanCode(code);
-        displayQRResult(item);
-    } catch (error) {
-        document.getElementById('qr-result').innerHTML = 
-            `<div class="alert alert-error">${error.message}</div>`;
-    }
+
+    await scanAndDisplay(code);
 }
 
 function displayQRResult(item) {
     const resultDiv = document.getElementById('qr-result');
-    
+    const lowStock = item.quantity <= (item.min_quantity || 0);
+
     resultDiv.innerHTML = `
         <div class="card mt-3">
             <div class="card-header">
                 <h3><i class="fas fa-check-circle"></i> Artículo Encontrado</h3>
             </div>
             <div class="card-body">
-                <p><strong>Nombre:</strong> ${item.name}</p>
-                <p><strong>SKU:</strong> ${item.sku || 'N/A'}</p>
-                <p><strong>Stock:</strong> ${item.quantity}</p>
-                <p><strong>Ubicación:</strong> ${item.location_name || 'N/A'}</p>
+                <p><strong>Nombre:</strong> ${escapeHtml(item.name)}</p>
+                <p><strong>SKU:</strong> ${escapeHtml(item.sku || 'N/A')}</p>
+                <p><strong>Stock:</strong> <span class="badge ${lowStock ? 'badge-warning' : 'badge-success'}">${item.quantity || 0}</span>${lowStock ? ' <span class="text-muted">(stock bajo)</span>' : ''}</p>
+                <p><strong>Ubicación:</strong> ${escapeHtml(item.location_name || 'N/A')}</p>
                 <p><strong>Precio:</strong> €${(item.purchase_price || 0).toFixed(2)}</p>
                 <button class="btn btn-primary mt-2" onclick="viewItem(${item.id})">
                     <i class="fas fa-eye"></i> Ver Detalles
@@ -2010,6 +2137,72 @@ function displayQRResult(item) {
             </div>
         </div>
     `;
+}
+
+// Estado del escáner: 'scanning' | 'found' | mensaje de error
+function setQRScanStatus(state, code) {
+    const status = document.getElementById('qr-scan-status');
+    if (!status) return;
+
+    status.style.display = '';
+    status.className = 'qr-scan-status';
+
+    if (state === 'scanning') {
+        status.innerHTML = '<span class="dot"></span> Buscando código QR…';
+    } else if (state === 'found') {
+        status.classList.add('found');
+        status.innerHTML = `<i class="fas fa-check-circle"></i> Código detectado: ${escapeHtml(code || '')}`;
+    } else {
+        status.classList.add('error');
+        status.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${escapeHtml(state)}`;
+    }
+}
+
+function showQRCameraError(message) {
+    setQRScanStatus(message);
+    updateQRCameraToggle(false);
+    const wrapper = document.getElementById('qr-video-wrapper');
+    if (wrapper) wrapper.classList.add('qr-camera-off');
+}
+
+function updateQRCameraToggle(active) {
+    const btn = document.getElementById('qr-camera-toggle');
+    if (!btn) return;
+    if (active) {
+        btn.innerHTML = '<i class="fas fa-video-slash"></i> Detener cámara';
+    } else {
+        btn.innerHTML = '<i class="fas fa-video"></i> Iniciar cámara';
+    }
+}
+
+// Historial de escaneos
+async function loadScanHistory() {
+    try {
+        const data = await api.getScanHistory(10);
+        renderScanHistory(data.scans || []);
+    } catch (error) {
+        console.error('Error loading scan history:', error);
+    }
+}
+
+function renderScanHistory(scans) {
+    const container = document.getElementById('scan-history-list');
+    if (!container) return;
+
+    if (scans.length === 0) {
+        container.innerHTML = '<p class="text-muted">Aún no hay escaneos registrados</p>';
+        return;
+    }
+
+    container.innerHTML = scans.map(scan => `
+        <div class="activity-item ${scan.found ? '' : 'scan-missing'}">
+            <div class="activity-info">
+                <div class="activity-title">${scan.found && scan.item_name ? escapeHtml(scan.item_name) : 'Artículo no encontrado'}</div>
+                <div class="activity-subtitle">${escapeHtml(scan.code)}</div>
+            </div>
+            <div class="activity-date">${formatActivityDate(scan.created_at, true)}</div>
+        </div>
+    `).join('');
 }
 
 // ========================================

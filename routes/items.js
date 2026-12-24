@@ -48,6 +48,25 @@ router.get('/', authenticate, (req, res) => {
   });
 });
 
+// Historial de escaneos QR/barra (debe definirse antes de /:id)
+router.get('/scan-history', authenticate, (req, res) => {
+  const limit = Math.min(parseInt(req.query.limit) || 20, 100);
+
+  db.all(`
+    SELECT sh.id, sh.code, sh.found, sh.created_at, sh.item_id,
+           i.name as item_name, i.sku as item_sku, i.quantity as item_quantity
+    FROM scan_history sh
+    LEFT JOIN items i ON sh.item_id = i.id
+    ORDER BY sh.created_at DESC, sh.id DESC
+    LIMIT ?
+  `, [limit], (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error al obtener historial de escaneos' });
+    }
+    res.json({ scans: rows, count: rows.length });
+  });
+});
+
 // Obtener un artículo por ID
 router.get('/:id', authenticate, (req, res) => {
   const query = `
@@ -194,7 +213,11 @@ router.post('/scan', authenticate, (req, res) => {
     return res.status(400).json({ error: 'Código requerido' });
   }
 
-  // Buscar por barcode o SKU
+  // Solo se pasa id numérico si el código lo es (evita NaN en el binding;
+  // con NULL la comparación i.id = NULL nunca se cumple)
+  const numericId = /^\d+$/.test(String(code)) ? parseInt(code) : null;
+
+  // Buscar por barcode, SKU o id
   const query = `
     SELECT i.*, c.name as category_name, l.name as location_name
     FROM items i
@@ -203,10 +226,17 @@ router.post('/scan', authenticate, (req, res) => {
     WHERE i.barcode = ? OR i.sku = ? OR i.id = ?
   `;
 
-  db.get(query, [code, code, parseInt(code)], (err, item) => {
+  db.get(query, [code, code, numericId], (err, item) => {
     if (err) {
       return res.status(500).json({ error: 'Error al buscar artículo' });
     }
+
+    // Registrar el escaneo en el historial (no bloquea la respuesta si falla)
+    db.run(
+      'INSERT INTO scan_history (item_id, code, found) VALUES (?, ?, ?)',
+      [item ? item.id : null, String(code).substring(0, 500), item ? 1 : 0]
+    );
+
     if (!item) {
       return res.status(404).json({ error: 'Artículo no encontrado' });
     }

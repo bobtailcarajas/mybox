@@ -116,6 +116,10 @@ class API {
         });
     }
 
+    async getScanHistory(limit = 20) {
+        return this.request(`/items/scan-history?limit=${limit}`);
+    }
+
     async getItemStats() {
         return this.request('/items/stats/overview');
     }

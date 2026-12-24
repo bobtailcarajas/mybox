@@ -195,6 +195,15 @@ const initDB = () => {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // Tabla de historial de escaneos QR/barra (v1.4.0)
+    db.run(`CREATE TABLE IF NOT EXISTS scan_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_id INTEGER,
+      code TEXT NOT NULL,
+      found INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT (datetime('now', 'localtime'))
+    )`);
+
     // Insertar configuración por defecto
     const defaultConfig = [
       ['language', 'es'],

@@ -1313,3 +1313,102 @@ textarea:focus {
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   ESCÁNER QR MEJORADO (v1.4.0)
+   ======================================== */
+.qr-scanner-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.qr-video-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-video-wrapper video {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+}
+
+.qr-video-wrapper.qr-camera-off::after {
+    content: '\f03d  Cámara no disponible';
+    font-family: 'Font Awesome 6 Free', sans-serif;
+    font-weight: 900;
+    color: var(--text-secondary);
+    font-size: 14px;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+}
+
+.qr-scan-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    aspect-ratio: 1 / 1;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+}
+
+.qr-scan-status {
+    text-align: center;
+    padding: 10px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    min-height: 40px;
+}
+
+.qr-scan-status.found {
+    color: var(--success);
+    font-weight: 600;
+}
+
+.qr-scan-status.error {
+    color: var(--danger);
+}
+
+.qr-scan-status .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    margin-right: 6px;
+    animation: qr-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes qr-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+.activity-item.scan-missing {
+    border-left-color: var(--danger);
+    opacity: 0.75;
+}
+
+@media (max-width: 768px) {
+    .qr-scanner-grid {
+        grid-template-columns: 1fr;
+    }
+}
