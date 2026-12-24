@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db/database');
+const { db } = require('../db/database');
 const auth = require('../middleware/auth');
 
 // Reporte de inventario general
@@ -119,12 +119,12 @@ router.get('/sales', auth.authenticate, async (req, res) => {
     const salesByPlatform = await new Promise((resolve, reject) => {
       db.all(`
         SELECT 
-          COALESCE(platform, 'No especificada') as platform,
+          COALESCE(s.platform, 'No especificada') as platform,
           COUNT(*) as sale_count,
-          SUM(total_price) as total_revenue
-        FROM sales
+          SUM(s.total_price) as total_revenue
+        FROM sales s
         WHERE 1=1 ${dateFilter}
-        GROUP BY platform
+        GROUP BY s.platform
         ORDER BY total_revenue DESC
       `, params, (err, rows) => {
         if (err) reject(err);
@@ -210,13 +210,13 @@ router.get('/purchases', auth.authenticate, async (req, res) => {
     const purchasesByVendor = await new Promise((resolve, reject) => {
       db.all(`
         SELECT 
-          COALESCE(c.first_name || ' ' || c.last_name, c.company, 'No especificado') as vendor,
+          COALESCE(c.first_name || ' ' || c.last_name, c.company, p.vendor_name, 'No especificado') as vendor,
           COUNT(*) as purchase_count,
           SUM(p.total_price) as total_cost
         FROM purchases p
         LEFT JOIN contacts c ON p.contact_id = c.id
         WHERE 1=1 ${dateFilter}
-        GROUP BY p.contact_id
+        GROUP BY COALESCE(c.first_name || ' ' || c.last_name, c.company, p.vendor_name, 'No especificado')
         ORDER BY total_cost DESC
       `, params, (err, rows) => {
         if (err) reject(err);
@@ -361,13 +361,17 @@ router.get('/dashboard', auth.authenticate, async (req, res) => {
       db.get(`
         SELECT 
           (SELECT COUNT(*) FROM items) as total_items,
-          (SELECT SUM(quantity) FROM items) as total_quantity,
-          (SELECT SUM(purchase_price * quantity) FROM items) as inventory_value,
+          (SELECT COALESCE(SUM(quantity), 0) FROM items) as total_quantity,
+          (SELECT COALESCE(SUM(purchase_price * quantity), 0) FROM items) as inventory_value,
           (SELECT COUNT(*) FROM items WHERE quantity <= min_quantity) as low_stock_count,
           (SELECT COUNT(*) FROM sales WHERE date(sale_date) = date('now')) as sales_today,
           (SELECT SUM(total_price) FROM sales WHERE date(sale_date) = date('now')) as revenue_today,
           (SELECT COUNT(*) FROM sales WHERE strftime('%Y-%m', sale_date) = strftime('%Y-%m', 'now')) as sales_this_month,
-          (SELECT SUM(total_price) FROM sales WHERE strftime('%Y-%m', sale_date) = strftime('%Y-%m', 'now')) as revenue_this_month
+          (SELECT SUM(total_price) FROM sales WHERE strftime('%Y-%m', sale_date) = strftime('%Y-%m', 'now')) as revenue_this_month,
+          (SELECT COUNT(*) FROM sales) as total_sales,
+          (SELECT COALESCE(SUM(total_price), 0) FROM sales) as total_revenue,
+          (SELECT COUNT(*) FROM purchases) as total_purchases,
+          (SELECT COALESCE(SUM(total_price), 0) FROM purchases) as total_purchase_value
       `, (err, row) => {
         if (err) reject(err);
         else resolve(row);

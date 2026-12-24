@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const nodemailer = require('nodemailer');
-const db = require('../db/database');
+const { db } = require('../db/database');
 const auth = require('../middleware/auth');
 
 // Configurar transporter de nodemailer
