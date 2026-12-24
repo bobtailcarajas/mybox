@@ -5,6 +5,33 @@ Todos los cambios notables en este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - Sin publicar
+
+### Agregado
+- 📊 **Página de Reportes y Estadísticas** (frontend completado):
+  - 5 tipos de reportes: Inventario, Ventas, Compras, Valor del Inventario, Stock Bajo
+  - Tarjetas de resumen con métricas clave
+  - Filtros dinámicos por categoría, ubicación, período y agrupación
+  - Gráficos con Chart.js (barras y donut): ingresos por período, ventas por plataforma, coste por período, compras por proveedor, valor compra vs venta
+  - Top 10 productos más vendidos
+  - Exportación CSV compatible con Excel en español (separador `;`, BOM UTF-8)
+- 📧 **Sistema de notificaciones por email**: historial, configuración SMTP, pruebas y reenvío
+- 🏷️ **Etiquetas de envío para contactos**: generación individual y por lote
+- 📈 **Reportes y estadísticas avanzadas** (API): inventario, ventas, compras, valor de inventario, stock bajo, dashboard de métricas
+- 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`
+
+### Corregido
+- 🐛 **Import de `db` en `routes/reports.js`, `routes/notifications.js` y `routes/shipping-labels.js`**: faltaba la destructuring (`const { db } = require(...)`), lo que hacía que todos sus endpoints devolvieran error 500 en tiempo de ejecución
+- 🐛 **Query `sales_by_platform`**: error 500 al filtrar ventas por fechas (falta el alias `s` en el FROM)
+- 🐛 **Reporte de compras por proveedor**: ahora hace fallback a `vendor_name` cuando la compra no tiene contacto asociado (antes mostraba "No especificado" para todas)
+- 🐛 **Métricas del dashboard**: `total_quantity` e `inventory_value` devuelven 0 (antes `null`) con tablas vacías; nuevas métricas `total_sales`, `total_revenue`, `total_purchases`, `total_purchase_value`
+- 🐛 **`public/css/styles.css` corrupto**: un bloque de ~4 KB escrito en UTF-16 (commit `c3bdc68`) dentro de un archivo UTF-8; reparado el archivo completo y restaurados los acentos perdidos
+
+### Técnico
+- 🔧 `api.js`: `getReportInventory()` y `getReportInventoryValue()` ahora aceptan parámetros
+- 🔧 Chart.js 4.4.1 cargado desde CDN (cdnjs); degradación elegante si no hay conexión
+- 🔧 Sanitización HTML (`escapeHtml`) en todos los datos dinámicos de reportes
+
 ## [1.3.0] - 2026-12-23
 
 ### Corregido
