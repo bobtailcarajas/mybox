@@ -15,10 +15,17 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
   - Gráficos con Chart.js (barras y donut): ingresos por período, ventas por plataforma, coste por período, compras por proveedor, valor compra vs venta
   - Top 10 productos más vendidos
   - Exportación CSV compatible con Excel en español (separador `;`, BOM UTF-8)
+- 📈 **Dashboard mejorado** (frontend completado):
+  - 6 tarjetas de métricas clave: total artículos, valor inventario, ventas hoy, ventas del mes, stock bajo, ingresos totales
+  - Gráfico de barras con las ventas de los últimos 30 días
+  - Gráfico de dona del inventario por categoría
+  - Alertas de stock bajo con badge de cantidad actual/mínimo
+  - Listas de últimas ventas y últimas compras con importes y fechas
+  - Botón de actualización y gestión correcta del ciclo de vida de los gráficos
 - 📧 **Sistema de notificaciones por email**: historial, configuración SMTP, pruebas y reenvío
 - 🏷️ **Etiquetas de envío para contactos**: generación individual y por lote
 - 📈 **Reportes y estadísticas avanzadas** (API): inventario, ventas, compras, valor de inventario, stock bajo, dashboard de métricas
-- 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`
+- 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`, `DASHBOARD-V1.4.0.md`
 
 ### Corregido
 - 🐛 **Import de `db` en `routes/reports.js`, `routes/notifications.js` y `routes/shipping-labels.js`**: faltaba la destructuring (`const { db } = require(...)`), lo que hacía que todos sus endpoints devolvieran error 500 en tiempo de ejecución

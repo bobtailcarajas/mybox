@@ -136,6 +136,9 @@ function setupEventListeners() {
     // Logout
     document.getElementById('logout-btn').addEventListener('click', handleLogout);
     
+    // Dashboard - botón actualizar
+    document.getElementById('refresh-dashboard-btn').addEventListener('click', loadDashboard);
+    
     // Navigation
     document.querySelectorAll('.nav-item').forEach(item => {
         item.addEventListener('click', (e) => {
@@ -368,48 +371,201 @@ function navigateTo(page) {
 // PARTE 5: DASHBOARD
 // ========================================
 
+// Dashboard mejorado (v1.4.0)
+let dashboardCharts = [];
+
 async function loadDashboard() {
     try {
-        const stats = await api.getItemStats();
-        
-        document.getElementById('stat-total-items').textContent = stats.total_items || 0;
-        document.getElementById('stat-total-value').textContent = '€' + (stats.total_value || 0).toFixed(2);
-        document.getElementById('stat-low-stock').textContent = stats.low_stock || 0;
-        document.getElementById('stat-total-sales').textContent = stats.total_sales || 0;
-        
-        // Load recent items
-        const recentItems = await api.getItems({ limit: 5 });
-        displayRecentItems(recentItems.slice(0, 5));
+        destroyDashboardCharts();
+
+        // Métricas + ventas/compras recientes (una sola llamada)
+        const dash = await api.getReportDashboard();
+        renderDashboardStats(dash.metrics || {});
+        renderRecentSales(dash.recent_sales || []);
+        renderRecentPurchases(dash.recent_purchases || []);
+
+        // Gráficos y alertas de stock bajo (en paralelo)
+        const [sales30, valueByCategory, lowStock] = await Promise.all([
+            api.getReportSales(last30DaysParams()),
+            api.getReportInventoryValue({ group_by: 'category' }),
+            api.getReportLowStock()
+        ]);
+        renderDashboardSalesChart(sales30);
+        renderDashboardCategoriesChart(valueByCategory);
+        renderLowStockAlerts(lowStock);
     } catch (error) {
+        console.error('Error loading dashboard:', error);
         showToast('Error al cargar dashboard', 'error');
     }
 }
 
-function displayRecentItems(items) {
-    const container = document.getElementById('recent-items');
-    
-    if (items.length === 0) {
-        container.innerHTML = '<p class="text-muted">No hay artículos recientes</p>';
+function renderDashboardStats(m) {
+    document.getElementById('stat-total-items').textContent = m.total_items || 0;
+    document.getElementById('stat-total-value').textContent = '€' + (m.inventory_value || 0).toFixed(2);
+    document.getElementById('stat-sales-today').textContent = m.sales_today || 0;
+    document.getElementById('stat-sales-month').textContent = m.sales_this_month || 0;
+    document.getElementById('stat-low-stock').textContent = m.low_stock_count || 0;
+    document.getElementById('stat-total-revenue').textContent = '€' + (m.total_revenue || 0).toFixed(2);
+}
+
+function last30DaysParams() {
+    const end = new Date();
+    const start = new Date(Date.now() - 29 * 86400000);
+    return {
+        start_date: formatDateLocal(start),
+        end_date: formatDateLocal(end),
+        group_by: 'day'
+    };
+}
+
+function renderDashboardSalesChart(data) {
+    const container = document.getElementById('chart-sales-30-container');
+    const emptyMsg = document.getElementById('chart-sales-30-empty');
+    // La API devuelve los períodos DESC; se invierte para orden cronológico
+    const byPeriod = (data.sales_by_period || []).slice().reverse();
+
+    if (byPeriod.length === 0) {
+        container.style.display = 'none';
+        emptyMsg.style.display = '';
         return;
     }
-    
-    container.innerHTML = items.map(item => `
-        <div class="grid-card">
-            <div class="grid-card-header">
-                <div class="grid-card-title">${item.name}</div>
-                <div class="grid-card-actions">
-                    <button class="btn btn-sm" onclick="viewItem(${item.id})">
-                        <i class="fas fa-eye"></i>
-                    </button>
-                </div>
+
+    container.style.display = '';
+    emptyMsg.style.display = 'none';
+
+    createDashboardChart('chart-dashboard-sales', {
+        type: 'bar',
+        data: {
+            labels: byPeriod.map(p => p.period),
+            datasets: [{
+                label: 'Ingresos (€)',
+                data: byPeriod.map(p => p.total_revenue || 0),
+                backgroundColor: '#3B82F6',
+                borderRadius: 4
+            }]
+        },
+        options: baseChartOptions()
+    });
+}
+
+function renderDashboardCategoriesChart(data) {
+    const container = document.getElementById('chart-categories-container');
+    const emptyMsg = document.getElementById('chart-categories-empty');
+    const breakdown = data.breakdown || [];
+
+    if (breakdown.length === 0) {
+        container.style.display = 'none';
+        emptyMsg.style.display = '';
+        return;
+    }
+
+    container.style.display = '';
+    emptyMsg.style.display = 'none';
+
+    createDashboardChart('chart-dashboard-categories', {
+        type: 'doughnut',
+        data: {
+            labels: breakdown.map(r => r.group_name),
+            datasets: [{
+                data: breakdown.map(r => r.purchase_value || 0),
+                backgroundColor: REPORT_COLORS
+            }]
+        },
+        options: doughnutChartOptions()
+    });
+}
+
+function renderLowStockAlerts(data) {
+    const container = document.getElementById('low-stock-alerts');
+    const items = data.low_stock_items || [];
+
+    if (items.length === 0) {
+        container.innerHTML = '<p class="text-muted"><i class="fas fa-check-circle"></i> Todo el inventario está por encima de los niveles mínimos</p>';
+        return;
+    }
+
+    const shown = items.slice(0, 5);
+    const remaining = items.length - shown.length;
+
+    container.innerHTML = shown.map(item => `
+        <div class="low-stock-item">
+            <div class="activity-info">
+                <div class="activity-title">${escapeHtml(item.name)}</div>
+                <div class="activity-subtitle">${escapeHtml(item.category_name || 'Sin categoría')} · ${escapeHtml(item.location_name || 'Sin ubicación')}</div>
             </div>
-            <div class="grid-card-body">
-                <p>SKU: ${item.sku || 'N/A'}</p>
-                <p>Stock: ${item.quantity}</p>
-                <p>Precio: €${item.purchase_price || 0}</p>
+            <span class="badge ${item.quantity === 0 ? 'badge-danger' : 'badge-warning'}">${item.quantity || 0} / ${item.min_quantity || 0}</span>
+        </div>
+    `).join('') + (remaining > 0
+        ? `<p class="text-muted" style="text-align: center; margin-top: 10px;">…y ${remaining} productos más con stock bajo</p>`
+        : '');
+}
+
+function renderRecentSales(sales) {
+    const container = document.getElementById('recent-sales-list');
+
+    if (sales.length === 0) {
+        container.innerHTML = '<p class="text-muted">Aún no hay ventas registradas</p>';
+        return;
+    }
+
+    container.innerHTML = sales.map(sale => `
+        <div class="activity-item">
+            <div class="activity-info">
+                <div class="activity-title">${escapeHtml(sale.item_name)}</div>
+                <div class="activity-subtitle">${escapeHtml(sale.customer || 'Sin cliente')} · ${sale.quantity || 0} uds</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="activity-amount">€${(sale.total_price || 0).toFixed(2)}</div>
+                <div class="activity-date">${formatActivityDate(sale.sale_date)}</div>
             </div>
         </div>
     `).join('');
+}
+
+function renderRecentPurchases(purchases) {
+    const container = document.getElementById('recent-purchases-list');
+
+    if (purchases.length === 0) {
+        container.innerHTML = '<p class="text-muted">Aún no hay compras registradas</p>';
+        return;
+    }
+
+    container.innerHTML = purchases.map(purchase => `
+        <div class="activity-item activity-purchase">
+            <div class="activity-info">
+                <div class="activity-title">${escapeHtml(purchase.item_name)}</div>
+                <div class="activity-subtitle">${escapeHtml(purchase.vendor || 'Sin proveedor')} · ${purchase.quantity || 0} uds</div>
+            </div>
+            <div style="text-align: right;">
+                <div class="activity-amount">€${(purchase.total_price || 0).toFixed(2)}</div>
+                <div class="activity-date">${formatActivityDate(purchase.purchase_date)}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+function formatActivityDate(dateStr) {
+    if (!dateStr) return 'N/D';
+    // Las cadenas de solo fecha (YYYY-MM-DD) se interpretan en hora local para evitar desplazamientos de zona horaria
+    const match = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const d = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(dateStr);
+    return isNaN(d) ? 'N/D' : d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function destroyDashboardCharts() {
+    dashboardCharts.forEach(chart => {
+        try { chart.destroy(); } catch (e) { /* ignorar */ }
+    });
+    dashboardCharts = [];
+}
+
+function createDashboardChart(canvasId, config) {
+    if (typeof Chart === 'undefined') return null;
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    const chart = new Chart(canvas, config);
+    dashboardCharts.push(chart);
+    return chart;
 }
 
 // ========================================

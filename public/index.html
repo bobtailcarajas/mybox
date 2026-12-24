@@ -134,6 +134,13 @@
             <div class="pages-container">
                 <!-- Dashboard Page -->
                 <div id="dashboard-page" class="page active">
+                    <div class="page-header">
+                        <h2>Dashboard</h2>
+                        <button class="btn btn-secondary" id="refresh-dashboard-btn">
+                            <i class="fas fa-sync-alt"></i> Actualizar
+                        </button>
+                    </div>
+
                     <div class="stats-grid">
                         <div class="stat-card">
                             <div class="stat-icon" style="background: #3B82F6;">
@@ -141,7 +148,7 @@
                             </div>
                             <div class="stat-content">
                                 <h3 id="stat-total-items">0</h3>
-                                <p>Artículos</p>
+                                <p>Total Artículos</p>
                             </div>
                         </div>
                         <div class="stat-card">
@@ -154,6 +161,24 @@
                             </div>
                         </div>
                         <div class="stat-card">
+                            <div class="stat-icon" style="background: #8B5CF6;">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-sales-today">0</h3>
+                                <p>Ventas Hoy</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon" style="background: #6366F1;">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="stat-sales-month">0</h3>
+                                <p>Ventas Este Mes</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
                             <div class="stat-icon" style="background: #F59E0B;">
                                 <i class="fas fa-exclamation-triangle"></i>
                             </div>
@@ -163,23 +188,65 @@
                             </div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-icon" style="background: #8B5CF6;">
-                                <i class="fas fa-shopping-cart"></i>
+                            <div class="stat-icon" style="background: #14B8A6;">
+                                <i class="fas fa-coins"></i>
                             </div>
                             <div class="stat-content">
-                                <h3 id="stat-total-sales">0</h3>
-                                <p>Ventas</p>
+                                <h3 id="stat-total-revenue">€0</h3>
+                                <p>Ingresos Totales</p>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-chart-line"></i> Ventas - Últimos 30 Días</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" id="chart-sales-30-container">
+                                    <canvas id="chart-dashboard-sales"></canvas>
+                                </div>
+                                <p class="text-muted" id="chart-sales-30-empty" style="display: none; text-align: center; padding: 20px;">No hubo ventas en los últimos 30 días</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-chart-pie"></i> Inventario por Categoría</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container" id="chart-categories-container">
+                                    <canvas id="chart-dashboard-categories"></canvas>
+                                </div>
+                                <p class="text-muted" id="chart-categories-empty" style="display: none; text-align: center; padding: 20px;">No hay artículos en el inventario</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exclamation-triangle"></i> Alertas de Stock Bajo</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="low-stock-alerts"></div>
                         </div>
                     </div>
 
                     <div class="dashboard-content">
                         <div class="card">
                             <div class="card-header">
-                                <h2><i class="fas fa-clock"></i> Últimos Artículos</h2>
+                                <h3><i class="fas fa-shopping-cart"></i> Últimas Ventas</h3>
                             </div>
                             <div class="card-body">
-                                <div id="recent-items" class="items-list"></div>
+                                <div id="recent-sales-list" class="activity-list"></div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-truck"></i> Últimas Compras</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="recent-purchases-list" class="activity-list"></div>
                             </div>
                         </div>
                     </div>
