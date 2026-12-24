@@ -317,6 +317,8 @@ function navigateTo(page) {
         'locations': 'Ubicaciones',
         'categories': 'Categorías',
         'qr-scanner': 'Escanear QR',
+        'reports': 'Reportes',
+        'notifications': 'Notificaciones',
         'import-export': 'Importar/Exportar',
         'settings': 'Configuración'
     };
@@ -349,6 +351,12 @@ function navigateTo(page) {
             break;
         case 'qr-scanner':
             startQRScanner();
+            break;
+        case 'reports':
+            loadReports();
+            break;
+        case 'notifications':
+            loadNotifications();
             break;
         case 'settings':
             loadSettings();
@@ -2140,4 +2148,1077 @@ function downloadUserQR(qrData, username) {
     link.href = qrData;
     link.download = `qr_usuario_${username}.png`;
     link.click();
+}
+
+// ========================================
+// NOTIFICACIONES
+// ========================================
+
+async function loadNotifications() {
+    try {
+        // Cargar historial de notificaciones
+        const notifications = await api.getNotificationsHistory();
+        displayNotifications(notifications);
+        
+        // Cargar configuración SMTP actual
+        await loadSMTPConfig();
+        
+        // Configurar event listeners
+        setupNotificationListeners();
+    } catch (error) {
+        console.error('Error cargando notificaciones:', error);
+        document.getElementById('notifications-list').innerHTML = 
+            '<p class="text-muted">Error al cargar notificaciones</p>';
+    }
+}
+
+function displayNotifications(notifications) {
+    const container = document.getElementById('notifications-list');
+    
+    if (!notifications || notifications.length === 0) {
+        container.innerHTML = '<p class="text-muted">No hay notificaciones</p>';
+        return;
+    }
+    
+    let html = '<div class="notifications-table">';
+    
+    notifications.forEach(notification => {
+        const statusClass = notification.status === 'sent' ? 'status-success' : 'status-error';
+        const statusText = notification.status === 'sent' ? 'Enviada' : 'Error';
+        const date = new Date(notification.created_at).toLocaleString('es-ES');
+        
+        html += `
+            <div class="notification-item">
+                <div class="notification-header">
+                    <span class="notification-type">${notification.type || 'General'}</span>
+                    <span class="notification-status ${statusClass}">${statusText}</span>
+                </div>
+                <div class="notification-content">
+                    <strong>${notification.subject || 'Sin asunto'}</strong>
+                    <p class="notification-recipient">Para: ${notification.recipient || 'N/A'}</p>
+                    <small class="notification-date">${date}</small>
+                </div>
+                ${notification.status !== 'sent' ? `
+                    <button class="btn btn-sm btn-secondary" onclick="resendNotification(${notification.id})">
+                        <i class="fas fa-redo"></i> Reenviar
+                    </button>
+                ` : ''}
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+async function loadSMTPConfig() {
+    try {
+        // Cargar configuración actual desde la API
+        const response = await fetch('/api/notifications/smtp-config', {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const config = await response.json();
+            
+            document.getElementById('smtp-host').value = config.smtp_host || '';
+            document.getElementById('smtp-port').value = config.smtp_port || '587';
+            document.getElementById('smtp-user').value = config.smtp_user || '';
+            document.getElementById('smtp-password').value = config.smtp_password || '';
+            document.getElementById('smtp-from').value = config.smtp_from || '';
+        }
+    } catch (error) {
+        console.error('Error cargando configuración SMTP:', error);
+    }
+}
+
+function setupNotificationListeners() {
+    // Botón de actualizar notificaciones
+    const refreshBtn = document.getElementById('refresh-notifications-btn');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => loadNotifications());
+    }
+    
+    // Formulario de configuración SMTP
+    const smtpForm = document.getElementById('smtp-config-form');
+    if (smtpForm) {
+        smtpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await saveSMTPConfig();
+        });
+    }
+    
+    // Botón de probar configuración SMTP
+    const testSMTPBtn = document.getElementById('test-smtp-btn');
+    if (testSMTPBtn) {
+        testSMTPBtn.addEventListener('click', testSMTPConnection);
+    }
+    
+    // Botón de probar notificación
+    const testNotificationBtn = document.getElementById('test-notification-btn');
+    if (testNotificationBtn) {
+        testNotificationBtn.addEventListener('click', sendTestNotification);
+    }
+}
+
+async function saveSMTPConfig() {
+    try {
+        const config = {
+            host: document.getElementById('smtp-host').value,
+            port: document.getElementById('smtp-port').value,
+            user: document.getElementById('smtp-user').value,
+            password: document.getElementById('smtp-password').value,
+            from: document.getElementById('smtp-from').value
+        };
+        
+        await api.saveSMTPConfig(config);
+        showToast('Configuración SMTP guardada correctamente', 'success');
+    } catch (error) {
+        console.error('Error guardando configuración SMTP:', error);
+        showToast('Error al guardar configuración SMTP', 'error');
+    }
+}
+
+async function testSMTPConnection() {
+    try {
+        showToast('Probando configuración SMTP...', 'info');
+        await api.testSMTPConfig();
+        showToast('Configuración SMTP válida', 'success');
+    } catch (error) {
+        console.error('Error probando SMTP:', error);
+        showToast('Error de configuración SMTP: ' + error.message, 'error');
+    }
+}
+
+async function sendTestNotification() {
+    try {
+        const testEmail = prompt('Ingresa un email para la prueba de notificación:');
+        if (!testEmail) return;
+        
+        showToast('Enviando notificación de prueba...', 'info');
+        
+        const response = await fetch('/api/notifications/send', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify({
+                type: 'test',
+                to: testEmail,
+                subject: 'Prueba de Notificación - MyBox',
+                message: 'Esta es una notificación de prueba del sistema MyBox.',
+                data: {}
+            })
+        });
+        
+        if (response.ok) {
+            showToast('Notificación de prueba enviada correctamente', 'success');
+            // Recargar historial
+            setTimeout(() => loadNotifications(), 1000);
+        } else {
+            const error = await response.json();
+            showToast('Error: ' + error.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error enviando notificación de prueba:', error);
+        showToast('Error al enviar notificación de prueba', 'error');
+    }
+}
+
+async function resendNotification(notificationId) {
+    try {
+        showToast('Reenviando notificación...', 'info');
+        
+        const response = await fetch(`/api/notifications/${notificationId}/resend`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            showToast('Notificación reenviada correctamente', 'success');
+            // Recargar historial
+            setTimeout(() => loadNotifications(), 1000);
+        } else {
+            const error = await response.json();
+            showToast('Error: ' + error.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error reenviando notificación:', error);
+        showToast('Error al reenviar notificación', 'error');
+    }
+}
+
+// ========================================
+// REPORTES Y ESTADÍSTICAS (v1.4.0)
+// ========================================
+
+let reportListenersReady = false;
+let currentReport = null;      // { type, data } del último reporte generado
+let reportCharts = [];         // Instancias de Chart.js para destruirlas al regenerar
+
+async function loadReports() {
+    // Actualizar tarjetas de resumen
+    await loadReportSummary();
+
+    // Rellenar filtros de categoría y ubicación
+    populateReportFilters();
+
+    // Mostrar/ocultar filtros según el tipo de reporte
+    updateReportFilterVisibility();
+
+    // Configurar listeners solo la primera vez
+    if (!reportListenersReady) {
+        setupReportListeners();
+        reportListenersReady = true;
+    }
+}
+
+async function loadReportSummary() {
+    try {
+        const dash = await api.getReportDashboard();
+        const m = dash.metrics || {};
+        document.getElementById('report-total-items').textContent = m.total_items || 0;
+        document.getElementById('report-total-sales').textContent = m.total_sales || 0;
+        document.getElementById('report-total-purchases').textContent = m.total_purchases || 0;
+        document.getElementById('report-inventory-value').textContent = '€' + (m.inventory_value || 0).toFixed(2);
+    } catch (error) {
+        console.error('Error cargando resumen de reportes:', error);
+    }
+}
+
+function setupReportListeners() {
+    // Botones de acceso rápido a reportes
+    const quickButtons = [
+        { id: 'report-inventory-btn', type: 'inventory' },
+        { id: 'report-sales-btn', type: 'sales' },
+        { id: 'report-purchases-btn', type: 'purchases' },
+        { id: 'report-inventory-value-btn', type: 'value' },
+        { id: 'report-low-stock-btn', type: 'low-stock' }
+    ];
+    quickButtons.forEach(({ id, type }) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+            btn.addEventListener('click', () => {
+                document.getElementById('report-type').value = type;
+                updateReportFilterVisibility();
+                generateReport(type);
+            });
+        }
+    });
+
+    // Botón Generar Reporte
+    const generateBtn = document.getElementById('generate-report-btn');
+    if (generateBtn) {
+        generateBtn.addEventListener('click', () => {
+            generateReport(document.getElementById('report-type').value);
+        });
+    }
+
+    // Botón Exportar
+    const exportBtn = document.getElementById('export-report-btn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportCurrentReport);
+    }
+
+    // Actualizar visibilidad de filtros al cambiar el tipo
+    const typeSelect = document.getElementById('report-type');
+    if (typeSelect) {
+        typeSelect.addEventListener('change', updateReportFilterVisibility);
+    }
+}
+
+function updateReportFilterVisibility() {
+    const type = document.getElementById('report-type').value;
+    const show = (elId, visible) => {
+        const el = document.getElementById(elId);
+        if (el) el.style.display = visible ? '' : 'none';
+    };
+
+    show('report-filter-category', type === 'inventory');
+    show('report-filter-location', type === 'inventory');
+    show('report-filter-groupby', type === 'value');
+    show('report-filter-period', type === 'sales' || type === 'purchases');
+}
+
+function populateReportFilters() {
+    const categorySelect = document.getElementById('report-category');
+    const locationSelect = document.getElementById('report-location');
+    if (!categorySelect || !locationSelect) return;
+
+    // Conservar la selección actual si existe
+    const currentCategory = categorySelect.value;
+    const currentLocation = locationSelect.value;
+
+    categorySelect.innerHTML = '<option value="">Todas las categorías</option>' +
+        categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    locationSelect.innerHTML = '<option value="">Todas las ubicaciones</option>' +
+        locations.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
+
+    categorySelect.value = currentCategory;
+    locationSelect.value = currentLocation;
+}
+
+function escapeHtml(value) {
+    if (value === null || value === undefined) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatDateLocal(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+// Convierte el período seleccionado en parámetros de fecha para la API
+function getReportDateRange(period) {
+    const now = new Date();
+    const today = formatDateLocal(now);
+
+    switch (period) {
+        case 'day':
+            return { start_date: today, end_date: today, group_by: 'day' };
+        case 'week': {
+            // Lunes de la semana actual
+            const day = now.getDay(); // 0 = domingo
+            const diff = day === 0 ? 6 : day - 1;
+            const monday = new Date(now);
+            monday.setDate(now.getDate() - diff);
+            return { start_date: formatDateLocal(monday), end_date: today, group_by: 'day' };
+        }
+        case 'month': {
+            const first = new Date(now.getFullYear(), now.getMonth(), 1);
+            return { start_date: formatDateLocal(first), end_date: today, group_by: 'day' };
+        }
+        case 'year': {
+            const first = new Date(now.getFullYear(), 0, 1);
+            return { start_date: formatDateLocal(first), end_date: today, group_by: 'month' };
+        }
+        case 'all':
+        default:
+            return { group_by: 'month' };
+    }
+}
+
+// Elimina parámetros vacíos antes de enviarlos a la API
+function cleanParams(params) {
+    const clean = {};
+    Object.keys(params).forEach(key => {
+        const value = params[key];
+        if (value !== undefined && value !== null && value !== '') {
+            clean[key] = value;
+        }
+    });
+    return clean;
+}
+
+// ========================================
+// REPORTES: UTILIDADES DE GRÁFICOS
+// ========================================
+
+const REPORT_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316', '#6366F1', '#84CC16'];
+
+function destroyReportCharts() {
+    reportCharts.forEach(chart => {
+        try { chart.destroy(); } catch (e) { /* ignorar */ }
+    });
+    reportCharts = [];
+}
+
+function createChart(canvasId, config) {
+    if (typeof Chart === 'undefined') return null; // Chart.js no disponible (sin conexión)
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    const chart = new Chart(canvas, config);
+    reportCharts.push(chart);
+    return chart;
+}
+
+function baseChartOptions() {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { labels: { color: '#9CA3AF' } }
+        },
+        scales: {
+            x: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(156, 163, 175, 0.15)' } },
+            y: { ticks: { color: '#9CA3AF' }, grid: { color: 'rgba(156, 163, 175, 0.15)' } }
+        }
+    };
+}
+
+function doughnutChartOptions() {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { color: '#9CA3AF' } }
+        }
+    };
+}
+
+// ========================================
+// REPORTES: GENERADOR PRINCIPAL
+// ========================================
+
+async function generateReport(type) {
+    const content = document.getElementById('report-content');
+    const results = document.getElementById('report-results');
+
+    content.innerHTML = '<p class="text-muted" style="text-align: center; padding: 20px;"><i class="fas fa-spinner fa-spin"></i> Generando reporte...</p>';
+    results.style.display = '';
+
+    destroyReportCharts();
+
+    try {
+        let data;
+        switch (type) {
+            case 'inventory':
+                data = await api.getReportInventory(cleanParams({
+                    category_id: document.getElementById('report-category').value,
+                    location_id: document.getElementById('report-location').value
+                }));
+                renderInventoryReport(data);
+                break;
+            case 'sales':
+                data = await api.getReportSales(getReportDateRange(document.getElementById('report-period').value));
+                renderSalesReport(data);
+                break;
+            case 'purchases':
+                data = await api.getReportPurchases(getReportDateRange(document.getElementById('report-period').value));
+                renderPurchasesReport(data);
+                break;
+            case 'value':
+                data = await api.getReportInventoryValue({
+                    group_by: document.getElementById('report-group-by').value
+                });
+                renderValueReport(data);
+                break;
+            case 'low-stock':
+                data = await api.getReportLowStock();
+                renderLowStockReport(data);
+                break;
+            default:
+                throw new Error('Tipo de reporte no reconocido');
+        }
+
+        currentReport = { type, data };
+
+        // Actualizar tarjetas de resumen con los datos más recientes
+        loadReportSummary();
+    } catch (error) {
+        console.error('Error generando reporte:', error);
+        content.innerHTML = `<p class="text-muted" style="text-align: center; padding: 20px;">Error al generar el reporte: ${escapeHtml(error.message)}</p>`;
+        currentReport = null;
+        showToast('Error al generar el reporte', 'error');
+    }
+}
+
+// ========================================
+// REPORTES: RENDERIZADORES
+// ========================================
+
+function renderInventoryReport(data) {
+    const content = document.getElementById('report-content');
+    const stats = data.statistics || {};
+    const itemsList = data.items || [];
+
+    let html = `
+        <div class="report-summary">
+            <div class="summary-card">
+                <h4>Artículos</h4>
+                <div class="value">${stats.total_items || 0}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Unidades</h4>
+                <div class="value">${stats.total_quantity || 0}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Valor Compra</h4>
+                <div class="value">€${(stats.total_value_purchase || 0).toFixed(2)}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Valor Venta</h4>
+                <div class="value">€${(stats.total_value_sale || 0).toFixed(2)}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Stock Bajo</h4>
+                <div class="value">${stats.low_stock || 0}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Sin Stock</h4>
+                <div class="value">${stats.out_of_stock || 0}</div>
+            </div>
+        </div>
+    `;
+
+    if (itemsList.length === 0) {
+        html += '<p class="text-muted">No hay artículos que coincidan con los filtros</p>';
+    } else {
+        html += `
+            <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Ubicación</th>
+                        <th>Cantidad</th>
+                        <th>Mínimo</th>
+                        <th>P. Compra</th>
+                        <th>P. Venta</th>
+                        <th>Valor Compra</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${itemsList.map(item => `
+                        <tr>
+                            <td>${escapeHtml(item.sku || 'N/A')}</td>
+                            <td>${escapeHtml(item.name)}</td>
+                            <td>${escapeHtml(item.category_name || 'Sin categoría')}</td>
+                            <td>${escapeHtml(item.location_name || 'Sin ubicación')}</td>
+                            <td>
+                                <span class="badge ${item.quantity <= item.min_quantity ? 'badge-danger' : 'badge-success'}">${item.quantity || 0}</span>
+                            </td>
+                            <td>${item.min_quantity || 0}</td>
+                            <td>€${(item.purchase_price || 0).toFixed(2)}</td>
+                            <td>€${(item.sale_price || 0).toFixed(2)}</td>
+                            <td>€${((item.purchase_price || 0) * (item.quantity || 0)).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            </div>
+        `;
+    }
+
+    content.innerHTML = html;
+}
+
+function renderSalesReport(data) {
+    const content = document.getElementById('report-content');
+    // Invertir para orden cronológico (la API devuelve DESC)
+    const byPeriod = (data.sales_by_period || []).slice().reverse();
+    const byPlatform = data.sales_by_platform || [];
+    const topProducts = data.top_products || [];
+
+    const totalSales = byPeriod.reduce((sum, p) => sum + (p.sale_count || 0), 0);
+    const totalUnits = byPeriod.reduce((sum, p) => sum + (p.total_quantity || 0), 0);
+    const totalRevenue = byPeriod.reduce((sum, p) => sum + (p.total_revenue || 0), 0);
+
+    let html = `
+        <div class="report-summary">
+            <div class="summary-card">
+                <h4>Ventas</h4>
+                <div class="value">${totalSales}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Unidades Vendidas</h4>
+                <div class="value">${totalUnits}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Ingresos</h4>
+                <div class="value">€${totalRevenue.toFixed(2)}</div>
+            </div>
+        </div>
+    `;
+
+    if (byPeriod.length === 0) {
+        html += '<p class="text-muted">No hay ventas en el período seleccionado</p>';
+        content.innerHTML = html;
+        return;
+    }
+
+    html += `
+        <div class="chart-container">
+            <canvas id="chart-sales-period"></canvas>
+        </div>
+        <h4>Ingresos por Período</h4>
+        <div style="overflow-x: auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Período</th>
+                    <th>Ventas</th>
+                    <th>Unidades</th>
+                    <th>Ingresos</th>
+                    <th>Ticket Medio</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${byPeriod.map(p => `
+                    <tr>
+                        <td>${escapeHtml(p.period)}</td>
+                        <td>${p.sale_count || 0}</td>
+                        <td>${p.total_quantity || 0}</td>
+                        <td>€${(p.total_revenue || 0).toFixed(2)}</td>
+                        <td>€${(p.avg_sale_value || 0).toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    if (byPlatform.length > 0) {
+        html += `
+            <h4 style="margin-top: 20px;">Ventas por Plataforma</h4>
+            <div class="chart-container" style="height: 250px;">
+                <canvas id="chart-sales-platform"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Plataforma</th>
+                        <th>Ventas</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${byPlatform.map(p => `
+                        <tr>
+                            <td>${escapeHtml(p.platform)}</td>
+                            <td>${p.sale_count || 0}</td>
+                            <td>€${(p.total_revenue || 0).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            </div>
+        `;
+    }
+
+    if (topProducts.length > 0) {
+        html += `
+            <h4 style="margin-top: 20px;">Top Productos Más Vendidos</h4>
+            <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Producto</th>
+                        <th>SKU</th>
+                        <th>Unidades</th>
+                        <th>Ingresos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${topProducts.map((p, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td>${escapeHtml(p.name)}</td>
+                            <td>${escapeHtml(p.sku || 'N/A')}</td>
+                            <td>${p.total_sold || 0}</td>
+                            <td>€${(p.total_revenue || 0).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            </div>
+        `;
+    }
+
+    content.innerHTML = html;
+
+    // Gráfico de ingresos por período (barras)
+    createChart('chart-sales-period', {
+        type: 'bar',
+        data: {
+            labels: byPeriod.map(p => p.period),
+            datasets: [{
+                label: 'Ingresos (€)',
+                data: byPeriod.map(p => p.total_revenue || 0),
+                backgroundColor: '#3B82F6',
+                borderRadius: 4
+            }]
+        },
+        options: baseChartOptions()
+    });
+
+    // Gráfico de ventas por plataforma (dona)
+    if (byPlatform.length > 0) {
+        createChart('chart-sales-platform', {
+            type: 'doughnut',
+            data: {
+                labels: byPlatform.map(p => p.platform),
+                datasets: [{
+                    data: byPlatform.map(p => p.total_revenue || 0),
+                    backgroundColor: REPORT_COLORS
+                }]
+            },
+            options: doughnutChartOptions()
+        });
+    }
+}
+
+function renderPurchasesReport(data) {
+    const content = document.getElementById('report-content');
+    // Invertir para orden cronológico (la API devuelve DESC)
+    const byPeriod = (data.purchases_by_period || []).slice().reverse();
+    const byVendor = data.purchases_by_vendor || [];
+
+    const totalPurchases = byPeriod.reduce((sum, p) => sum + (p.purchase_count || 0), 0);
+    const totalUnits = byPeriod.reduce((sum, p) => sum + (p.total_quantity || 0), 0);
+    const totalCost = byPeriod.reduce((sum, p) => sum + (p.total_cost || 0), 0);
+
+    let html = `
+        <div class="report-summary">
+            <div class="summary-card">
+                <h4>Compras</h4>
+                <div class="value">${totalPurchases}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Unidades Compradas</h4>
+                <div class="value">${totalUnits}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Coste Total</h4>
+                <div class="value">€${totalCost.toFixed(2)}</div>
+            </div>
+        </div>
+    `;
+
+    if (byPeriod.length === 0) {
+        html += '<p class="text-muted">No hay compras en el período seleccionado</p>';
+        content.innerHTML = html;
+        return;
+    }
+
+    html += `
+        <div class="chart-container">
+            <canvas id="chart-purchases-period"></canvas>
+        </div>
+        <h4>Coste por Período</h4>
+        <div style="overflow-x: auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Período</th>
+                    <th>Compras</th>
+                    <th>Unidades</th>
+                    <th>Coste</th>
+                    <th>Ticket Medio</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${byPeriod.map(p => `
+                    <tr>
+                        <td>${escapeHtml(p.period)}</td>
+                        <td>${p.purchase_count || 0}</td>
+                        <td>${p.total_quantity || 0}</td>
+                        <td>€${(p.total_cost || 0).toFixed(2)}</td>
+                        <td>€${(p.avg_purchase_value || 0).toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    if (byVendor.length > 0) {
+        html += `
+            <h4 style="margin-top: 20px;">Compras por Proveedor</h4>
+            <div class="chart-container" style="height: 250px;">
+                <canvas id="chart-purchases-vendor"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Proveedor</th>
+                        <th>Compras</th>
+                        <th>Coste Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${byVendor.map(v => `
+                        <tr>
+                            <td>${escapeHtml(v.vendor)}</td>
+                            <td>${v.purchase_count || 0}</td>
+                            <td>€${(v.total_cost || 0).toFixed(2)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            </div>
+        `;
+    }
+
+    content.innerHTML = html;
+
+    // Gráfico de coste por período (barras)
+    createChart('chart-purchases-period', {
+        type: 'bar',
+        data: {
+            labels: byPeriod.map(p => p.period),
+            datasets: [{
+                label: 'Coste (€)',
+                data: byPeriod.map(p => p.total_cost || 0),
+                backgroundColor: '#F59E0B',
+                borderRadius: 4
+            }]
+        },
+        options: baseChartOptions()
+    });
+
+    // Gráfico de compras por proveedor (dona)
+    if (byVendor.length > 0) {
+        createChart('chart-purchases-vendor', {
+            type: 'doughnut',
+            data: {
+                labels: byVendor.map(v => v.vendor),
+                datasets: [{
+                    data: byVendor.map(v => v.total_cost || 0),
+                    backgroundColor: REPORT_COLORS
+                }]
+            },
+            options: doughnutChartOptions()
+        });
+    }
+}
+
+function renderValueReport(data) {
+    const content = document.getElementById('report-content');
+    const breakdown = data.breakdown || [];
+    const totals = data.totals || {};
+
+    let html = `
+        <div class="report-summary">
+            <div class="summary-card">
+                <h4>Artículos</h4>
+                <div class="value">${totals.total_items || 0}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Unidades</h4>
+                <div class="value">${totals.total_quantity || 0}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Valor Compra</h4>
+                <div class="value">€${(totals.total_purchase_value || 0).toFixed(2)}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Valor Venta</h4>
+                <div class="value">€${(totals.total_sale_value || 0).toFixed(2)}</div>
+            </div>
+            <div class="summary-card">
+                <h4>Beneficio Potencial</h4>
+                <div class="value">€${(totals.total_potential_profit || 0).toFixed(2)}</div>
+            </div>
+        </div>
+    `;
+
+    if (breakdown.length === 0) {
+        html += '<p class="text-muted">No hay datos de inventario</p>';
+        content.innerHTML = html;
+        return;
+    }
+
+    html += `
+        <div class="chart-container">
+            <canvas id="chart-value-breakdown"></canvas>
+        </div>
+        <div style="overflow-x: auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Grupo</th>
+                    <th>Artículos</th>
+                    <th>Unidades</th>
+                    <th>Valor Compra</th>
+                    <th>Valor Venta</th>
+                    <th>Beneficio Potencial</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${breakdown.map(row => `
+                    <tr>
+                        <td>${escapeHtml(row.group_name)}</td>
+                        <td>${row.item_count || 0}</td>
+                        <td>${row.total_quantity || 0}</td>
+                        <td>€${(row.purchase_value || 0).toFixed(2)}</td>
+                        <td>€${(row.sale_value || 0).toFixed(2)}</td>
+                        <td>€${(row.potential_profit || 0).toFixed(2)}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    content.innerHTML = html;
+
+    // Gráfico comparativo valor compra vs venta por grupo (barras agrupadas)
+    createChart('chart-value-breakdown', {
+        type: 'bar',
+        data: {
+            labels: breakdown.map(r => r.group_name),
+            datasets: [
+                {
+                    label: 'Valor Compra',
+                    data: breakdown.map(r => r.purchase_value || 0),
+                    backgroundColor: '#3B82F6',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Valor Venta',
+                    data: breakdown.map(r => r.sale_value || 0),
+                    backgroundColor: '#10B981',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: baseChartOptions()
+    });
+}
+
+// ========================================
+// REPORTES: EXPORTACIÓN CSV
+// ========================================
+
+function exportCurrentReport() {
+    if (!currentReport) {
+        showToast('No hay reporte para exportar', 'error');
+        return;
+    }
+
+    const { type, data } = currentReport;
+    let typeName = '';
+    let headers = [];
+    let rows = [];
+
+    switch (type) {
+        case 'inventory':
+            typeName = 'inventario';
+            headers = ['SKU', 'Nombre', 'Categoría', 'Ubicación', 'Cantidad', 'Mínimo', 'Precio Compra', 'Precio Venta', 'Valor Compra', 'Valor Venta'];
+            rows = (data.items || []).map(i => [
+                i.sku || '', i.name, i.category_name || '', i.location_name || '',
+                i.quantity || 0, i.min_quantity || 0,
+                (i.purchase_price || 0).toFixed(2), (i.sale_price || 0).toFixed(2),
+                ((i.purchase_price || 0) * (i.quantity || 0)).toFixed(2),
+                ((i.sale_price || 0) * (i.quantity || 0)).toFixed(2)
+            ]);
+            break;
+        case 'sales':
+            typeName = 'ventas';
+            headers = ['Período', 'Ventas', 'Unidades', 'Ingresos', 'Ticket Medio'];
+            rows = (data.sales_by_period || []).map(p => [
+                p.period, p.sale_count || 0, p.total_quantity || 0,
+                (p.total_revenue || 0).toFixed(2), (p.avg_sale_value || 0).toFixed(2)
+            ]);
+            break;
+        case 'purchases':
+            typeName = 'compras';
+            headers = ['Período', 'Compras', 'Unidades', 'Coste', 'Ticket Medio'];
+            rows = (data.purchases_by_period || []).map(p => [
+                p.period, p.purchase_count || 0, p.total_quantity || 0,
+                (p.total_cost || 0).toFixed(2), (p.avg_purchase_value || 0).toFixed(2)
+            ]);
+            break;
+        case 'value':
+            typeName = 'valor-inventario';
+            headers = ['Grupo', 'Artículos', 'Unidades', 'Valor Compra', 'Valor Venta', 'Beneficio Potencial'];
+            rows = (data.breakdown || []).map(r => [
+                r.group_name, r.item_count || 0, r.total_quantity || 0,
+                (r.purchase_value || 0).toFixed(2), (r.sale_value || 0).toFixed(2),
+                (r.potential_profit || 0).toFixed(2)
+            ]);
+            break;
+        case 'low-stock':
+            typeName = 'stock-bajo';
+            headers = ['SKU', 'Nombre', 'Categoría', 'Ubicación', 'Cantidad', 'Mínimo', 'Faltante'];
+            rows = (data.low_stock_items || []).map(i => [
+                i.sku || '', i.name, i.category_name || '', i.location_name || '',
+                i.quantity || 0, i.min_quantity || 0,
+                (i.min_quantity || 0) - (i.quantity || 0)
+            ]);
+            break;
+        default:
+            showToast('Tipo de reporte no reconocido', 'error');
+            return;
+    }
+
+    if (rows.length === 0) {
+        showToast('El reporte no tiene datos para exportar', 'error');
+        return;
+    }
+
+    // CSV con separador ";" y BOM (compatible con Excel en español)
+    const csvContent = '\uFEFF' + [headers, ...rows]
+        .map(row => row.map(cell => {
+            const str = String(cell === null || cell === undefined ? '' : cell);
+            return str.includes(';') || str.includes('"') || str.includes('\n')
+                ? '"' + str.replace(/"/g, '""') + '"'
+                : str;
+        }).join(';'))
+        .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const filename = `reporte-${typeName}-${formatDateLocal(new Date())}.csv`;
+    api.downloadBlob(blob, filename);
+    showToast('Reporte exportado correctamente', 'success');
+}
+
+function renderLowStockReport(data) {
+    const content = document.getElementById('report-content');
+    const items = data.low_stock_items || [];
+    const count = data.count || 0;
+
+    let html = `
+        <div class="report-summary">
+            <div class="summary-card">
+                <h4>Productos con Stock Bajo</h4>
+                <div class="value">${count}</div>
+            </div>
+        </div>
+    `;
+
+    if (items.length === 0) {
+        html += '<p class="text-muted">No hay productos con stock bajo. ¡Buen trabajo!</p>';
+    } else {
+        html += `
+            <div style="overflow-x: auto;">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Ubicación</th>
+                        <th>Cantidad</th>
+                        <th>Mínimo</th>
+                        <th>Faltante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${items.map(item => `
+                        <tr>
+                            <td>${escapeHtml(item.sku || 'N/A')}</td>
+                            <td>${escapeHtml(item.name)}</td>
+                            <td>${escapeHtml(item.category_name || 'Sin categoría')}</td>
+                            <td>${escapeHtml(item.location_name || 'Sin ubicación')}</td>
+                            <td><span class="badge ${item.quantity === 0 ? 'badge-danger' : 'badge-warning'}">${item.quantity || 0}</span></td>
+                            <td>${item.min_quantity || 0}</td>
+                            <td>${(item.min_quantity || 0) - (item.quantity || 0)}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            </div>
+        `;
+    }
+
+    content.innerHTML = html;
 }

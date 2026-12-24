@@ -398,8 +398,9 @@ class API {
         return this.request('/reports/dashboard');
     }
 
-    async getReportInventory() {
-        return this.request('/reports/inventory');
+    async getReportInventory(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/reports/inventory?${queryString}`);
     }
 
     async getReportSales(params = {}) {
@@ -412,8 +413,9 @@ class API {
         return this.request(`/reports/purchases?${queryString}`);
     }
 
-    async getReportInventoryValue() {
-        return this.request('/reports/inventory-value');
+    async getReportInventoryValue(params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        return this.request(`/reports/inventory-value?${queryString}`);
     }
 
     async getReportLowStock() {
