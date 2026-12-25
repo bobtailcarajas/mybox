@@ -246,6 +246,11 @@ function setupEventListeners() {
         checkbox.addEventListener('change', handleFieldVisibilityChange);
     });
     
+    // Dashboard cards visibility checkboxes
+    document.querySelectorAll('input[data-field^="dashboard_card_"]').forEach(checkbox => {
+        checkbox.addEventListener('change', handleDashboardCardsChange);
+    });
+    
     // Modal close
     document.getElementById('modal-close').addEventListener('click', closeModal);
     
@@ -405,6 +410,9 @@ async function loadDashboard() {
         renderDashboardSalesChart(sales30);
         renderDashboardCategoriesChart(valueByCategory);
         renderLowStockAlerts(lowStock);
+        
+        // Apply dashboard cards visibility
+        updateDashboardCardsVisibility();
     } catch (error) {
         console.error('Error loading dashboard:', error);
         showToast('Error al cargar dashboard', 'error');
@@ -2288,6 +2296,20 @@ async function loadSettings() {
     } catch (error) {
         console.error('Error loading field visibility:', error);
     }
+    
+    // Load dashboard cards visibility
+    try {
+        const dashboardCards = await api.getFieldVisibility();
+        ['dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today', 
+         'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'].forEach(key => {
+            const checkbox = document.querySelector(`input[data-field="${key}"]`);
+            if (checkbox) {
+                checkbox.checked = dashboardCards[key] !== false; // Default to true
+            }
+        });
+    } catch (error) {
+        console.error('Error loading dashboard cards visibility:', error);
+    }
 }
 
 function handleThemeChange(e) {
@@ -2311,6 +2333,41 @@ async function handleFieldVisibilityChange(e) {
     config[field] = value.toString();
     await saveConfig({ [field]: value.toString() });
     updateFieldVisibility();
+}
+
+async function handleDashboardCardsChange(e) {
+    const field = e.target.dataset.field;
+    const value = e.target.checked;
+    
+    config[field] = value.toString();
+    await saveConfig({ [field]: value.toString() });
+    updateDashboardCardsVisibility();
+}
+
+function updateDashboardCardsVisibility() {
+    // Get current dashboard cards visibility from config
+    const cardsVisibility = {
+        'dashboard_card_total_items': config.dashboard_card_total_items !== 'false',
+        'dashboard_card_total_value': config.dashboard_card_total_value !== 'false',
+        'dashboard_card_sales_today': config.dashboard_card_sales_today !== 'false',
+        'dashboard_card_sales_month': config.dashboard_card_sales_month !== 'false',
+        'dashboard_card_low_stock': config.dashboard_card_low_stock !== 'false',
+        'dashboard_card_total_revenue': config.dashboard_card_total_revenue !== 'false'
+    };
+    
+    // Apply visibility to stat cards
+    const statCards = document.querySelectorAll('.stat-card');
+    const cardKeys = ['dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today', 
+                      'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'];
+    
+    statCards.forEach((card, index) => {
+        const cardKey = cardKeys[index];
+        if (cardKey && cardsVisibility[cardKey]) {
+            card.style.display = '';
+        } else if (cardKey) {
+            card.style.display = 'none';
+        }
+    });
 }
 
 async function saveConfig(newConfig) {
