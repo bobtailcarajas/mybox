@@ -2310,7 +2310,8 @@ async function loadSettings() {
          'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'].forEach(key => {
             const checkbox = document.querySelector(`input[data-field="${key}"]`);
             if (checkbox) {
-                checkbox.checked = dashboardCards[key] !== false; // Default to true
+                // Default to true if not set, otherwise use the stored value
+                checkbox.checked = dashboardCards[key] === undefined ? true : dashboardCards[key];
             }
         });
     } catch (error) {
@@ -2352,6 +2353,7 @@ async function handleDashboardCardsChange(e) {
 
 function updateDashboardCardsVisibility() {
     // Get current dashboard cards visibility from config
+    // Default to true if not set
     const cardsVisibility = {
         'dashboard_card_total_items': config.dashboard_card_total_items !== 'false',
         'dashboard_card_total_value': config.dashboard_card_total_value !== 'false',
@@ -2368,10 +2370,9 @@ function updateDashboardCardsVisibility() {
     
     statCards.forEach((card, index) => {
         const cardKey = cardKeys[index];
-        if (cardKey && cardsVisibility[cardKey]) {
-            card.style.display = '';
-        } else if (cardKey) {
-            card.style.display = 'none';
+        if (cardKey) {
+            // Show card if visibility is true, hide if false
+            card.style.display = cardsVisibility[cardKey] ? '' : 'none';
         }
     });
 }

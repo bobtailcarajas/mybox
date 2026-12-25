@@ -89,7 +89,10 @@ router.get('/fields/visibility', authenticate, (req, res) => {
   const fieldKeys = [
     'show_categories', 'show_locations', 'show_vendors', 'show_buyers',
     'show_warranty', 'show_serial', 'show_barcode', 'show_min_quantity',
-    'show_notes', 'show_purchase_date', 'show_sale_date', 'enable_qr'
+    'show_notes', 'show_purchase_date', 'show_sale_date', 'enable_qr',
+    // Dashboard cards visibility
+    'dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today',
+    'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'
   ];
 
   db.all('SELECT * FROM config', [], (err, rows) => {
