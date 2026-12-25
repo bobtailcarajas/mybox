@@ -1,10 +1,10 @@
 # MyBox - Sistema de Gestión de Inventario
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](https://github.com/bobtailcarajas/mybox/releases)
+[![Version](https://img.shields.io/badge/version-1.4.0-blue.svg)](https://github.com/bobtailcarajas/mybox/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Proxmox](https://img.shields.io/badge/Proxmox-Compatible-orange.svg)](https://www.proxmox.com/)
 
-Aplicación web completa para la gestión de inventario con códigos QR, diseñada para ejecutarse en contenedores LXC de Proxmox.
+Aplicación web completa para la gestión de inventario con códigos QR, notificaciones por email, etiquetas de envío y reportes avanzados. Diseñada para ejecutarse en contenedores LXC de Proxmox (o como instalación local).
 
 ## 🚀 Instalación Rápida en Proxmox
 
@@ -15,60 +15,76 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/ma
 ```
 
 **El instalador te guiará paso a paso:**
+- ✅ Detección de instalaciones existentes (actualiza o crea nueva)
 - ✅ Configuración por defecto o avanzada
 - ✅ Elección de ID, hostname, disco, RAM, CPU
 - ✅ Configuración de red (IP estática o DHCP)
 - ✅ Menú de gestión integrado después de la instalación
 
-### 🎯 Novedades en v1.1.0
+**Para actualizar una instalación existente**, vuelve a ejecutar el mismo comando: el instalador detecta el contenedor y actualiza el código desde GitHub automáticamente.
 
-- ✨ **Instalador interactivo** con menús whiptail
-- ✨ **Menú de gestión** integrado en el contenedor
-- ✨ **Respaldo automático** diario
-- ✨ **Actualización automática** con un comando
-- ✨ **Cambio de contraseña** desde el menú
+### 🎉 Novedades en v1.4.0
 
-[Ver guía completa de instalación →](GUIA-INSTALACION-V1.1.md)
+- 📧 **Sistema de notificaciones por email**: historial, configuración SMTP, pruebas y reenvío de fallidas
+- 🏷️ **Etiquetas de envío para contactos**: generación individual y por lote en PDF
+- 📊 **Página de Reportes y Estadísticas**: 5 tipos de reportes con gráficos (Chart.js) y exportación CSV
+- 📈 **Dashboard mejorado**: métricas clave, gráfico de ventas 30 días, inventario por categoría y alertas de stock bajo
+- 📱 **Escáner QR mejorado**: decodificación real con jsQR, historial de escaneos y soporte para múltiples formatos de código
+
+[Ver CHANGELOG completo →](CHANGELOG.md)
 
 ## 📦 Características
 
-- ✅ **Gestión completa de inventario**
-  - Artículos con SKU, nombre, descripción
-  - Precios de compra y venta
-  - Control de stock y stock mínimo
-  - Categorías y ubicaciones
+### Gestión de inventario
+- ✅ **Artículos** con SKU, nombre, descripción, precios de compra y venta
+- ✅ **Control de stock** con stock mínimo y alertas
+- ✅ **Categorías y ubicaciones** personalizables
+- ✅ **Fotos de artículos** (múltiples por artículo)
+- ✅ **Códigos QR** generados automáticamente para artículos, contactos y ubicaciones
 
-- ✅ **Seguimiento de ventas**
-  - Registro de ventas con comprador
-  - Métodos de pago
-  - Historial completo
+### Ventas y compras
+- ✅ **Registro de ventas** con comprador, plataforma y método de pago
+- ✅ **Registro de compras** con proveedor
+- ✅ **Contactos** (clientes y proveedores) con datos de envío para etiquetas
+- ✅ **Historial completo** con filtros y búsqueda
 
-- ✅ **Códigos QR**
-  - Generación automática de QR para cada artículo
-  - Escaneo de códigos QR y barras
-  - Búsqueda rápida por código
+### Reportes y estadísticas (v1.4.0)
+- ✅ **5 tipos de reportes**: Inventario, Ventas, Compras, Valor del Inventario, Stock Bajo
+- ✅ **Gráficos** con Chart.js: ingresos por período, ventas por plataforma, coste por período, compras por proveedor, valor compra vs venta
+- ✅ **Tarjetas de resumen** con métricas clave
+- ✅ **Filtros dinámicos** por categoría, ubicación, período y agrupación
+- ✅ **Exportación CSV** compatible con Excel en español
 
-- ✅ **Importación/Exportación**
-  - Compatible con formatos JSON y CSV
-  - Importación desde otros sistemas
-  - Exportación de datos completa
+### Dashboard (v1.4.0)
+- ✅ **6 tarjetas de métricas**: total artículos, valor inventario, ventas hoy, ventas del mes, stock bajo, ingresos totales
+- ✅ **Gráfico de ventas** de los últimos 30 días
+- ✅ **Gráfico de inventario** por categoría
+- ✅ **Alertas de stock bajo** y listas de últimas ventas/compras
 
-- ✅ **Configuración personalizable**
-  - Múltiples temas (oscuro, claro, azul, verde)
-  - Campos configurables (mostrar/ocultar)
-  - Soporte multiidioma (ES/EN)
+### Escáner QR (v1.4.0)
+- ✅ **Decodificación real con jsQR** desde la cámara del dispositivo
+- ✅ **Soporte para múltiples códigos**: QR de MyBox (JSON), SKU, código de barras e ID
+- ✅ **Marco de superposición** e indicador de estado en tiempo real
+- ✅ **Historial de escaneos** con artículos encontrados y no encontrados
+- ✅ **Búsqueda manual** por código como alternativa
 
-- ✅ **Autenticación segura**
-  - Sistema de usuarios con JWT
-  - Cambio de contraseña
-  - Sesiones seguras
+### Notificaciones y etiquetas (v1.4.0)
+- ✅ **Notificaciones por email** (SMTP): historial con estado, configuración y pruebas
+- ✅ **Etiquetas de envío** en PDF para contactos, individuales o por lote
+
+### Otros
+- ✅ **Importación/Exportación** en JSON y CSV (compatible con otros sistemas)
+- ✅ **Backups en la nube** (Google Drive, Dropbox) y respaldo local
+- ✅ **Configuración personalizable**: temas (oscuro, claro, azul, verde), campos visibles, idioma (ES/EN)
+- ✅ **PWA**: instalable como aplicación en el móvil/escritorio
+- ✅ **Autenticación segura** con JWT
 
 ## 📋 Requisitos
 
 ### Para instalación manual:
 - Node.js 18 o superior
 - SQLite 3
-- npm o yarn
+- npm
 
 ### Para Proxmox LXC:
 - Proxmox VE 7.x o superior
@@ -78,64 +94,61 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/ma
 
 ## 🛠️ Instalación
 
-### Opción 1: Instalación en Proxmox (Recomendado)
+### Opción 1: Instalador interactivo (Recomendado)
 
-1. **Subir los archivos al servidor Proxmox:**
 ```bash
-# Copiar la carpeta inventory-app al servidor
-scp -r inventory-app/ root@proxmox-server:/root/
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
 ```
 
-2. **Ejecutar el instalador de Proxmox:**
-```bash
-cd inventory-app
-chmod +x install-proxmox.sh
-sudo ./install-proxmox.sh
-```
-
-3. **Seguir las instrucciones del asistente:**
-   - Nombre del contenedor
-   - ID del contenedor
-   - Memoria y disco
-   - Puerto de la aplicación
+El instalador crea el contenedor LXC (o detecta uno existente para actualizarlo), instala Node.js, configura el servicio `mybox` y deja la aplicación accesible en el puerto 3000.
 
 ### Opción 2: Instalación manual en LXC existente
 
-1. **Acceder al contenedor LXC:**
 ```bash
+# Acceder al contenedor
 pct enter [CTID]
+
+# Clonar el repositorio
+cd /opt
+git clone https://github.com/bobtailcarajas/mybox.git
+cd mybox
+
+# Instalar dependencias y arrancar
+npm install --production
+node server.js
 ```
 
-2. **Copiar archivos al contenedor:**
-```bash
-# Desde Proxmox host
-pct push [CTID] ./inventory-app/ /opt/
-```
-
-3. **Ejecutar el script de instalación:**
-```bash
-# Dentro del contenedor
-cd /opt/inventory-app
-chmod +x install.sh
-./install.sh
-```
+Para ejecutarlo como servicio, crea una unidad systemd (`/etc/systemd/system/mybox.service`) que ejecute `node /opt/mybox/server.js` y reiníciala con `systemctl`.
 
 ### Opción 3: Instalación local (desarrollo)
 
 ```bash
-# Clonar/descargar el proyecto
-cd inventory-app
+# Clonar el proyecto
+git clone https://github.com/bobtailcarajas/mybox.git
+cd mybox
 
 # Instalar dependencias
 npm install
 
-# Configurar variables de entorno
+# Configurar variables de entorno (opcional)
 cp .env.example .env
-# Editar .env con tu configuración
 
 # Iniciar la aplicación
 npm start
 ```
+
+La aplicación estará disponible en `http://localhost:3000`.
+
+### Variables de entorno
+
+| Variable | Descripción | Valor por defecto |
+|----------|-------------|-------------------|
+| `PORT` | Puerto del servidor | `3000` |
+| `DB_PATH` | Ruta de la base de datos SQLite | `./data/inventory.db` |
+| `JWT_SECRET` | Secreto para firmar los tokens JWT | — (requerido) |
+| `JWT_EXPIRES_IN` | Duración de los tokens JWT | `7d` |
+| `ENABLE_QR` | Generación automática de QR al crear artículos | `true` |
+| `MAX_FILE_SIZE` | Tamaño máximo de archivos subidos (bytes) | `10485760` (10 MB) |
 
 ## 🔐 Credenciales por defecto
 
@@ -150,42 +163,62 @@ Contraseña: admin123
 
 ### Acceder a la aplicación
 
-Una vez instalada, accede desde tu navegador:
-
 ```
 http://[IP-DEL-CONTENEDOR]:3000
 ```
 
 ### Gestión de artículos
 
-1. **Crear artículo:**
-   - Ve a "Artículos" → "Nuevo Artículo"
-   - Completa los campos requeridos
-   - Guarda
+1. **Crear artículo:** ve a "Artículos" → "Nuevo Artículo" y completa los campos. Al crearlo se genera su código QR automáticamente.
+2. **Buscar artículo:** usa el buscador, filtra por categoría o ubicación, o escanea su código QR.
+3. **Ver/descargar QR:** desde la lista de artículos, botón de QR en cada artículo.
 
-2. **Buscar artículo:**
-   - Usa el buscador en la página de artículos
-   - Filtra por categoría o ubicación
-   - Escanea código QR
+### Dashboard
 
-3. **Generar código QR:**
-   - Al crear un artículo, se genera automáticamente
-   - Puedes ver y descargar el QR desde la lista de artículos
+La página de inicio muestra las métricas clave del inventario: total de artículos, valor, ventas del día y del mes, stock bajo e ingresos totales, además de gráficos de ventas (30 días) e inventario por categoría, alertas de stock bajo y las últimas ventas/compras.
 
-### Registro de ventas
+### Reportes y estadísticas
 
-1. Ve a "Ventas" → "Nueva Venta"
-2. Selecciona el artículo
-3. Indica cantidad y precio
-4. Registra los datos del comprador
-5. Guarda
+1. Ve a "Reportes"
+2. Elige el tipo de reporte (Inventario, Ventas, Compras, Valor, Stock Bajo)
+3. Ajusta los filtros (categoría, ubicación, período, agrupación)
+4. Pulsa "Generar Reporte" para ver tarjetas, tablas y gráficos
+5. Exporta a CSV con el botón "Exportar" (compatible con Excel en español)
+
+### Escáner QR
+
+1. Ve a "Escanear QR"
+2. Permite el acceso a la cámara y encuadra el código en el marco
+3. El artículo se muestra al detectarlo (con badge de stock bajo si aplica)
+4. Alternativa: introduce el código manualmente (SKU, barra o ID)
+5. Consulta el historial de escaneos recientes en la tarjeta lateral
+
+### Ventas y compras
+
+1. Ve a "Ventas" (o "Compras") → "Nueva Venta"
+2. Selecciona el artículo, indica cantidad y precio
+3. Registra comprador (ventas) o proveedor (compras)
+4. Guarda: el stock se actualiza automáticamente
+
+### Notificaciones por email
+
+1. Ve a "Notificaciones"
+2. Configura el servidor SMTP (host, puerto, usuario, contraseña, remitente)
+3. Prueba la configuración con el botón de prueba
+4. El historial muestra las notificaciones enviadas y permite reenviar las fallidas
+
+### Etiquetas de envío
+
+1. Ve a "Contactos"
+2. En cada contacto con dirección, usa "Ver QR"/etiquetas para generar la etiqueta de envío en PDF
+3. También disponible la generación por lote
 
 ### Configuración
 
-- **Tema:** Cambia entre oscuro, claro, azul o verde
-- **Idioma:** Español o inglés
-- **Campos visibles:** Activa/desactiva campos según tus necesidades
-- **Cambio de contraseña:** En configuración → Cuenta
+- **Tema:** oscuro, claro, azul o verde
+- **Idioma:** español o inglés
+- **Campos visibles:** activa/desactiva campos según tus necesidades
+- **Cambio de contraseña:** en configuración → Cuenta
 
 ## 🔄 Importación/Exportación
 
@@ -199,12 +232,9 @@ http://[IP-DEL-CONTENEDOR]:3000
 
 1. Prepara tu archivo en formato JSON o CSV
 2. Ve a "Importar/Exportar" → "Importar"
-3. Selecciona el archivo
-4. Revisa el resultado de la importación
+3. Selecciona el archivo y revisa el resultado
 
 ### Formato compatible
-
-El sistema acepta los siguientes formatos:
 
 **JSON:**
 ```json
@@ -230,44 +260,51 @@ sku,name,description,purchase_price,sale_price,quantity,category,location
 ABC123,Producto Ejemplo,Descripción,10.99,19.99,50,Electrónica,Almacén
 ```
 
+### Migración desde Homebox
+
+Si vienes de Homebox, usa el script incluido:
+
+```bash
+node scripts/migrar-homebox-a-mybox.js
+```
+
 ## 🐳 Comandos de gestión del contenedor
 
-### Desde Proxmox host:
+### Desde el host Proxmox:
 
 ```bash
 # Ver estado del contenedor
 pct status [CTID]
 
-# Iniciar contenedor
+# Iniciar/detener/reiniciar contenedor
 pct start [CTID]
-
-# Detener contenedor
 pct stop [CTID]
-
-# Reiniciar contenedor
 pct reboot [CTID]
 
 # Acceder al contenedor
 pct enter [CTID]
 
-# Ver logs del contenedor
-pct exec [CTID] -- journalctl -u inventory-app -f
+# Ver logs de la aplicación
+pct exec [CTID] -- journalctl -u mybox -n 50 -f
+
+# Reiniciar la aplicación
+pct exec [CTID] -- systemctl restart mybox
 ```
 
 ### Dentro del contenedor:
 
 ```bash
 # Ver logs de la aplicación
-journalctl -u inventory-app -f
+journalctl -u mybox -n 50 -f
 
 # Reiniciar aplicación
-systemctl restart inventory-app
-
-# Detener aplicación
-systemctl stop inventory-app
+systemctl restart mybox
 
 # Estado de la aplicación
-systemctl status inventory-app
+systemctl status mybox
+
+# Ver versión instalada
+cat /opt/mybox/package.json | grep version
 ```
 
 ## 🛠️ Solución de problemas
@@ -276,36 +313,40 @@ systemctl status inventory-app
 
 ```bash
 # Ver logs
-journalctl -u inventory-app -n 50
+journalctl -u mybox -n 50
 
 # Reiniciar servicio
-systemctl restart inventory-app
+systemctl restart mybox
 ```
 
 ### Error de puerto en uso
 
 ```bash
 # Cambiar puerto en .env
-nano /opt/inventory-app/.env
+nano /opt/mybox/.env
 # Cambiar PORT=3000 a otro puerto
 
 # Reiniciar
-systemctl restart inventory-app
+systemctl restart mybox
 ```
 
 ### Base de datos corrupta
 
 ```bash
 # Detener servicio
-systemctl stop inventory-app
+systemctl stop mybox
 
 # Hacer backup
-cp /opt/inventory-app/data/inventory.db /opt/inventory-app/data/inventory.db.backup
+cp /opt/mybox/data/inventory.db /opt/mybox/data/inventory.db.backup
 
 # Eliminar y reiniciar (CREARÁ NUEVA DB)
-rm /opt/inventory-app/data/inventory.db
-systemctl start inventory-app
+rm /opt/mybox/data/inventory.db
+systemctl start mybox
 ```
+
+### Los gráficos o el escáner QR no funcionan
+
+Chart.js y jsQR se cargan desde CDN (cdnjs). Si no hay conexión a internet, las tablas y tarjetas siguen funcionando pero los gráficos y la decodificación por cámara se omiten. Usa la entrada manual de códigos como alternativa.
 
 ## 🔒 Seguridad
 
@@ -314,17 +355,17 @@ systemctl start inventory-app
 1. **Cambiar contraseña de admin inmediatamente**
 2. **Configurar firewall:**
    ```bash
-   ufw allow [PUERTO]/tcp
+   ufw allow 3000/tcp
    ufw enable
    ```
 
 3. **Hacer backups regulares:**
    ```bash
-   # Backup manual
-   cp /opt/inventory-app/data/inventory.db /backup/inventory-$(date +%Y%m%d).db
-   
-   # Backup automático (cron)
-   0 2 * * * cp /opt/inventory-app/data/inventory.db /backup/inventory-$(date +\%Y\%m\%d).db
+   # Backup manual (desde el host Proxmox)
+   pct exec [CTID] -- tar -czf - -C /opt/mybox data > /root/backup-mybox-$(date +%Y%m%d).tar.gz
+
+   # Backup automático (cron en el host Proxmox)
+   0 2 * * * pct exec [CTID] -- tar -czf - -C /opt/mybox data > /root/backup-mybox-$(date +\%Y\%m\%d).tar.gz
    ```
 
 4. **Mantener el sistema actualizado:**
@@ -335,35 +376,58 @@ systemctl start inventory-app
 ## 📊 Estructura del proyecto
 
 ```
-inventory-app/
-├── server.js              # Servidor principal
-├── package.json           # Dependencias
-├── .env                   # Variables de entorno
-├── install.sh            # Script de instalación
-├── install-proxmox.sh    # Instalador Proxmox
+mybox/
+├── server.js                  # Servidor principal (Express)
+├── package.json               # Dependencias
+├── .env                       # Variables de entorno
+├── mybox-install.sh           # Instalador interactivo Proxmox
 ├── db/
-│   └── database.js       # Configuración de BD
+│   └── database.js            # Esquema y configuración de la BD SQLite
 ├── routes/
-│   ├── auth.js           # Autenticación
-│   ├── items.js          # Artículos
-│   ├── categories.js     # Categorías
-│   ├── locations.js      # Ubicaciones
-│   ├── sales.js          # Ventas
-│   ├── config.js         # Configuración
-│   └── importExport.js   # Import/Export
+│   ├── auth.js                # Autenticación (JWT)
+│   ├── items.js               # Artículos + escaneo QR + QR codes
+│   ├── categories.js          # Categorías
+│   ├── locations.js           # Ubicaciones
+│   ├── contacts.js            # Contactos (clientes/proveedores)
+│   ├── sales.js               # Ventas
+│   ├── purchases.js           # Compras
+│   ├── reports.js             # Reportes y estadísticas
+│   ├── notifications.js       # Notificaciones por email (SMTP)
+│   ├── shipping-labels.js     # Etiquetas de envío (PDF)
+│   ├── photos.js              # Fotos de artículos
+│   ├── cloud-backup.js        # Backups en la nube
+│   ├── config.js              # Configuración
+│   ├── importExport.js        # Import/Export JSON/CSV
+│   └── updates.js             # Verificación de versiones
 ├── middleware/
-│   └── auth.js           # Middleware JWT
+│   └── auth.js                # Middleware JWT
+├── scripts/
+│   └── migrar-homebox-a-mybox.js  # Migración desde Homebox
 ├── public/
-│   ├── index.html        # Frontend
+│   ├── index.html             # Frontend (SPA)
+│   ├── manifest.json          # PWA
+│   ├── icons/                 # Iconos PWA
 │   ├── css/
-│   │   ├── styles.css    # Estilos
-│   │   └── themes.css    # Temas
+│   │   ├── styles.css         # Estilos
+│   │   └── themes.css         # Temas
 │   └── js/
-│       ├── api.js        # Cliente API
-│       └── app.js        # Aplicación
+│       ├── api.js             # Cliente API
+│       └── app.js             # Aplicación
+├── install/                   # Funciones del instalador
+├── docs/                      # Documentación adicional
 └── data/
-    └── inventory.db      # Base de datos SQLite
+    └── inventory.db           # Base de datos SQLite
 ```
+
+## 📚 Documentación
+
+- [CHANGELOG.md](CHANGELOG.md) — Historial de cambios
+- [REPORTES-V1.4.0.md](REPORTES-V1.4.0.md) — Página de reportes
+- [DASHBOARD-V1.4.0.md](DASHBOARD-V1.4.0.md) — Dashboard mejorado
+- [ESCANNER-QR-V1.4.0.md](ESCANNER-QR-V1.4.0.md) — Escáner QR con jsQR
+- [NOTIFICACIONES-V1.4.0.md](NOTIFICACIONES-V1.4.0.md) — Notificaciones por email
+- [ETIQUETAS-ENVIO-V1.4.0.md](ETIQUETAS-ENVIO-V1.4.0.md) — Etiquetas de envío
+- [GUIA-MIGRACION-HOMEBOX-MYBOX.md](GUIA-MIGRACION-HOMEBOX-MYBOX.md) — Migración desde Homebox
 
 ## 🤝 Contribuir
 
