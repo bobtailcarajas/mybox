@@ -1,4 +1,4 @@
-# 📦 Sesión Compactada - MyBox
+﻿# 📦 Sesión Compactada - MyBox
 **Fecha:** 24 de Diciembre de 2026  
 **Propósito:** Continuar trabajo en nueva sesión con contexto completo  
 **Versión anterior:** SESION-COMPACTADA-2026-12-24-v2.md
@@ -9,7 +9,7 @@
 
 ### Versión Estable: v1.3.0 ✅
 - **Estado:** Funcionando correctamente en producción
-- **Ubicación:** CT 126 en Proxmox (http://192.168.0.13:3000 / URL-PUBLICA)
+- **Ubicación:** CT 126 en Proxmox (http://192.168.0.13:3000 / [URL-PUBLICA])
 - **Último commit:** `314d9ec` (docs)
 - **Tag:** `v1.3.0` en commit `e1998a4`
 
@@ -95,7 +95,7 @@ router.post('/send', auth.authenticate, async (req, res) => { ... });
 - **OS:** Debian 12
 - **Node:** v18.20.8
 - **URL Local:** http://192.168.0.13:3000
-- **URL Pública:** URL-PUBLICA (Cloudflare Tunnel)
+- **URL Pública:** [URL-PUBLICA] (Cloudflare Tunnel)
 
 ### GitHub
 - **Usuario:** bobtailcarajas

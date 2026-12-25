@@ -1,4 +1,4 @@
-# 📌 CONTEXTO DE SESIÓN - MyBox
+﻿# 📌 CONTEXTO DE SESIÓN - MyBox
 
 **Fecha:** 23 de Diciembre de 2026  
 **Versión actual:** v1.3.0 (estable)  
@@ -28,7 +28,7 @@
 - Hostname: mybox
 - IP: 192.168.0.13/24
 - URL local: http://192.168.0.13:3000
-- URL pública: URL-PUBLICA (Cloudflare Tunnel)
+- URL pública: [URL-PUBLICA] (Cloudflare Tunnel)
 - Login: admin / admin123
 
 ---

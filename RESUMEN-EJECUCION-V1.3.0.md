@@ -1,4 +1,4 @@
-# ✅ MyBox v1.3.0 - Correcciones Implementadas
+﻿# ✅ MyBox v1.3.0 - Correcciones Implementadas
 
 ## 📋 Resumen de Correcciones
 
@@ -124,7 +124,7 @@ pct exec 126 -- systemctl status mybox
 **Resultado esperado:** `active (running)`
 
 ### 3. Verificar Interfaz Web
-- Abrir `http://192.168.0.13:3000` o `URL-PUBLICA`
+- Abrir `http://192.168.0.13:3000` o `[URL-PUBLICA]`
 - Iniciar sesión con `admin` / `admin123`
 - Verificar que el botón de QR del usuario **NO** aparece
 - En móvil (o modo responsive), verificar que el menú se puede ocultar/mostrar

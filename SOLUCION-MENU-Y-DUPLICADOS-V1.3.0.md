@@ -1,4 +1,4 @@
-# 🔧 Solución a Problemas de v1.3.0
+﻿# 🔧 Solución a Problemas de v1.3.0
 
 ## Problemas Reportados
 
@@ -145,7 +145,7 @@ Después de actualizar y limpiar:
 
 1. **Abrir la aplicación:**
    - http://192.168.0.13:3000
-   - o URL-PUBLICA
+   - o [URL-PUBLICA]
 
 2. **Probar el menú lateral (en móvil):**
    - ✅ El botón hamburguesa aparece

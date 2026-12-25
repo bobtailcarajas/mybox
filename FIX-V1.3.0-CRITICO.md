@@ -1,4 +1,4 @@
-# 🚨 FIX CRÍTICO - MyBox v1.3.0
+﻿# 🚨 FIX CRÍTICO - MyBox v1.3.0
 
 ## Problema Reportado
 - La aplicación carga pero no funciona ningún icono ni menú
@@ -59,7 +59,7 @@ Después de actualizar, verifica que todo funciona:
 
 1. **Abrir la aplicación:**
    - http://192.168.0.13:3000
-   - o URL-PUBLICA
+   - o [URL-PUBLICA]
 
 2. **Iniciar sesión:**
    - Usuario: `admin`

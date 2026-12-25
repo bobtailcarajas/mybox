@@ -1,4 +1,4 @@
-╔════════════════════════════════════════════════════════════════════════════╗
+﻿╔════════════════════════════════════════════════════════════════════════════╗
 ║                    ✅ MyBox v1.3.0 - CORRECCIONES COMPLETADAS               ║
 ╚════════════════════════════════════════════════════════════════════════════╝
 
@@ -113,7 +113,7 @@ Después de actualizar, verifica que todo funciona:
    Resultado esperado: active (running)
 
 3. Verificar interfaz web:
-   • Abrir http://192.168.0.13:3000 o URL-PUBLICA
+   • Abrir http://192.168.0.13:3000 o [URL-PUBLICA]
    • Iniciar sesión con admin / admin123
    • Verificar que el botón de QR del usuario NO aparece
    • En móvil (o modo responsive), verificar que el menú se puede 
