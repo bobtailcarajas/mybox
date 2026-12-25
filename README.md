@@ -262,11 +262,20 @@ ABC123,Producto Ejemplo,Descripción,10.99,19.99,50,Electrónica,Almacén
 
 ### Migración desde Homebox
 
-Si vienes de Homebox, usa el script incluido:
+Si vienes de Homebox, **la importación es automática**:
+
+1. Exporta tus datos desde Homebox (Configuración → Exportar)
+2. En MyBox, ve a "Importar/Exportar" → "Importar CSV"
+3. Selecciona directamente el archivo CSV de Homebox
+4. MyBox detecta el formato y convierte todo automáticamente
+
+También puedes usar el conversor manual si prefieres revisar los datos antes:
 
 ```bash
-node scripts/migrar-homebox-a-mybox.js
+node scripts/convertir-homebox-csv.js homebox-entities.csv
 ```
+
+Ver [GUIA-MIGRACION-HOMEBOX-MYBOX.md](GUIA-MIGRACION-HOMEBOX-MYBOX.md) para más detalles.
 
 ## 🐳 Comandos de gestión del contenedor
 

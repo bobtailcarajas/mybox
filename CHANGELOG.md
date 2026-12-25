@@ -33,6 +33,15 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 - 🏷️ **Etiquetas de envío para contactos**: generación individual y por lote
 - 📈 **Reportes y estadísticas avanzadas** (API): inventario, ventas, compras, valor de inventario, stock bajo, dashboard de métricas
 - 📖 Documentación: `ETIQUETAS-ENVIO-V1.4.0.md`, `NOTIFICACIONES-V1.4.0.md`, `REPORTES-V1.4.0.md`, `DASHBOARD-V1.4.0.md`, `ESCANNER-QR-V1.4.0.md`
+- 🔄 **Importador CSV con detección automática de Homebox**:
+  - El importador detecta automáticamente archivos CSV exportados desde Homebox (columnas `HB.*`)
+  - Convierte los datos internamente sin necesidad de scripts externos
+  - Crea categorías a partir de las etiquetas de Homebox
+  - Crea ubicaciones a partir de las rutas jerárquicas
+  - Usa `ON CONFLICT(sku) DO UPDATE` para actualizar artículos existentes
+  - Maneja fechas inválidas de Homebox (0001-xx-xx) ignorándolas
+  - Añade información adicional a las notas (etiquetas, fabricante, modelo, garantía)
+- 📄 **Script conversor CSV Homebox → MyBox**: `scripts/convertir-homebox-csv.js` para conversión manual si se prefiere revisar los datos antes de importar
 
 ### Corregido
 - 🐛 **Import de `db` en `routes/reports.js`, `routes/notifications.js` y `routes/shipping-labels.js`**: faltaba la destructuring (`const { db } = require(...)`), lo que hacía que todos sus endpoints devolvieran error 500 en tiempo de ejecución

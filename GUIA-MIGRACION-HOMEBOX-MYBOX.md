@@ -2,316 +2,182 @@
 
 ## 📋 ¿Puedo migrar mis datos de Homebox a MyBox?
 
-**Sí, puedes migrar la mayoría de tus datos**, pero hay algunas consideraciones importantes:
+**Sí, puedes migrar la mayoría de tus datos**, y ahora es mucho más sencillo gracias a la detección automática de formatos.
 
 ### ✅ **Datos que SÍ puedes migrar:**
 - **Artículos/Inventario**: Nombre, SKU, descripción, precios, cantidades
-- **Ubicaciones**: Nombres y descripciones
-- **Categorías**: Nombres y colores
-- **Contactos**: Clientes y proveedores
-- **Ventas/Compras**: Registros históricos (si existen)
+- **Ubicaciones**: Nombres y rutas jerárquicas (ej: "Habitaciones / Erik")
+- **Categorías**: Extraídas automáticamente de las etiquetas de Homebox
+- **Proveedores y compradores**: Registrados en los artículos
+- **Fechas**: Compras y ventas (se ignoran las fechas inválidas de Homebox)
+- **Notas**: Se conservan junto con información adicional (fabricante, modelo, garantía)
 
 ### ⚠️ **Datos que requieren ajuste manual:**
 - **Fotos**: Podrían requerir re-subida manual
 - **Campos personalizados**: Campos específicos de Homebox que no existen en MyBox
-- **Formatos de fecha**: Pueden requerir conversión
 
 ## 🚀 **Proceso de Migración Paso a Paso**
 
 ### **Paso 1: Exportar desde Homebox**
 
 1. **Accede a tu Homebox actual**
-   ```
-   URL: http://[IP-DE-TU-HOMEBOX]:3000
-   ```
 
-2. **Ve a Configuración**
-   - Busca el menú de configuración (⚙️)
-   - Haz clic en "Configuración"
+2. **Ve a Configuración → Exportar**
 
-3. **Exportar datos**
-   - Busca la opción "Exportar datos" o "Backup"
-   - Selecciona formato **JSON** (recomendado)
-   - Haz clic en "Exportar" o "Descargar"
+3. **Descarga el archivo CSV**
+   - Homebox exporta en formato CSV con columnas `HB.*`
+   - El archivo se llama algo como `homebox-entities_YYYY-MM-DD_HH-MM-SS.csv`
    - Guarda el archivo en tu computadora
-   - **Nombre sugerido**: `homebox-backup.json`
 
-### **Paso 2: Convertir el formato**
+### **Paso 2: Importar en MyBox**
 
-Tienes dos opciones para convertir los datos:
+#### **Opción A: Importación directa (Recomendada) 🎉**
 
-#### **Opción A: Usar el script de conversión (Recomendado)**
-
-1. **Descarga el script de conversión**
-   - Ya está en tu repositorio: `scripts/migrar-homebox-a-mybox.js`
-
-2. **Copia el archivo de backup a la carpeta del script**
-   ```bash
-   # Desde tu computadora
-   copy homebox-backup.json C:\ruta\al\repositorio\inventory-app\scripts\
-   ```
-
-3. **Ejecuta el script de conversión**
-   ```bash
-   # Desde la carpeta scripts/
-   cd C:\ruta\al\repositorio\inventory-app\scripts
-   node migrar-homebox-a-mybox.js homebox-backup.json
-   ```
-
-4. **Resultado**
-   - Se creará un nuevo archivo: `homebox-backup-mybox.json`
-   - Este archivo está en el formato que MyBox puede importar
-
-#### **Opción B: Conversión manual**
-
-Si prefieres hacerlo manualmente, puedes usar el siguiente script de ejemplo:
-
-```javascript
-const fs = require('fs');
-
-// Leer el archivo de Homebox
-const homeboxData = JSON.parse(fs.readFileSync('homebox-backup.json', 'utf8'));
-
-// Convertir al formato de MyBox
-const myboxData = {
-  items: [],
-  locations: [],
-  categories: [],
-  contacts: []
-};
-
-// Convertir artículos
-if (homeboxData.items) {
-  homeboxData.items.forEach(item => {
-    myboxData.items.push({
-      sku: item.sku || item.skuCode || item.code || '',
-      name: item.name || item.title || '',
-      description: item.description || '',
-      purchase_price: parseFloat(item.purchasePrice || item.cost || 0),
-      sale_price: parseFloat(item.salePrice || item.price || 0),
-      quantity: parseInt(item.quantity || item.stock || 1),
-      barcode: item.barcode || '',
-      serial_number: item.serialNumber || '',
-      status: 'available'
-    });
-  });
-}
-
-// Convertir ubicaciones
-if (homeboxData.locations) {
-  homeboxData.locations.forEach(location => {
-    myboxData.locations.push({
-      name: location.name || '',
-      description: location.description || ''
-    });
-  });
-}
-
-// Convertir categorías
-if (homeboxData.categories) {
-  homeboxData.categories.forEach(category => {
-    myboxData.categories.push({
-      name: category.name || '',
-      description: category.description || '',
-      color: category.color || '#3B82F6'
-    });
-  });
-}
-
-// Guardar el archivo convertido
-fs.writeFileSync('mybox-import.json', JSON.stringify(myboxData, null, 2));
-console.log('Conversión completada: mybox-import.json');
-```
-
-### **Paso 3: Importar en MyBox**
+**¡La forma más fácil!** MyBox detecta automáticamente que el archivo es de Homebox y lo convierte internamente.
 
 1. **Accede a tu MyBox**
    ```
-   URL: http://192.168.0.13:3000
+   URL: http://[IP-DE-TU-MYBOX]:3000
    ```
 
-2. **Ve a Configuración**
-   - Haz clic en "Configuración" en el menú lateral
+2. **Ve a Importar/Exportar**
+   - Haz clic en "Importar/Exportar" en el menú lateral
 
-3. **Importar datos**
-   - Busca la sección "Importar datos"
+3. **Importar CSV**
+   - Selecciona la pestaña "Importar CSV"
    - Haz clic en "Seleccionar archivo"
-   - Selecciona el archivo convertido: `homebox-backup-mybox.json`
+   - Selecciona el archivo CSV de Homebox (¡sin convertir!)
    - Haz clic en "Importar"
 
-4. **Verificar la importación**
-   - Revisa que los artículos se hayan importado correctamente
-   - Verifica las ubicaciones
-   - Confirma las categorías
+4. **Resultado**
+   - MyBox detecta el formato Homebox automáticamente
+   - Crea las categorías a partir de las etiquetas
+   - Crea las ubicaciones a partir de las rutas
+   - Importa todos los artículos con sus datos
 
-## 🔍 **Verificación de Datos**
+#### **Opción B: Conversión manual (si prefieres revisar antes)**
 
-### **Checklist después de la migración:**
+Si quieres revisar los datos antes de importar:
 
-- [ ] **Artículos**: ¿Se importaron todos los artículos?
-- [ ] **Precios**: ¿Los precios son correctos?
-- [ ] **Cantidades**: ¿Las cantidades coinciden?
+1. **Ejecuta el conversor**
+   ```bash
+   node scripts/convertir-homebox-csv.js homebox-entities_2026-12-23.csv
+   ```
+
+2. **Revisa el archivo generado**
+   - Se creará un archivo `mybox-2026-12-23-convertido.csv`
+   - Ábrelo en Excel para verificar los datos
+
+3. **Importa el archivo convertido**
+   - Usa la misma opción "Importar CSV" de MyBox
+
+### **Paso 3: Verificar la importación**
+
+Después de importar, verifica:
+
+- [ ] **Artículos**: ¿Se importaron todos?
+- [ ] **Categorías**: ¿Se crearon las categorías correctas?
 - [ ] **Ubicaciones**: ¿Se crearon las ubicaciones?
-- [ ] **Categorías**: ¿Se crearon las categorías?
-- [ ] **Códigos QR**: ¿Se generaron los QR automáticamente?
-- [ ] **Búsqueda**: ¿Funciona la búsqueda de artículos?
+- [ ] **Precios**: ¿Los precios de compra/venta son correctos?
+- [ ] **Cantidades**: ¿Las cantidades coinciden?
+- [ ] **Notas**: ¿Se conservaron las notas y descripciones?
 
-### **Comandos de verificación:**
+## 🔍 **Cómo funciona la detección automática**
 
-```bash
-# Verificar el servicio
-systemctl status mybox
+El importador de MyBox detecta automáticamente si un archivo CSV es de Homebox buscando:
 
-# Ver logs
-journalctl -u mybox -n 50
+- Columnas que empiecen con `HB.` (como `HB.name`, `HB.location`, `HB.tags`)
+- Si encuentra estas columnas, aplica la conversión automáticamente
 
-# Verificar base de datos
-sqlite3 /opt/mybox/data/mybox.db "SELECT COUNT(*) FROM items;"
-```
+### **Mapeo de campos Homebox → MyBox**
+
+| Campo Homebox | Campo MyBox | Notas |
+|---------------|-------------|-------|
+| `HB.asset_id` | `sku` | Se usa como identificador único |
+| `HB.name` | `name` | Nombre del artículo |
+| `HB.description` | `description` | Descripción |
+| `HB.tags` | `category` | Primera etiqueta = categoría |
+| `HB.location` | `location` | Ruta completa (ej: "Atico / Estudio") |
+| `HB.purchase_price` | `purchase_price` | Precio de compra |
+| `HB.sold_price` | `sale_price` | Precio de venta |
+| `HB.purchase_from` | `vendor` | Proveedor |
+| `HB.sold_to` | `buyer` | Comprador |
+| `HB.purchase_date` | `purchase_date` | Fecha de compra (ignora 0001-xx-xx) |
+| `HB.sold_date` | `sale_date` | Fecha de venta |
+| `HB.quantity` | `quantity` | Cantidad en stock |
+| `HB.serial_number` | `serial_number` | Número de serie |
+| `HB.warranty_expires` | `warranty_expiry` | Fecha fin de garantía |
+| `HB.archived` | `status` | true → "retired", false → "available" |
+
+### **Información adicional en notas**
+
+El conversor añade a las notas del artículo:
+- Etiquetas completas (todas, no solo la primera)
+- Fabricante y modelo
+- Detalles de garantía
+- Notas de venta
 
 ## 🐛 **Solución de Problemas**
 
-### **Problema: El archivo no se puede importar**
+### **Problema: "El archivo no parece ser un export de Homebox válido"**
 
-**Solución**:
-1. Verifica que el archivo esté en formato JSON válido
-2. Asegúrate de que el archivo no esté corrupto
-3. Intenta con un archivo más pequeño primero
+**Solución**: Asegúrate de exportar desde Homebox usando la opción de exportar entidades. El archivo debe tener columnas como `HB.name`, `HB.location`, etc.
 
 ### **Problema: Faltan artículos después de importar**
 
-**Solución**:
+**Solución**: 
 1. Verifica que el archivo original contenga todos los artículos
-2. Revisa los logs para errores de importación
-3. Importa en lotes más pequeños si es necesario
+2. Revisa los logs del servidor: `journalctl -u mybox -n 50`
+3. Algunos artículos pueden haberse omitido por SKU duplicado
 
-### **Problema: Los precios aparecen incorrectos**
+### **Problema: Las fechas aparecen vacías**
 
-**Solución**:
-1. Verifica el formato de los precios en el archivo original
-2. Asegúrate de que los precios sean números, no texto
-3. Revisa la configuración de moneda
+**Solución**: Homebox usa `0001-11-16` para fechas vacías. El importador ignora automáticamente estas fechas y las deja en NULL.
 
-### **Problema: No se generan los códigos QR**
+### **Problema: Las categorías no se crearon**
 
-**Solución**:
-1. Los QR se generan automáticamente al importar
-2. Verifica que el campo `qr_code` esté presente en la base de datos
-3. Puedes regenerar los QR manualmente desde la interfaz
+**Solución**: Las categorías se crean a partir de las etiquetas (`HB.tags`). Si un artículo no tiene etiquetas, no se creará categoría para él.
 
-## 📊 **Estructura de Datos**
+### **Problema: Los SKU se duplican**
 
-### **Archivo Homebox (ejemplo):**
-```json
-{
-  "items": [
-    {
-      "sku": "ART001",
-      "name": "Laptop Dell",
-      "description": "Laptop para trabajo",
-      "purchasePrice": 800,
-      "salePrice": 1200,
-      "quantity": 5,
-      "barcode": "123456789",
-      "serialNumber": "DL123456"
-    }
-  ],
-  "locations": [
-    {
-      "name": "Almacén Principal",
-      "description": "Ubicación principal"
-    }
-  ],
-  "categories": [
-    {
-      "name": "Electrónica",
-      "color": "#3B82F6"
-    }
-  ]
-}
-```
+**Solución**: El importador usa `ON CONFLICT(sku) DO UPDATE`, por lo que si ya existe un artículo con el mismo SKU, se actualiza en lugar de crear uno nuevo.
 
-### **Archivo MyBox (convertido):**
-```json
-{
-  "items": [
-    {
-      "sku": "ART001",
-      "name": "Laptop Dell",
-      "description": "Laptop para trabajo",
-      "purchase_price": 800,
-      "sale_price": 1200,
-      "quantity": 5,
-      "barcode": "123456789",
-      "serial_number": "DL123456",
-      "status": "available"
-    }
-  ],
-  "locations": [
-    {
-      "name": "Almacén Principal",
-      "description": "Ubicación principal"
-    }
-  ],
-  "categories": [
-    {
-      "name": "Electrónica",
-      "color": "#3B82F6"
-    }
-  ]
-}
+## 📊 **Estructura del CSV de Homebox**
+
+El export de Homebox tiene estas columnas principales:
+
+```csv
+HB.import_ref,HB.parent_import_ref,HB.location,HB.tags,HB.asset_id,HB.archived,HB.url,HB.name,HB.quantity,HB.description,HB.insured,HB.notes,HB.purchase_price,HB.purchase_from,HB.purchase_date,HB.manufacturer,HB.model_number,HB.serial_number,HB.lifetime_warranty,HB.warranty_expires,HB.warranty_details,HB.sold_to,HB.sold_price,HB.sold_date,HB.sold_notes
 ```
 
 ## 🎯 **Consejos para una Migración Exitosa**
 
 ### **Antes de migrar:**
 1. **Haz un backup completo** de Homebox
-2. **Haz un backup completo** de MyBox
-3. **Prueba la migración** con un pequeño conjunto de datos
+2. **Haz un backup completo** de MyBox (Configuración → Backup)
+3. **Prueba la migración** con un pequeño conjunto de datos primero
 4. **Verifica la compatibilidad** de los campos
 
 ### **Durante la migración:**
-1. **Importa en lotes pequeños** si tienes muchos datos
-2. **Verifica cada lote** antes de continuar
-3. **Mantén logs** de todo el proceso
+1. **Revisa los logs** durante la importación
+2. **Verifica el conteo** de artículos importados vs exportados
+3. **Mantén el archivo original** por si acaso
 
 ### **Después de migrar:**
 1. **Verifica todos los datos** importados
-2. **Prueba las funcionalidades** (QR, fotos, etc.)
-3. **Mantén el backup original** por si acaso
+2. **Revisa las categorías y ubicaciones** creadas
+3. **Genera los códigos QR** si es necesario
+4. **Prueba las funcionalidades** (búsqueda, escáner, etc.)
 
 ## 🔄 **Migración Incremental**
 
-Si tienes muchos datos, puedes migrar por lotes:
+Si tienes muchos datos y quieres migrar por lotes:
 
-### **Lote 1: Categorías y Ubicaciones**
-```javascript
-// Solo categorías y ubicaciones
-const lote1 = {
-  categories: homeboxData.categories,
-  locations: homeboxData.locations
-};
-fs.writeFileSync('lote1.json', JSON.stringify(lote1, null, 2));
-```
-
-### **Lote 2: Artículos**
-```javascript
-// Solo artículos
-const lote2 = {
-  items: convertedItems.slice(0, 50) // Primeros 50
-};
-fs.writeFileSync('lote2.json', JSON.stringify(lote2, null, 2));
-```
-
-### **Lote 3: Contactos y Ventas**
-```javascript
-// Contactos y ventas
-const lote3 = {
-  contacts: convertedContacts,
-  sales: convertedSales
-};
-fs.writeFileSync('lote3.json', JSON.stringify(lote3, null, 2));
-```
+1. **Abre el CSV en Excel**
+2. **Filtra los artículos** que quieres migrar primero
+3. **Guarda como CSV** solo con esas filas
+4. **Importa el archivo parcial**
+5. **Repite** para los siguientes lotes
 
 ## 📞 **Soporte**
 
@@ -320,7 +186,6 @@ Si necesitas ayuda con la migración:
 1. **Documentación**: Revisa esta guía completamente
 2. **Logs**: Revisa los logs del sistema
 3. **Issues**: Abre un issue en GitHub con detalles específicos
-4. **Comunidad**: Busca ayuda en la comunidad de MyBox
 
 ## 🎉 **Beneficios de la Migración**
 
@@ -329,20 +194,17 @@ Si necesitas ayuda con la migración:
 - ✅ **Temas múltiples** (dark, light, blue, green)
 - ✅ **Códigos QR** para todos los elementos
 - ✅ **Gestión de fotos** integrada
-- ✅ **Backup en la nube** (Google Drive, Dropbox, OneDrive)
+- ✅ **Backup en la nube** (Google Drive, Dropbox)
 - ✅ **Notificaciones por email**
+- ✅ **Reportes y estadísticas** avanzados
+- ✅ **Dashboard mejorado** con métricas
+- ✅ **Escáner QR real** con jsQR
 - ✅ **Actualizaciones OTA** automáticas
 - ✅ **Instalación simplificada** en Proxmox
 
-### **Compatibilidad mantendida:**
-- ✅ **Estructura de datos** similar
-- ✅ **Funcionalidades** extendidas
-- ✅ **API compatible** para futuras integraciones
-- ✅ **Formatos de exportación** compatibles
-
 ---
 
-*Última actualización: Diciembre 2026*
-*Versión: 1.2.0*
+*Última actualización: Diciembre 2026*  
+*Versión: 1.4.0*
 
-**¿Listo para migrar? ¡Sigue los pasos y disfruta de MyBox!** 🚀
+**¿Listo para migrar? ¡Ahora es aún más fácil gracias a la detección automática!** 🚀
