@@ -2352,6 +2352,8 @@ async function handleDashboardCardsChange(e) {
 }
 
 function updateDashboardCardsVisibility() {
+    console.log('updateDashboardCardsVisibility - config:', config);
+    
     // Map config keys to card element IDs
     const cardMapping = {
         'dashboard_card_total_items': 'card-total-items',
@@ -2365,9 +2367,11 @@ function updateDashboardCardsVisibility() {
     // Apply visibility to each card using its ID
     Object.entries(cardMapping).forEach(([configKey, cardId]) => {
         const card = document.getElementById(cardId);
+        console.log(`Card ${cardId}:`, card, 'config value:', config[configKey]);
         if (card) {
             // Default to true if not set, hide if explicitly set to 'false'
             const isVisible = config[configKey] !== 'false';
+            console.log(`Setting ${cardId} display to:`, isVisible ? 'visible' : 'hidden');
             card.style.display = isVisible ? '' : 'none';
         }
     });
