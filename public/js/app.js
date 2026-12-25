@@ -395,6 +395,9 @@ async function loadDashboard() {
     try {
         destroyDashboardCharts();
 
+        // Reload config to get latest dashboard cards visibility
+        await loadConfig();
+
         // Métricas + ventas/compras recientes (una sola llamada)
         const dash = await api.getReportDashboard();
         renderDashboardStats(dash.metrics || {});
@@ -650,6 +653,9 @@ function applyConfig() {
     // Apply language (placeholder)
     // Apply field visibility
     updateFieldVisibility();
+    
+    // Apply dashboard cards visibility
+    updateDashboardCardsVisibility();
 }
 
 function updateFieldVisibility() {
