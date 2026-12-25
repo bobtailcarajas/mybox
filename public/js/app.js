@@ -2352,27 +2352,23 @@ async function handleDashboardCardsChange(e) {
 }
 
 function updateDashboardCardsVisibility() {
-    // Get current dashboard cards visibility from config
-    // Default to true if not set
-    const cardsVisibility = {
-        'dashboard_card_total_items': config.dashboard_card_total_items !== 'false',
-        'dashboard_card_total_value': config.dashboard_card_total_value !== 'false',
-        'dashboard_card_sales_today': config.dashboard_card_sales_today !== 'false',
-        'dashboard_card_sales_month': config.dashboard_card_sales_month !== 'false',
-        'dashboard_card_low_stock': config.dashboard_card_low_stock !== 'false',
-        'dashboard_card_total_revenue': config.dashboard_card_total_revenue !== 'false'
+    // Map config keys to card element IDs
+    const cardMapping = {
+        'dashboard_card_total_items': 'card-total-items',
+        'dashboard_card_total_value': 'card-total-value',
+        'dashboard_card_sales_today': 'card-sales-today',
+        'dashboard_card_sales_month': 'card-sales-month',
+        'dashboard_card_low_stock': 'card-low-stock',
+        'dashboard_card_total_revenue': 'card-total-revenue'
     };
     
-    // Apply visibility to stat cards
-    const statCards = document.querySelectorAll('.stat-card');
-    const cardKeys = ['dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today', 
-                      'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'];
-    
-    statCards.forEach((card, index) => {
-        const cardKey = cardKeys[index];
-        if (cardKey) {
-            // Show card if visibility is true, hide if false
-            card.style.display = cardsVisibility[cardKey] ? '' : 'none';
+    // Apply visibility to each card using its ID
+    Object.entries(cardMapping).forEach(([configKey, cardId]) => {
+        const card = document.getElementById(cardId);
+        if (card) {
+            // Default to true if not set, hide if explicitly set to 'false'
+            const isVisible = config[configKey] !== 'false';
+            card.style.display = isVisible ? '' : 'none';
         }
     });
 }
