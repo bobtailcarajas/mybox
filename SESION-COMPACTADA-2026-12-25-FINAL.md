@@ -152,7 +152,7 @@ bec06dc - docs: agregar documentación de sesión para versión Windows
 - [ ] Verificar que sqlite3 funciona correctamente
 - [ ] Firmar el ejecutable para evitar SmartScreen
 - [ ] Crear video tutorial de instalación
-- [ ] Actualizar README principal con información de Windows
+- [x] Actualizar README principal con información de Windows
 
 ---
 

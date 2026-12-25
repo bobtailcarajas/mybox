@@ -3,8 +3,27 @@
 [![Version](https://img.shields.io/badge/version-1.4.0-blue.svg)](https://github.com/bobtailcarajas/mybox/releases)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Proxmox](https://img.shields.io/badge/Proxmox-Compatible-orange.svg)](https://www.proxmox.com/)
+[![Windows](https://img.shields.io/badge/Windows-Instalable%20(0%20Node.js)-0078D6.svg?logo=windows)](https://github.com/bobtailcarajas/mybox/releases/tag/v1.4.0-windows)
 
-Aplicación web completa para la gestión de inventario con códigos QR, notificaciones por email, etiquetas de envío y reportes avanzados. Diseñada para ejecutarse en contenedores LXC de Proxmox (o como instalación local).
+Aplicación web completa para la gestión de inventario con códigos QR, notificaciones por email, etiquetas de envío y reportes avanzados. Diseñada para ejecutarse en contenedores LXC de Proxmox, como versión instalable para Windows, o como instalación local.
+
+## 🚀 Instalación Rápida en Windows
+
+**Descarga y ejecuta, sin necesidad de instalar Node.js:**
+
+1. Descarga el ZIP desde [GitHub Releases](https://github.com/bobtailcarajas/mybox/releases/tag/v1.4.0-windows):
+
+   ```
+   https://github.com/bobtailcarajas/mybox/releases/download/v1.4.0-windows/MyBox-v1.4.0-Windows.zip
+   ```
+
+2. Extrae el contenido a una carpeta (por ejemplo `C:\MyBox`)
+3. Ejecuta `iniciar-mybox.bat`
+4. Abre tu navegador en `http://localhost:3000`
+
+**Credenciales por defecto:** `admin` / `admin123`
+
+> 💡 También puedes instalar MyBox como **servicio de Windows** (se inicia automáticamente con el sistema) ejecutando `INSTALAR-COMO-SERVICIO.bat` como administrador. Ver la [guía completa para Windows](windows/README-WINDOWS.md).
 
 ## 🚀 Instalación Rápida en Proxmox
 
@@ -81,6 +100,10 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/ma
 
 ## 📋 Requisitos
 
+### Para Windows (ejecutable autocontenido):
+- Windows 10 o superior (x64)
+- **No requiere Node.js ni dependencias externas**
+
 ### Para instalación manual:
 - Node.js 18 o superior
 - SQLite 3
@@ -94,7 +117,11 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/ma
 
 ## 🛠️ Instalación
 
-### Opción 1: Instalador interactivo (Recomendado)
+### Opción 1: Windows (ejecutable autocontenido)
+
+Descarga el ZIP de [GitHub Releases](https://github.com/bobtailcarajas/mybox/releases/tag/v1.4.0-windows), extráelo y ejecuta `iniciar-mybox.bat`. No requiere Node.js. Ver la [guía completa para Windows](windows/README-WINDOWS.md).
+
+### Opción 2: Instalador interactivo Proxmox (Recomendado en Linux)
 
 ```bash
 bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/main/mybox-install.sh)"
@@ -102,7 +129,7 @@ bash -c "$(wget -qLO - https://raw.githubusercontent.com/bobtailcarajas/mybox/ma
 
 El instalador crea el contenedor LXC (o detecta uno existente para actualizarlo), instala Node.js, configura el servicio `mybox` y deja la aplicación accesible en el puerto 3000.
 
-### Opción 2: Instalación manual en LXC existente
+### Opción 3: Instalación manual en LXC existente
 
 ```bash
 # Acceder al contenedor
@@ -120,7 +147,7 @@ node server.js
 
 Para ejecutarlo como servicio, crea una unidad systemd (`/etc/systemd/system/mybox.service`) que ejecute `node /opt/mybox/server.js` y reiníciala con `systemctl`.
 
-### Opción 3: Instalación local (desarrollo)
+### Opción 4: Instalación local (desarrollo)
 
 ```bash
 # Clonar el proyecto
@@ -164,7 +191,8 @@ Contraseña: admin123
 ### Acceder a la aplicación
 
 ```
-http://[IP-DEL-CONTENEDOR]:3000
+http://localhost:3000            (instalación local o Windows)
+http://[IP-DEL-CONTENEDOR]:3000  (instalación en Proxmox LXC)
 ```
 
 ### Gestión de artículos
@@ -357,6 +385,14 @@ systemctl start mybox
 
 Chart.js y jsQR se cargan desde CDN (cdnjs). Si no hay conexión a internet, las tablas y tarjetas siguen funcionando pero los gráficos y la decodificación por cámara se omiten. Usa la entrada manual de códigos como alternativa.
 
+### En Windows
+
+- **El puerto 3000 está ocupado:** cambia `PORT` en el archivo `.env` o usa `set PORT=8080` antes de ejecutar `mybox.exe`.
+- **SmartScreen al ejecutar el .exe:** es un aviso normal de ejecutables sin firmar. Pulsa "Más información" → "Ejecutar de todos modos".
+- **Firewall bloquea la conexión:** crea una regla de entrada para el puerto 3000 en el Firewall de Windows Defender.
+
+Ver la [guía completa para Windows](windows/README-WINDOWS.md) para más detalles.
+
 ## 🔒 Seguridad
 
 ### Recomendaciones importantes:
@@ -390,6 +426,14 @@ mybox/
 ├── package.json               # Dependencias
 ├── .env                       # Variables de entorno
 ├── mybox-install.sh           # Instalador interactivo Proxmox
+├── build-windows.js           # Script de build para Windows (pkg)
+├── pkg.config.json            # Configuración de pkg
+├── windows/                   # Scripts y documentación para Windows
+│   ├── iniciar-mybox.bat
+│   ├── DETENER-MYBOX.bat
+│   ├── INSTALAR-COMO-SERVICIO.bat
+│   ├── DESINSTALAR-SERVICIO.bat
+│   └── README-WINDOWS.md
 ├── db/
 │   └── database.js            # Esquema y configuración de la BD SQLite
 ├── routes/
@@ -431,6 +475,7 @@ mybox/
 ## 📚 Documentación
 
 - [CHANGELOG.md](CHANGELOG.md) — Historial de cambios
+- [windows/README-WINDOWS.md](windows/README-WINDOWS.md) — Instalación y uso en Windows
 - [REPORTES-V1.4.0.md](REPORTES-V1.4.0.md) — Página de reportes
 - [DASHBOARD-V1.4.0.md](DASHBOARD-V1.4.0.md) — Dashboard mejorado
 - [ESCANNER-QR-V1.4.0.md](ESCANNER-QR-V1.4.0.md) — Escáner QR con jsQR
