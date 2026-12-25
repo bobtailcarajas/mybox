@@ -69,3 +69,11 @@ backups/
 .github-token
 *.token
 secrets/
+
+# Build outputs - Windows
+dist/
+build/
+*.exe
+  
+# Carpeta de copias locales  
+copia HOMEBOX/ 

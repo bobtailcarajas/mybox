@@ -1,0 +1,18 @@
+{
+  "bin": "server.js",
+  "outputPath": "dist",
+  "targets": [
+    "node18-win-x64"
+  ],
+  "output": "dist/mybox-win-x64.exe",
+  "scripts": [
+    "routes/**/*.js",
+    "middleware/**/*.js"
+  ],
+  "assets": [
+    "public/**/*",
+    "db/database.js",
+    "node_modules/sqlite3/lib/binding/**/*",
+    "node_modules/handlebars/dist/**/*"
+  ]
+}
