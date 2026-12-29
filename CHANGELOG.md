@@ -5,6 +5,10 @@ Todos los cambios notables en este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - En desarrollo
+
+> 🚧 Versión en desarrollo. Los cambios se irán documentando aquí conforme se complete cada paso del roadmap (tarjetas configurables, widgets, exportación de configuración, gráficos, rendimiento, móvil, dependencias y documentación).
+
 ## [1.4.0] - Sin publicar
 
 ### Agregado
