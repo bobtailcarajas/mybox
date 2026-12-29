@@ -39,5 +39,5 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`🎉 MyBox - Servidor de inventario ejecutándose en puerto ${PORT}`);
-  console.log(`📦 Versión: 1.4.0`);
+  console.log(`📦 Versión: ${require('./package.json').version}`);
 });
