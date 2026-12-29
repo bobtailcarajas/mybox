@@ -429,6 +429,11 @@ function renderDashboardStats(m) {
     document.getElementById('stat-sales-month').textContent = m.sales_this_month || 0;
     document.getElementById('stat-low-stock').textContent = m.low_stock_count || 0;
     document.getElementById('stat-total-revenue').textContent = '€' + (m.total_revenue || 0).toFixed(2);
+    document.getElementById('stat-revenue-today').textContent = '€' + (m.revenue_today || 0).toFixed(2);
+    document.getElementById('stat-revenue-month').textContent = '€' + (m.revenue_this_month || 0).toFixed(2);
+    document.getElementById('stat-total-purchases').textContent = m.total_purchases || 0;
+    document.getElementById('stat-purchase-value').textContent = '€' + (m.total_purchase_value || 0).toFixed(2);
+    document.getElementById('stat-total-quantity').textContent = m.total_quantity || 0;
 }
 
 function last30DaysParams() {
@@ -2307,7 +2312,9 @@ async function loadSettings() {
     try {
         const dashboardCards = await api.getFieldVisibility();
         ['dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today', 
-         'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue'].forEach(key => {
+         'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue',
+         'dashboard_card_revenue_today', 'dashboard_card_revenue_month', 'dashboard_card_total_purchases',
+         'dashboard_card_purchase_value', 'dashboard_card_total_quantity'].forEach(key => {
             const checkbox = document.querySelector(`input[data-field="${key}"]`);
             if (checkbox) {
                 // Default to true if not set, otherwise use the stored value
@@ -2359,7 +2366,12 @@ function updateDashboardCardsVisibility() {
         'dashboard_card_sales_today': 'card-sales-today',
         'dashboard_card_sales_month': 'card-sales-month',
         'dashboard_card_low_stock': 'card-low-stock',
-        'dashboard_card_total_revenue': 'card-total-revenue'
+        'dashboard_card_total_revenue': 'card-total-revenue',
+        'dashboard_card_revenue_today': 'card-revenue-today',
+        'dashboard_card_revenue_month': 'card-revenue-month',
+        'dashboard_card_total_purchases': 'card-total-purchases',
+        'dashboard_card_purchase_value': 'card-purchase-value',
+        'dashboard_card_total_quantity': 'card-total-quantity'
     };
     
     // Apply visibility to each card using its ID
