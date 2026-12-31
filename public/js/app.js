@@ -7,6 +7,7 @@ let categories = [];
 let locations = [];
 let config = {};
 let items = [];
+let loadedBuildId = null; // Identificador de la compilación cargada en esta página
 
 document.addEventListener('DOMContentLoaded', () => {
     checkAuth();
@@ -37,8 +38,9 @@ function showApp(user) {
     document.getElementById('login-screen').classList.remove('active');
     document.getElementById('app-screen').classList.add('active');
     document.getElementById('current-user').textContent = user.username;
-    
+
     loadInitialData();
+    initBuildCheck();
 }
 
 async function loadInitialData() {
@@ -123,6 +125,74 @@ async function performUpdate() {
     } catch (error) {
         showToast('Error al actualizar: ' + error.message, 'error');
     }
+}
+
+// ========================================
+// CONTROL DE ACTUALIZACIÓN EN CALIENTE
+// ========================================
+// Detecta cuando el servidor se reinicia (después de una actualización) y avisa
+// al usuario para recargar la página y así obtener la versión más reciente.
+
+let buildCheckStarted = false;
+
+function initBuildCheck() {
+    // Evitar iniciar la comprobación más de una vez
+    if (buildCheckStarted) return;
+    buildCheckStarted = true;
+
+    // Leer el identificador de la compilación cargada en esta página
+    const meta = document.querySelector('meta[name="mybox-build"]');
+    loadedBuildId = meta ? meta.content : null;
+
+    // Comprobar cada 60 segundos si el servidor tiene una compilación nueva
+    setInterval(checkForRebuild, 60000);
+}
+
+async function checkForRebuild() {
+    try {
+        const info = await api.checkBuild();
+        if (info.buildId && loadedBuildId && info.buildId !== loadedBuildId) {
+            showRebuildNotification();
+        }
+    } catch (error) {
+        // Si falla la comprobación, no interrumpir al usuario
+    }
+}
+
+function showRebuildNotification() {
+    // Evitar mostrar el aviso más de una vez
+    if (document.getElementById('rebuild-notification')) return;
+
+    const notification = document.createElement('div');
+    notification.id = 'rebuild-notification';
+    notification.innerHTML = `
+        <div class="update-notification-content">
+            <div class="update-header">
+                <i class="fas fa-sync-alt"></i>
+                <h3>Nueva versión instalada</h3>
+            </div>
+            <p>El servidor se ha actualizado. Recarga la página para usar la versión más reciente.</p>
+            <div class="update-actions">
+                <button class="btn btn-primary" onclick="window.location.reload()">Recargar ahora</button>
+                <button class="btn btn-secondary" onclick="this.closest('#rebuild-notification').remove()">Más tarde</button>
+            </div>
+        </div>
+    `;
+
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--card-bg);
+        border: 1px solid var(--primary);
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        z-index: 10000;
+        max-width: 400px;
+    `;
+
+    document.body.appendChild(notification);
 }
 
 // ========================================

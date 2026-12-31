@@ -293,6 +293,11 @@ class API {
         return this.request('/updates/version');
     }
 
+    // Comprobar si el servidor se ha reiniciado (nueva compilación disponible)
+    async checkBuild() {
+        return this.request('/build');
+    }
+
     async checkForUpdates() {
         return this.request('/updates/check');
     }

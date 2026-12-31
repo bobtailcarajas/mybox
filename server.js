@@ -2,7 +2,9 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const { initDB } = require('./db/database');
+const { BUILD_ID } = require('./build-info');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -10,6 +12,26 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Interceptar las peticiones a la página principal para inyectar el BUILD_ID
+// Esto debe ir ANTES de express.static para que tenga prioridad
+app.get('/', (req, res, next) => {
+  const indexPath = path.join(__dirname, 'public', 'index.html');
+  fs.readFile(indexPath, 'utf8', (err, html) => {
+    if (err) {
+      return next();
+    }
+    const output = html
+      .replace('href="css/styles.css"', `href="css/styles.css?v=${BUILD_ID}"`)
+      .replace('href="css/themes.css"', `href="css/themes.css?v=${BUILD_ID}"`)
+      .replace('src="js/api.js"', `src="js/api.js?v=${BUILD_ID}"`)
+      .replace('src="js/app.js"', `src="js/app.js?v=${BUILD_ID}"`)
+      .replace('</head>', `    <meta name="mybox-build" content="${BUILD_ID}">\n</head>`);
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(output);
+  });
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Inicializar base de datos
@@ -32,9 +54,9 @@ app.use('/api/reports', require('./routes/reports'));
 app.use('/api/config', require('./routes/config'));
 app.use('/api/import-export', require('./routes/importExport'));
 
-// Servir frontend
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+// Endpoint ligero para que el frontend detecte reinicios del servidor (nueva compilación)
+app.get('/api/build', (req, res) => {
+  res.json({ buildId: BUILD_ID });
 });
 
 app.listen(PORT, () => {
