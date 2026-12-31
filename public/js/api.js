@@ -324,6 +324,30 @@ class API {
         return this.request('/config/fields/visibility');
     }
 
+    // Exportar/Importar configuración
+    async exportConfig() {
+        const response = await fetch(`${this.baseURL}/config/export`, {
+            headers: {
+                'Authorization': `Bearer ${this.token}`
+            }
+        });
+        return response.blob();
+    }
+
+    async importConfig(file) {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        
+        if (!data.config || typeof data.config !== 'object') {
+            throw new Error('Archivo de configuración inválido');
+        }
+        
+        return this.request('/config/import', {
+            method: 'POST',
+            body: JSON.stringify({ config: data.config })
+        });
+    }
+
     // Importar/Exportar
     async exportJSON() {
         const response = await fetch(`${this.baseURL}/import-export/export/json`, {

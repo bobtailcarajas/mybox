@@ -325,7 +325,11 @@ function setupEventListeners() {
     document.querySelectorAll('input[data-field^="dashboard_widget_"]').forEach(checkbox => {
         checkbox.addEventListener('change', handleDashboardWidgetsChange);
     });
-    
+
+    // Export/import configuration buttons
+    document.getElementById('export-config-btn').addEventListener('click', handleExportConfig);
+    document.getElementById('import-config-btn').addEventListener('click', handleImportConfig);
+
     // Modal close
     document.getElementById('modal-close').addEventListener('click', closeModal);
     
@@ -376,6 +380,61 @@ async function handleChangePassword(e) {
         document.getElementById('change-password-form').reset();
     } catch (error) {
         showToast(error.message, 'error');
+    }
+}
+
+// ========================================
+// EXPORTAR/IMPORTAR CONFIGURACIÓN
+// ========================================
+
+async function handleExportConfig() {
+    try {
+        showToast('Exportando configuración...', 'info');
+        const blob = await api.exportConfig();
+        
+        // Crear un enlace temporal para descargar el archivo
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `configuracion_mybox_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        showToast('Configuración exportada exitosamente', 'success');
+    } catch (error) {
+        showToast('Error al exportar configuración: ' + error.message, 'error');
+    }
+}
+
+async function handleImportConfig() {
+    const fileInput = document.getElementById('import-config-file');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        showToast('Selecciona un archivo de configuración primero', 'error');
+        return;
+    }
+    
+    if (!confirm('¿Estás seguro? Al importar, se sobrescribirán los valores de configuración actuales.')) {
+        return;
+    }
+    
+    try {
+        showToast('Importando configuración...', 'info');
+        const result = await api.importConfig(file);
+        
+        showToast(`Configuración importada exitosamente (${result.imported_settings} ajustes)`, 'success');
+        
+        // Recargar la página para aplicar los cambios
+        setTimeout(() => {
+            window.location.reload();
+        }, 1500);
+    } catch (error) {
+        showToast('Error al importar configuración: ' + error.message, 'error');
+    } finally {
+        fileInput.value = ''; // Limpiar el input
     }
 }
 

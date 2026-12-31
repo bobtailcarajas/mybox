@@ -19,6 +19,31 @@ router.get('/', authenticate, (req, res) => {
   });
 });
 
+// Exportar toda la configuración a JSON
+router.get('/export', authenticate, (req, res) => {
+  db.all('SELECT * FROM config', [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: 'Error al exportar configuración' });
+    }
+
+    const configData = {};
+    rows.forEach(row => {
+      configData[row.key] = row.value;
+    });
+
+    const exportData = {
+      version: '1.0',
+      export_date: new Date().toISOString(),
+      total_settings: rows.length,
+      config: configData
+    };
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', 'attachment; filename=configuracion_mybox_' + Date.now() + '.json');
+    res.json(exportData);
+  });
+});
+
 // Obtener un valor de configuración específico
 router.get('/:key', authenticate, (req, res) => {
   db.get('SELECT * FROM config WHERE key = ?', [req.params.key], (err, row) => {
@@ -115,6 +140,40 @@ router.get('/fields/visibility', authenticate, (req, res) => {
 
     res.json(visibility);
   });
+});
+
+// Importar configuración desde JSON
+router.post('/import', authenticate, (req, res) => {
+  const { config } = req.body;
+
+  if (!config || typeof config !== 'object') {
+    return res.status(400).json({ error: 'Datos de configuración inválidos' });
+  }
+
+  const queries = Object.entries(config).map(([key, value]) => {
+    return new Promise((resolve, reject) => {
+      db.run(
+        `INSERT OR REPLACE INTO config (key, value, updated_at) 
+         VALUES (?, ?, CURRENT_TIMESTAMP)`,
+        [key, value.toString()],
+        (err) => {
+          if (err) reject(err);
+          else resolve();
+        }
+      );
+    });
+  });
+
+  Promise.all(queries)
+    .then(() => {
+      res.json({ 
+        message: 'Configuración importada exitosamente',
+        imported_settings: Object.keys(config).length 
+      });
+    })
+    .catch(err => {
+      res.status(500).json({ error: 'Error al importar configuración: ' + err.message });
+    });
 });
 
 module.exports = router;
