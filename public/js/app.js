@@ -41,6 +41,7 @@ function showApp(user) {
 
     loadInitialData();
     initBuildCheck();
+    initPushNotifications();
 }
 
 async function loadInitialData() {
@@ -193,6 +194,75 @@ function showRebuildNotification() {
     `;
 
     document.body.appendChild(notification);
+}
+
+// ========================================
+// NOTIFICACIONES PUSH DEL NAVEGADOR
+// ========================================
+
+async function initPushNotifications() {
+    // Verificar si el navegador soporta notificaciones
+    if (!('Notification' in window)) {
+        console.log('Este navegador no soporta notificaciones');
+        return;
+    }
+
+    // Verificar si el Service Worker está disponible
+    if (!('serviceWorker' in navigator)) {
+        console.log('Este navegador no soporta Service Workers');
+        return;
+    }
+
+    try {
+        // Solicitar permiso al usuario
+        const permission = await Notification.requestPermission();
+        
+        if (permission !== 'granted') {
+            console.log('Permiso de notificaciones denegado');
+            return;
+        }
+
+        // Obtener la clave pública VAPID del servidor
+        const response = await fetch('/api/notifications/vapid-public-key');
+        const { publicKey } = await response.json();
+
+        // Registrarse para recibir push notifications
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+        });
+
+        // Enviar la suscripción al servidor
+        await fetch('/api/notifications/push/subscribe', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify(subscription)
+        });
+
+        console.log('Suscrito a push notifications');
+    } catch (error) {
+        console.error('Error configurando push notifications:', error);
+    }
+}
+
+// Función auxiliar para convertir la clave VAPID de base64 a Uint8Array
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/\-/g, '+')
+        .replace(/_/g, '/');
+
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
 }
 
 // ========================================

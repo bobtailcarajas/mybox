@@ -296,4 +296,177 @@ function generateEmailTemplate(type, message, data) {
   return templates[type] || templates.default;
 }
 
+// ========================================
+// PUSH NOTIFICATIONS DEL NAVEGADOR
+// ========================================
+
+const webpush = require('web-push');
+const vapidConfig = require('../config/vapid');
+
+// Configurar las claves VAPID
+webpush.setVapidDetails(
+  'mailto:admin@mybox.local',
+  vapidConfig.publicKey,
+  vapidConfig.privateKey
+);
+
+// Guardar suscripciones de push (en memoria por simplicidad; en producción usar base de datos)
+const pushSubscriptions = [];
+
+// Obtener la clave pública VAPID
+router.get('/vapid-public-key', (req, res) => {
+  res.json({ publicKey: vapidConfig.publicKey });
+});
+
+// Registrar suscripción de push
+router.post('/push/subscribe', auth.authenticate, (req, res) => {
+  const subscription = req.body;
+  
+  if (!subscription || !subscription.endpoint) {
+    return res.status(400).json({ error: 'Suscripción inválida' });
+  }
+
+  // Verificar si ya existe esta suscripción
+  const existingIndex = pushSubscriptions.findIndex(sub => sub.endpoint === subscription.endpoint);
+  
+  if (existingIndex >= 0) {
+    // Actualizar suscripción existente
+    pushSubscriptions[existingIndex] = subscription;
+  } else {
+    // Agregar nueva suscripción
+    pushSubscriptions.push(subscription);
+  }
+
+  res.json({ success: true, message: 'Suscripción registrada' });
+});
+
+// Eliminar suscripción de push
+router.post('/push/unsubscribe', auth.authenticate, (req, res) => {
+  const { endpoint } = req.body;
+  
+  if (!endpoint) {
+    return res.status(400).json({ error: 'Endpoint requerido' });
+  }
+
+  const index = pushSubscriptions.findIndex(sub => sub.endpoint === endpoint);
+  if (index >= 0) {
+    pushSubscriptions.splice(index, 1);
+  }
+
+  res.json({ success: true, message: 'Suscripción eliminada' });
+});
+
+// Enviar push notification
+router.post('/push/send', auth.authenticate, async (req, res) => {
+  const { title, body, tag, data } = req.body;
+
+  if (!title || !body) {
+    return res.status(400).json({ error: 'Título y mensaje requeridos' });
+  }
+
+  const payload = JSON.stringify({
+    title,
+    body,
+    tag: tag || 'mybox-notification',
+    data: data || {},
+    icon: '/icon-192.png',
+    badge: '/icon-192.png'
+  });
+
+  const results = [];
+
+  // Enviar a todas las suscripciones
+  for (const subscription of pushSubscriptions) {
+    try {
+      await webpush.sendNotification(subscription, payload);
+      results.push({ endpoint: subscription.endpoint, success: true });
+    } catch (error) {
+      console.error('Error enviando push notification:', error);
+      results.push({ endpoint: subscription.endpoint, success: false, error: error.message });
+      
+      // Si la suscripción es inválida, eliminarla
+      if (error.statusCode === 404 || error.statusCode === 410) {
+        const index = pushSubscriptions.findIndex(sub => sub.endpoint === subscription.endpoint);
+        if (index >= 0) {
+          pushSubscriptions.splice(index, 1);
+        }
+      }
+    }
+  }
+
+  res.json({ 
+    success: true, 
+    sent: results.filter(r => r.success).length,
+    failed: results.filter(r => !r.success).length,
+    results 
+  });
+});
+
+// Enviar alerta de stock bajo
+router.post('/push/low-stock', auth.authenticate, async (req, res) => {
+  try {
+    // Obtener productos con stock bajo
+    const lowStockItems = await new Promise((resolve, reject) => {
+      db.all(`
+        SELECT i.id, i.name, i.sku, i.quantity, i.min_quantity, l.name as location
+        FROM items i
+        LEFT JOIN locations l ON i.location_id = l.id
+        WHERE i.quantity <= i.min_quantity
+        LIMIT 10
+      `, (err, rows) => {
+        if (err) reject(err);
+        else resolve(rows);
+      });
+    });
+
+    if (lowStockItems.length === 0) {
+      return res.json({ success: true, message: 'No hay productos con stock bajo' });
+    }
+
+    const title = '⚠️ Alerta de Stock Bajo';
+    const body = `${lowStockItems.length} producto(s) con stock bajo. Revisa el inventario.`;
+    
+    const payload = JSON.stringify({
+      title,
+      body,
+      tag: 'low-stock',
+      data: { items: lowStockItems },
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      requireInteraction: true
+    });
+
+    const results = [];
+
+    // Enviar a todas las suscripciones
+    for (const subscription of pushSubscriptions) {
+      try {
+        await webpush.sendNotification(subscription, payload);
+        results.push({ endpoint: subscription.endpoint, success: true });
+      } catch (error) {
+        console.error('Error enviando push notification:', error);
+        results.push({ endpoint: subscription.endpoint, success: false, error: error.message });
+        
+        // Si la suscripción es inválida, eliminarla
+        if (error.statusCode === 404 || error.statusCode === 410) {
+          const index = pushSubscriptions.findIndex(sub => sub.endpoint === subscription.endpoint);
+          if (index >= 0) {
+            pushSubscriptions.splice(index, 1);
+          }
+        }
+      }
+    }
+
+    res.json({ 
+      success: true, 
+      sent: results.filter(r => r.success).length,
+      failed: results.filter(r => !r.success).length,
+      lowStockItems: lowStockItems.length
+    });
+  } catch (error) {
+    console.error('Error enviando alerta de stock bajo:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;
