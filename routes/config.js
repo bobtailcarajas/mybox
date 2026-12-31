@@ -94,7 +94,10 @@ router.get('/fields/visibility', authenticate, (req, res) => {
     'dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today',
     'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue',
     'dashboard_card_revenue_today', 'dashboard_card_revenue_month', 'dashboard_card_total_purchases',
-    'dashboard_card_purchase_value', 'dashboard_card_total_quantity'
+    'dashboard_card_purchase_value', 'dashboard_card_total_quantity',
+    // Dashboard widgets visibility
+    'dashboard_widget_sales_chart', 'dashboard_widget_categories_chart', 'dashboard_widget_low_stock',
+    'dashboard_widget_recent_sales', 'dashboard_widget_recent_purchases'
   ];
 
   db.all('SELECT * FROM config', [], (err, rows) => {
@@ -105,8 +108,8 @@ router.get('/fields/visibility', authenticate, (req, res) => {
     const visibility = {};
     fieldKeys.forEach(key => {
       const row = rows.find(r => r.key === key);
-      // Las tarjetas del dashboard se muestran por defecto; el resto de campos empiezan ocultos
-      const defaultValue = key.startsWith('dashboard_card_');
+      // Las tarjetas y widgets del dashboard se muestran por defecto; el resto de campos empiezan ocultos
+      const defaultValue = key.startsWith('dashboard_card_') || key.startsWith('dashboard_widget_');
       visibility[key] = row ? row.value === 'true' : defaultValue;
     });
 

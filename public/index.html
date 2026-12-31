@@ -244,7 +244,7 @@
                     </div>
 
                     <div class="dashboard-charts">
-                        <div class="card">
+                        <div class="card" id="widget-sales-chart">
                             <div class="card-header">
                                 <h3><i class="fas fa-chart-line"></i> Ventas - Últimos 30 Días</h3>
                             </div>
@@ -255,7 +255,7 @@
                                 <p class="text-muted" id="chart-sales-30-empty" style="display: none; text-align: center; padding: 20px;">No hubo ventas en los últimos 30 días</p>
                             </div>
                         </div>
-                        <div class="card">
+                        <div class="card" id="widget-categories-chart">
                             <div class="card-header">
                                 <h3><i class="fas fa-chart-pie"></i> Inventario por Categoría</h3>
                             </div>
@@ -268,7 +268,7 @@
                         </div>
                     </div>
 
-                    <div class="card">
+                    <div class="card" id="widget-low-stock">
                         <div class="card-header">
                             <h3><i class="fas fa-exclamation-triangle"></i> Alertas de Stock Bajo</h3>
                         </div>
@@ -278,7 +278,7 @@
                     </div>
 
                     <div class="dashboard-content">
-                        <div class="card">
+                        <div class="card" id="widget-recent-sales">
                             <div class="card-header">
                                 <h3><i class="fas fa-shopping-cart"></i> Últimas Ventas</h3>
                             </div>
@@ -286,7 +286,7 @@
                                 <div id="recent-sales-list" class="activity-list"></div>
                             </div>
                         </div>
-                        <div class="card">
+                        <div class="card" id="widget-recent-purchases">
                             <div class="card-header">
                                 <h3><i class="fas fa-truck"></i> Últimas Compras</h3>
                             </div>
@@ -879,6 +879,26 @@
                                     <label class="checkbox-item">
                                         <input type="checkbox" data-field="dashboard_card_total_quantity" checked>
                                         <span>Dashboard: Total Unidades</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="dashboard_widget_sales_chart" checked>
+                                        <span>Panel: Gráfico Ventas 30 Días</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="dashboard_widget_categories_chart" checked>
+                                        <span>Panel: Gráfico Inventario por Categoría</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="dashboard_widget_low_stock" checked>
+                                        <span>Panel: Alertas de Stock Bajo</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="dashboard_widget_recent_sales" checked>
+                                        <span>Panel: Últimas Ventas</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" data-field="dashboard_widget_recent_purchases" checked>
+                                        <span>Panel: Últimas Compras</span>
                                     </label>
                                 </div>
                             </div>

@@ -250,6 +250,11 @@ function setupEventListeners() {
     document.querySelectorAll('input[data-field^="dashboard_card_"]').forEach(checkbox => {
         checkbox.addEventListener('change', handleDashboardCardsChange);
     });
+
+    // Dashboard widgets visibility checkboxes
+    document.querySelectorAll('input[data-field^="dashboard_widget_"]').forEach(checkbox => {
+        checkbox.addEventListener('change', handleDashboardWidgetsChange);
+    });
     
     // Modal close
     document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -416,6 +421,9 @@ async function loadDashboard() {
         
         // Apply dashboard cards visibility
         updateDashboardCardsVisibility();
+
+        // Apply dashboard widgets visibility
+        updateDashboardWidgetsVisibility();
     } catch (error) {
         console.error('Error loading dashboard:', error);
         showToast('Error al cargar dashboard', 'error');
@@ -661,6 +669,9 @@ function applyConfig() {
     
     // Apply dashboard cards visibility
     updateDashboardCardsVisibility();
+
+    // Apply dashboard widgets visibility
+    updateDashboardWidgetsVisibility();
 }
 
 function updateFieldVisibility() {
@@ -2314,7 +2325,9 @@ async function loadSettings() {
         ['dashboard_card_total_items', 'dashboard_card_total_value', 'dashboard_card_sales_today', 
          'dashboard_card_sales_month', 'dashboard_card_low_stock', 'dashboard_card_total_revenue',
          'dashboard_card_revenue_today', 'dashboard_card_revenue_month', 'dashboard_card_total_purchases',
-         'dashboard_card_purchase_value', 'dashboard_card_total_quantity'].forEach(key => {
+         'dashboard_card_purchase_value', 'dashboard_card_total_quantity',
+         'dashboard_widget_sales_chart', 'dashboard_widget_categories_chart', 'dashboard_widget_low_stock',
+         'dashboard_widget_recent_sales', 'dashboard_widget_recent_purchases'].forEach(key => {
             const checkbox = document.querySelector(`input[data-field="${key}"]`);
             if (checkbox) {
                 // Default to true if not set, otherwise use the stored value
@@ -2381,6 +2394,36 @@ function updateDashboardCardsVisibility() {
             // Default to true if not set, hide if explicitly set to 'false'
             const isVisible = config[configKey] !== 'false';
             card.style.display = isVisible ? '' : 'none';
+        }
+    });
+}
+
+async function handleDashboardWidgetsChange(e) {
+    const field = e.target.dataset.field;
+    const value = e.target.checked;
+
+    config[field] = value.toString();
+    await saveConfig({ [field]: value.toString() });
+    updateDashboardWidgetsVisibility();
+}
+
+function updateDashboardWidgetsVisibility() {
+    // Relación entre las claves de configuración y los IDs de los widgets
+    const widgetMapping = {
+        'dashboard_widget_sales_chart': 'widget-sales-chart',
+        'dashboard_widget_categories_chart': 'widget-categories-chart',
+        'dashboard_widget_low_stock': 'widget-low-stock',
+        'dashboard_widget_recent_sales': 'widget-recent-sales',
+        'dashboard_widget_recent_purchases': 'widget-recent-purchases'
+    };
+
+    // Aplicar la visibilidad a cada widget usando su ID
+    Object.entries(widgetMapping).forEach(([configKey, widgetId]) => {
+        const widget = document.getElementById(widgetId);
+        if (widget) {
+            // Por defecto visible; se oculta solo si está explícitamente en 'false'
+            const isVisible = config[configKey] !== 'false';
+            widget.style.display = isVisible ? '' : 'none';
         }
     });
 }
