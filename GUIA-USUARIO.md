@@ -9,12 +9,13 @@
 5. [Ventas y Compras](#ventas-y-compras)
 6. [Categorías y Ubicaciones](#categorías-y-ubicaciones)
 7. [Contactos](#contactos)
-8. [Reportes](#reportes)
-9. [Configuración](#configuración)
-10. [Importar/Exportar Datos](#importarexportar-datos)
-11. [Notificaciones](#notificaciones)
-12. [Backups](#backups)
-13. [Solución de Problemas](#solución-de-problemas)
+8. [Etiquetas](#etiquetas)
+9. [Reportes](#reportes)
+10. [Configuración](#configuración)
+11. [Importar/Exportar Datos](#importarexportar-datos)
+12. [Notificaciones](#notificaciones)
+13. [Backups](#backups)
+14. [Solución de Problemas](#solución-de-problemas)
 
 ---
 
@@ -239,6 +240,99 @@ El Dashboard muestra un resumen general de tu inventario:
 3. Selecciona el tipo: **Proveedor**.
 4. Completa el formulario (igual que para clientes).
 5. Haz clic en **"Guardar"**.
+
+---
+
+## Etiquetas
+
+MyBox permite generar etiquetas con códigos QR para artículos y contactos. Las etiquetas se pueden personalizar, guardar como plantillas y descargar en PNG o PDF.
+
+### Generar una Etiqueta de Artículo
+
+1. Ve a la sección **Artículos**.
+2. Haz clic en el botón de etiqueta (icono de etiqueta) en la fila del artículo.
+3. La sección **"Etiquetas y Códigos QR"** aparecerá en la parte superior.
+4. Se mostrará el artículo seleccionado.
+5. Haz clic en **"Generar Etiqueta"**.
+6. La etiqueta se generará con:
+   - Nombre del artículo
+   - SKU
+   - Código QR
+   - Categoría y ubicación
+   - Precio de venta
+   - Descripción (si existe)
+   - Precio de compra
+   - Vendedor
+   - Fecha de compra
+
+### Generar una Etiqueta de Contacto
+
+1. Ve a la sección **Contactos**.
+2. Haz clic en el botón de etiqueta (icono de etiqueta) en la fila del contacto.
+3. La sección **"Etiquetas y Códigos QR"** aparecerá en la parte superior.
+4. Se mostrará el contacto seleccionado.
+5. Haz clic en **"Generar Etiqueta"**.
+6. La etiqueta se generará con:
+   - Nombre del contacto
+   - Empresa (si existe)
+   - Tipo (Cliente/Proveedor)
+   - Código QR
+   - Email (si existe)
+   - Teléfono (si existe)
+   - Móvil (si existe)
+   - Dirección (si existe)
+   - Ciudad (si existe)
+   - Código Postal (si existe)
+   - País (si existe)
+   - Notas (si existe)
+
+### Editar una Etiqueta
+
+1. Genera una etiqueta (artículo o contacto).
+2. Haz clic en **"Editar Etiqueta"**.
+3. El editor mostrará cada elemento de la etiqueta con controles compactados.
+4. Para expandir los controles de un elemento, haz clic en su encabezado.
+5. Puedes ajustar:
+   - **Incluir en etiqueta:** Checkbox para mostrar/ocultar el elemento.
+   - **Tamaño:** Deslizador para cambiar el tamaño del texto.
+   - **Posición X/Y:** Deslizadores para mover el elemento.
+6. **Texto personalizado:**
+   - Puedes añadir un texto personalizado al final de la etiqueta.
+   - Escribe el texto en el campo "Editar texto".
+   - Ajusta el tamaño y posición con los deslizadores.
+   - El texto se centra automáticamente al final de la etiqueta.
+7. **Redimensionar la etiqueta:**
+   - Arrastra el manejador azul en la esquina inferior derecha.
+   - Los campos de ancho y alto se actualizan automáticamente.
+8. Haz clic en **"Guardar Plantilla"** para guardar los cambios.
+
+### Guardar una Plantilla
+
+1. Edita una etiqueta con los ajustes que desees.
+2. Haz clic en **"Guardar Plantilla"**.
+3. Ingresa un nombre para la plantilla.
+4. La plantilla se guardará y estará disponible para futuras etiquetas.
+
+### Cargar una Plantilla
+
+1. Genera una etiqueta.
+2. En la sección de plantillas, selecciona la plantilla que quieres cargar.
+3. Los ajustes de la plantilla se aplicarán a la etiqueta.
+
+### Descargar una Etiqueta
+
+1. Genera una etiqueta.
+2. Haz clic en **"Descargar Etiqueta"**.
+3. Se preguntará el formato de descarga:
+   - Ingresa **1** para PNG (imagen).
+   - Ingresa **2** para PDF.
+4. La etiqueta se descargará en el formato elegido.
+
+### Ajustar Medidas de la Etiqueta
+
+1. En el editor de etiqueta, ajusta el **Ancho (mm)** y **Alto (mm)**.
+2. La etiqueta se actualizará inmediatamente en la vista previa.
+3. Puedes también redimensionar arrastrando la esquina inferior derecha.
 
 ---
 
