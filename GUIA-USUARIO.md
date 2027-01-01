@@ -1,0 +1,382 @@
+# MyBox - Guía de Usuario
+
+## Índice
+
+1. [Introducción](#introducción)
+2. [Primeros Pasos](#primeros-pasos)
+3. [Gestión de Inventario](#gestión-de-inventario)
+4. [Dashboard (Panel de Control)](#dashboard-panel-de-control)
+5. [Ventas y Compras](#ventas-y-compras)
+6. [Categorías y Ubicaciones](#categorías-y-ubicaciones)
+7. [Contactos](#contactos)
+8. [Reportes](#reportes)
+9. [Configuración](#configuración)
+10. [Importar/Exportar Datos](#importarexportar-datos)
+11. [Notificaciones](#notificaciones)
+12. [Backups](#backups)
+13. [Solución de Problemas](#solución-de-problemas)
+
+---
+
+## Introducción
+
+**MyBox** es un sistema de gestión de inventario completo y fácil de usar. Permite:
+
+- ✅ Gestionar productos, categorías y ubicaciones
+- ✅ Registrar ventas y compras
+- ✅ Generar reportes detallados
+- ✅ Recibir notificaciones de stock bajo
+- ✅ Hacer copias de seguridad automáticas
+- ✅ Importar/exportar datos
+
+---
+
+## Primeros Pasos
+
+### Acceso a la Aplicación
+
+1. Abre tu navegador y ve a la dirección de tu servidor MyBox.
+2. Inicia sesión con tu usuario y contraseña.
+
+**Credenciales por defecto:**
+- Usuario: `admin`
+- Contraseña: `admin123`
+
+**⚠️ Importante:** Cambia la contraseña por defecto después del primer inicio de sesión.
+
+### Interfaz Principal
+
+La aplicación tiene las siguientes secciones:
+
+- **Dashboard:** Panel de control con resumen general.
+- **Artículos:** Gestión de productos del inventario.
+- **Ventas:** Registro de ventas.
+- **Compras:** Registro de compras.
+- **Categorías:** Gestión de categorías de productos.
+- **Ubicaciones:** Gestión de ubicaciones de almacenamiento.
+- **Contactos:** Gestión de clientes y proveedores.
+- **Reportes:** Generación de reportes detallados.
+- **Configuración:** Ajustes de la aplicación.
+
+---
+
+## Gestión de Inventario
+
+### Añadir un Nuevo Artículo
+
+1. Ve a la sección **Artículos**.
+2. Haz clic en el botón **"Nuevo Artículo"**.
+3. Completa el formulario:
+   - **SKU:** Código único del producto (opcional).
+   - **Nombre:** Nombre del producto (obligatorio).
+   - **Descripción:** Descripción detallada (opcional).
+   - **Categoría:** Selecciona una categoría.
+   - **Ubicación:** Selecciona una ubicación.
+   - **Precio de Compra:** Costo de adquisición.
+   - **Precio de Venta:** Precio de venta al público.
+   - **Cantidad:** Unidades disponibles.
+   - **Cantidad Mínima:** Unidades mínimas antes de alerta de stock bajo.
+   - **Código de Barras:** Código de barras (opcional).
+   - **Número de Serie:** Número de serie (opcional).
+   - **Fecha de Compra:** Fecha de adquisición.
+   - **Estado:** Disponible, Vendido, Dañado, etc.
+4. Haz clic en **"Guardar"**.
+
+### Editar un Artículo
+
+1. Ve a la sección **Artículos**.
+2. Busca el artículo que quieres editar.
+3. Haz clic en el botón **"Editar"** (icono de lápiz).
+4. Modifica los campos necesarios.
+5. Haz clic en **"Guardar"**.
+
+### Eliminar un Artículo
+
+1. Ve a la sección **Artículos**.
+2. Busca el artículo que quieres eliminar.
+3. Haz clic en el botón **"Eliminar"** (icono de basura).
+4. Confirma la acción.
+
+### Buscar Artículos
+
+1. Ve a la sección **Artículos**.
+2. Usa la barra de búsqueda para encontrar productos por nombre, SKU o código de barras.
+3. Usa los filtros para buscar por categoría, ubicación o estado.
+
+---
+
+## Dashboard (Panel de Control)
+
+El Dashboard muestra un resumen general de tu inventario:
+
+### Tarjetas de Resumen
+
+- **Total de Artículos:** Cantidad total de productos.
+- **Valor Total:** Valor total del inventario.
+- **Ventas Hoy:** Ventas realizadas hoy.
+- **Ventas Este Mes:** Ventas realizadas este mes.
+- **Total Compras:** Cantidad total de compras.
+- **Valor de Compras:** Valor total de las compras.
+- **Total Unidades:** Cantidad total de unidades.
+
+### Widgets del Dashboard
+
+- **Gráfico Ventas 30 Días:** Gráfico de ventas de los últimos 30 días.
+- **Gráfico Inventario por Categoría:** Gráfico circular del inventario por categoría.
+- **Alertas de Stock Bajo:** Lista de productos con stock bajo.
+- **Últimas Ventas:** Lista de las últimas ventas realizadas.
+- **Últimas Compras:** Lista de las últimas compras realizadas.
+
+### Personalizar el Dashboard
+
+1. Ve a **Configuración** → **Campos Visibles**.
+2. Marca o desmarca las tarjetas y widgets que quieres ver.
+3. Los cambios se aplican inmediatamente.
+
+---
+
+## Ventas y Compras
+
+### Registrar una Venta
+
+1. Ve a la sección **Ventas**.
+2. Haz clic en el botón **"Nueva Venta"**.
+3. Completa el formulario:
+   - **Artículo:** Selecciona el producto vendido.
+   - **Cantidad:** Unidades vendidas.
+   - **Precio Unitario:** Precio de venta por unidad.
+   - **Cliente:** Selecciona un cliente (opcional).
+   - **Plataforma:** Plataforma de venta (opcional).
+   - **Fecha:** Fecha de la venta.
+4. Haz clic en **"Guardar"**.
+
+### Registrar una Compra
+
+1. Ve a la sección **Compras**.
+2. Haz clic en el botón **"Nueva Compra"**.
+3. Completa el formulario:
+   - **Artículo:** Selecciona el producto comprado.
+   - **Cantidad:** Unidades compradas.
+   - **Precio Unitario:** Precio de compra por unidad.
+   - **Proveedor:** Selecciona un proveedor (opcional).
+   - **Plataforma:** Plataforma de compra (opcional).
+   - **Fecha:** Fecha de la compra.
+4. Haz clic en **"Guardar"**.
+
+### Ver Historial de Ventas/Compras
+
+1. Ve a la sección **Ventas** o **Compras**.
+2. Usa los filtros para buscar por fecha, cliente, proveedor o plataforma.
+3. Haz clic en una venta/compra para ver los detalles.
+
+---
+
+## Categorías y Ubicaciones
+
+### Añadir una Categoría
+
+1. Ve a la sección **Categorías**.
+2. Haz clic en el botón **"Nueva Categoría"**.
+3. Completa el formulario:
+   - **Nombre:** Nombre de la categoría.
+   - **Descripción:** Descripción de la categoría.
+   - **Color:** Color para identificar la categoría.
+4. Haz clic en **"Guardar"**.
+
+### Añadir una Ubicación
+
+1. Ve a la sección **Ubicaciones**.
+2. Haz clic en el botón **"Nueva Ubicación"**.
+3. Completa el formulario:
+   - **Nombre:** Nombre de la ubicación.
+   - **Descripción:** Descripción de la ubicación.
+   - **Ubicación Padre:** Ubicación superior (opcional, para jerarquías).
+4. Haz clic en **"Guardar"**.
+
+---
+
+## Contactos
+
+### Añadir un Cliente
+
+1. Ve a la sección **Contactos**.
+2. Haz clic en el botón **"Nuevo Contacto"**.
+3. Selecciona el tipo: **Cliente**.
+4. Completa el formulario:
+   - **Nombre:** Nombre del cliente.
+   - **Apellidos:** Apellidos del cliente.
+   - **Empresa:** Empresa del cliente (opcional).
+   - **Email:** Correo electrónico.
+   - **Teléfono:** Número de teléfono.
+   - **Dirección:** Dirección completa.
+5. Haz clic en **"Guardar"**.
+
+### Añadir un Proveedor
+
+1. Ve a la sección **Contactos**.
+2. Haz clic en el botón **"Nuevo Contacto"**.
+3. Selecciona el tipo: **Proveedor**.
+4. Completa el formulario (igual que para clientes).
+5. Haz clic en **"Guardar"**.
+
+---
+
+## Reportes
+
+### Generar un Reporte
+
+1. Ve a la sección **Reportes**.
+2. Selecciona el tipo de reporte:
+   - **Ventas:** Reporte de ventas por período.
+   - **Compras:** Reporte de compras por período.
+   - **Inventario:** Reporte del estado del inventario.
+   - **Stock Bajo:** Reporte de productos con stock bajo.
+3. Selecciona el período (fecha inicio y fin).
+4. Haz clic en **"Generar Reporte"**.
+
+### Exportar un Reporte
+
+1. Genera el reporte.
+2. Haz clic en el botón **"Exportar"**.
+3. Selecciona el formato: **CSV** o **JSON**.
+4. El archivo se descargará automáticamente.
+
+---
+
+## Configuración
+
+### Apariencia
+
+- **Tema:** Selecciona el tema (Automático, Oscuro, Claro, Azul, Verde).
+- **Idioma:** Selecciona el idioma (Español, English).
+
+### Campos Visibles
+
+- Marca o desmarca los campos que quieres ver en las tablas y formularios.
+- Incluye tarjetas y widgets del Dashboard.
+
+### Notificaciones
+
+- **Notificaciones por Email:** Habilita para recibir notificaciones por correo.
+- **Configuración SMTP:** Configura el servidor de correo para enviar notificaciones.
+
+### Backups
+
+- **Backups Automáticos:** Habilita para hacer copias de seguridad automáticas.
+- **Proveedor de Backup:** Selecciona el proveedor (Google Drive, Dropbox, OneDrive).
+
+### Cuenta
+
+- **Cambiar Contraseña:** Cambia tu contraseña de administrador.
+
+---
+
+## Importar/Exportar Datos
+
+### Exportar Inventario
+
+1. Ve a la sección **Importar/Exportar**.
+2. Haz clic en el botón **"Exportar JSON"** o **"Exportar CSV"**.
+3. El archivo se descargará automáticamente.
+
+### Importar Inventario
+
+1. Ve a la sección **Importar/Exportar**.
+2. Haz clic en el botón **"Seleccionar archivo"**.
+3. Selecciona un archivo JSON o CSV.
+4. Haz clic en el botón **"Importar"**.
+
+### Importar desde Homebox
+
+1. Ve a la sección **Importar/Exportar**.
+2. Usa el formato específico de Homebox (CSV).
+3. El sistema convertirá automáticamente los datos al formato de MyBox.
+
+---
+
+## Notificaciones
+
+### Notificaciones por Email
+
+1. Ve a **Configuración** → **Notificaciones**.
+2. Habilita **"Notificaciones por email"**.
+3. Configura el servidor SMTP:
+   - **Host:** Servidor de correo (ej: smtp.gmail.com).
+   - **Puerto:** Puerto del servidor (ej: 587).
+   - **Usuario:** Tu correo electrónico.
+   - **Contraseña:** Tu contraseña o app password.
+   - **Email Remitente:** Correo desde el que se enviarán las notificaciones.
+4. Haz clic en **"Guardar Configuración"**.
+
+### Notificaciones Push del Navegador
+
+1. La aplicación solicitará permiso para mostrar notificaciones.
+2. Haz clic en **"Permitir"** para recibir notificaciones.
+3. Recibirás alertas de stock bajo directamente en tu navegador.
+
+---
+
+## Backups
+
+### Backup Manual
+
+1. Ve a **Configuración** → **Backups**.
+2. Haz clic en el botón **"Hacer Backup Ahora"**.
+3. El backup se guardará en `./data/backups/`.
+
+### Backup Automático
+
+1. Ve a **Configuración** → **Backups**.
+2. Habilita **"Backups automáticos"**.
+3. El sistema hará backups diarios a las 2:00 AM.
+
+### Restaurar un Backup
+
+1. Ve a la carpeta `./data/backups/`.
+2. Selecciona el archivo de backup que quieres restaurar.
+3. Copia el archivo a `./data/inventory.db` (reemplazando el actual).
+4. Reinicia el servidor.
+
+---
+
+## Solución de Problemas
+
+### La Aplicación No Carga
+
+1. Verifica que el servidor está corriendo: `sudo systemctl status mybox`.
+2. Revisa los logs: `sudo journalctl -u mybox -n 50`.
+3. Verifica que el puerto está abierto: `netstat -tlnp | grep 3000`.
+
+### No Recibo Notificaciones
+
+1. Verifica que las notificaciones están habilitadas en Configuración.
+2. Verifica la configuración SMTP.
+3. Revisa la carpeta de spam en tu correo.
+4. Verifica que el navegador tiene permiso para mostrar notificaciones.
+
+### Error al Importar Datos
+
+1. Verifica que el archivo está en el formato correcto.
+2. Verifica que el archivo no está corrupto.
+3. Revisa los logs del servidor para más detalles.
+
+### La Base de Datos Está Corrupta
+
+1. Detén el servidor: `sudo systemctl stop mybox`.
+2. Restaura un backup: copia el archivo de backup a `./data/inventory.db`.
+3. Reinicia el servidor: `sudo systemctl start mybox`.
+
+---
+
+## Soporte
+
+Si necesitas ayuda:
+
+1. Revisa esta guía de usuario.
+2. Revisa los logs del servidor.
+3. Contacta al soporte técnico.
+
+---
+
+**MyBox v1.5.0** - Sistema de Gestión de Inventario  
+© 2026 - Todos los derechos reservados
