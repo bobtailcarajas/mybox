@@ -391,6 +391,25 @@ function runMigrations() {
       });
     }
   });
+
+  // Migración: Agregar índices para mejorar el rendimiento
+  const indexes = [
+    'CREATE INDEX IF NOT EXISTS idx_items_category_id ON items(category_id)',
+    'CREATE INDEX IF NOT EXISTS idx_items_location_id ON items(location_id)',
+    'CREATE INDEX IF NOT EXISTS idx_items_status ON items(status)',
+    'CREATE INDEX IF NOT EXISTS idx_items_barcode ON items(barcode)',
+    'CREATE INDEX IF NOT EXISTS idx_items_sku ON items(sku)',
+    'CREATE INDEX IF NOT EXISTS idx_sales_item_id ON sales(item_id)',
+    'CREATE INDEX IF NOT EXISTS idx_purchases_item_id ON purchases(item_id)',
+    'CREATE INDEX IF NOT EXISTS idx_photos_item_id ON photos(item_id)'
+  ];
+
+  indexes.forEach(indexSQL => {
+    db.run(indexSQL, (err) => {
+      if (err) console.error('Error al crear índice:', err);
+      else console.log('Migración: Índice creado correctamente');
+    });
+  });
 }
 
 module.exports = { db, initDB };

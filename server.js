@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const compression = require('compression');
 const { initDB } = require('./db/database');
 const { BUILD_ID } = require('./build-info');
 
@@ -10,6 +11,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware
+app.use(compression()); // Compresión gzip para mejorar el rendimiento
 app.use(cors());
 app.use(express.json());
 
