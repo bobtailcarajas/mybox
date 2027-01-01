@@ -1203,6 +1203,12 @@ async function generateLabel() {
         document.getElementById('download-label-btn').style.display = 'inline-block';
         document.getElementById('edit-label-btn').style.display = 'inline-block';
         
+        // Establecer medidas por defecto si no están establecidas
+        const widthInput = document.getElementById('label-width');
+        const heightInput = document.getElementById('label-height');
+        if (!widthInput.value) widthInput.value = 50; // 50mm por defecto
+        if (!heightInput.value) heightInput.value = 30; // 30mm por defecto
+        
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
         showToast('Error al generar etiqueta: ' + error.message, 'error');
@@ -1461,10 +1467,29 @@ function applyTemplate(template) {
     }
 }
 
-function downloadLabel() {
-    // Usar html2canvas o una librería similar para convertir a imagen
-    // Por simplicidad, usamos window.print() o mostramos un mensaje
-    showToast('Función de descarga de etiqueta en desarrollo. Usa la función de QR individual por ahora.', 'info');
+async function downloadLabel() {
+    try {
+        const labelElement = document.getElementById('label-content');
+        const canvas = await html2canvas(labelElement, {
+            backgroundColor: '#ffffff',
+            scale: 2 // Mejorar la calidad
+        });
+        
+        // Convertir a blob y descargar
+        canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `etiqueta-articulo-${Date.now()}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }, 'image/png');
+        
+        showToast('Etiqueta descargada exitosamente', 'success');
+    } catch (error) {
+        console.error('Error descargando etiqueta:', error);
+        showToast('Error al descargar la etiqueta', 'error');
+    }
 }
 
 async function viewItemQR(id) {
@@ -1842,16 +1867,41 @@ async function generateContactLabel() {
         document.getElementById('download-contact-label-btn').style.display = 'inline-block';
         document.getElementById('edit-contact-label-btn').style.display = 'inline-block';
         
+        // Establecer medidas por defecto si no están establecidas
+        const widthInput = document.getElementById('contact-label-width');
+        const heightInput = document.getElementById('contact-label-height');
+        if (!widthInput.value) widthInput.value = 50; // 50mm por defecto
+        if (!heightInput.value) heightInput.value = 30; // 30mm por defecto
+        
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
         showToast('Error al generar etiqueta: ' + error.message, 'error');
     }
 }
 
-function downloadContactLabel() {
-    // Usar html2canvas o una librería similar para convertir a imagen
-    // Por simplicidad, usamos window.print() o mostramos un mensaje
-    showToast('Función de descarga de etiqueta en desarrollo. Usa la función de QR individual por ahora.', 'info');
+async function downloadContactLabel() {
+    try {
+        const labelElement = document.getElementById('contact-label-content');
+        const canvas = await html2canvas(labelElement, {
+            backgroundColor: '#ffffff',
+            scale: 2 // Mejorar la calidad
+        });
+        
+        // Convertir a blob y descargar
+        canvas.toBlob(function(blob) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `etiqueta-contacto-${Date.now()}.png`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }, 'image/png');
+        
+        showToast('Etiqueta descargada exitosamente', 'success');
+    } catch (error) {
+        console.error('Error descargando etiqueta:', error);
+        showToast('Error al descargar la etiqueta', 'error');
+    }
 }
 
 function editContactLabel() {
