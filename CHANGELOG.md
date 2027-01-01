@@ -5,9 +5,90 @@ Todos los cambios notables en este proyecto se documentarán en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es/ES/1.0.0/),
 y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.5.0] - En desarrollo
+## [1.5.0] - 2026-01-02
 
-> 🚧 Versión en desarrollo. Los cambios se irán documentando aquí conforme se complete cada paso del roadmap (tarjetas configurables, widgets, exportación de configuración, gráficos, rendimiento, móvil, dependencias y documentación).
+### Agregado
+- 📊 **Tarjetas configurables en el Dashboard**:
+  - 5 nuevas tarjetas configurables: Ventas Hoy (€), Ventas Este Mes (€), Total Compras, Valor de Compras, Total Unidades
+  - Las tarjetas se pueden activar/desactivar desde Configuración
+  - Visibilidad persistente por usuario
+- 📈 **Widgets configurables en el Dashboard**:
+  - 5 widgets configurables: Gráfico de Ventas, Gráfico de Categorías, Stock Bajo, Últimas Ventas, Últimas Compras
+  - Cada widget se puede activar/desactivar desde Configuración
+  - Visibilidad persistente por usuario
+- 🔄 **Sistema de cache-busting preventivo**:
+  - Identificador de compilación (`BUILD_ID`) inyectado en CSS/JS
+  - Polling automático cada 60 segundos para detectar nuevas compilaciones
+  - Notificación de recarga cuando hay una nueva versión disponible
+- 📤 **Exportación e importación de configuración**:
+  - Endpoint `GET /api/config/export` para exportar toda la configuración
+  - Endpoint `POST /api/config/import` para importar configuración
+  - Interfaz en Configuración con botones para exportar/importar
+- 🔔 **Notificaciones push**:
+  - Service Worker para notificaciones push
+  - Suscripción a notificaciones push desde el navegador
+  - Notificaciones de stock bajo
+  - Soporte para Chrome (Edge no soporta push)
+- 🎨 **Tema automático**:
+  - Nueva opción de tema "auto" que sigue la preferencia del sistema
+  - Detección de cambios en la preferencia del sistema
+  - Temas disponibles: auto, oscuro, claro, azul, verde
+- ⚡ **Optimización de rendimiento**:
+  - Compresión gzip con middleware `compression`
+  - Índices de base de datos para mejorar consultas
+  - Índices en: category_id, location_id, status, barcode, sku, item_id, photos
+- 💾 **Backups automáticos**:
+  - Script de backup manual: `scripts/backup-database.js`
+  - Script de backup programado: `scripts/scheduled-backup.js` (cron diario a las 2:00 AM)
+  - Mantiene los últimos 30 backups
+  - Configuración desde la interfaz
+- 🏷️ **Sistema completo de etiquetas**:
+  - Generación de etiquetas con códigos QR para artículos y contactos
+  - Editor visual de etiquetas con controles compactados
+  - Plantillas de etiquetas guardadas
+  - Texto personalizado en etiquetas
+  - Redimensionamiento de etiquetas arrastrando la esquina
+  - Actualización en tiempo real de medidas
+  - Descarga en PNG o PDF
+  - Checkboxes para incluir/excluir campos
+  - Campos adicionales: descripción, precio de compra, vendedor, fecha de compra (artículos)
+  - Campos adicionales: móvil, dirección, código postal, país, notas (contactos)
+- 📖 **Documentación**:
+  - Guía de usuario completa: `GUIA-USUARIO.md`
+  - Documentación de todas las funcionalidades
+  - Guía en español sin referencias a dominios externos
+- 🔧 **Configuración de fuentes**:
+  - Selección de familia de fuentes
+  - Selección de tamaño de fuente (pequeño, mediano, grande, extra grande)
+  - Aplicación inmediata de cambios
+- 📊 **Campos de precio y ganancia**:
+  - Nuevos campos en artículos: precio de venta esperado, ganancia esperada, ganancia real
+  - Migración automática de base de datos
+
+### Mejorado
+- 🔄 **Importador CSV de Homebox**: sigue funcionando perfectamente con las nuevas estructuras
+- 💾 **Backups**: incluyen automáticamente nuevas tablas y columnas
+- 🎨 **Interfaz de usuario**: controles compactados y expandibles para mejor experiencia
+- 📱 **Responsive**: mejoras en la visualización móvil
+
+### Corregido
+- 🐛 **Problema de tamaño de etiqueta al editar**: las etiquetas ahora mantienen su tamaño original
+- 🐛 **Checkboxes de inclusión**: ahora funcionan correctamente para mostrar/ocultar elementos
+- 🐛 **Texto personalizado**: ahora aparece dentro de la etiqueta, centrado y al final
+- 🐛 **Actualización de medidas**: los cambios de medidas se reflejan inmediatamente en la vista previa
+
+### Técnico
+- 📦 **Dependencias actualizadas**:
+  - `web-push@3.6.7` (downgrade desde 4.0.0 por problema de ESM)
+  - `html2canvas` para generación de imágenes
+  - `jspdf` para generación de PDFs
+  - `compression` para compresión gzip
+  - `node-cron` para backups programados
+- 🗄️ **Base de datos**:
+  - Nueva tabla `label_templates`
+  - Nuevas columnas en `items`: `expected_sale_price`, `expected_profit`, `real_profit`
+  - Índices para mejorar rendimiento
+- 🔐 **Seguridad**: configuración VAPID para notificaciones push
 
 ## [1.4.0] - Sin publicar
 
