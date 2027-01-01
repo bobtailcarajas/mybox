@@ -1469,21 +1469,43 @@ function applyTemplate(template) {
 
 async function downloadLabel() {
     try {
+        // Preguntar al usuario el formato de descarga
+        const format = prompt('¿En qué formato desea descargar la etiqueta?\n1: PNG (imagen)\n2: PDF\n\nIngrese 1 o 2:', '1');
+        
+        if (format !== '1' && format !== '2') {
+            showToast('Descarga cancelada', 'info');
+            return;
+        }
+        
         const labelElement = document.getElementById('label-content');
         const canvas = await html2canvas(labelElement, {
             backgroundColor: '#ffffff',
             scale: 2 // Mejorar la calidad
         });
         
-        // Convertir a blob y descargar
-        canvas.toBlob(function(blob) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `etiqueta-articulo-${Date.now()}.png`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }, 'image/png');
+        if (format === '1') {
+            // Descargar como PNG
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `etiqueta-articulo-${Date.now()}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        } else {
+            // Descargar como PDF
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+                unit: 'mm',
+                format: [canvas.width * 0.264583, canvas.height * 0.264583] // Convertir px a mm
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width * 0.264583, canvas.height * 0.264583);
+            pdf.save(`etiqueta-articulo-${Date.now()}.pdf`);
+        }
         
         showToast('Etiqueta descargada exitosamente', 'success');
     } catch (error) {
@@ -1881,21 +1903,43 @@ async function generateContactLabel() {
 
 async function downloadContactLabel() {
     try {
+        // Preguntar al usuario el formato de descarga
+        const format = prompt('¿En qué formato desea descargar la etiqueta?\n1: PNG (imagen)\n2: PDF\n\nIngrese 1 o 2:', '1');
+        
+        if (format !== '1' && format !== '2') {
+            showToast('Descarga cancelada', 'info');
+            return;
+        }
+        
         const labelElement = document.getElementById('contact-label-content');
         const canvas = await html2canvas(labelElement, {
             backgroundColor: '#ffffff',
             scale: 2 // Mejorar la calidad
         });
         
-        // Convertir a blob y descargar
-        canvas.toBlob(function(blob) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `etiqueta-contacto-${Date.now()}.png`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }, 'image/png');
+        if (format === '1') {
+            // Descargar como PNG
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `etiqueta-contacto-${Date.now()}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }, 'image/png');
+        } else {
+            // Descargar como PDF
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: canvas.width > canvas.height ? 'landscape' : 'portrait',
+                unit: 'mm',
+                format: [canvas.width * 0.264583, canvas.height * 0.264583] // Convertir px a mm
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            pdf.addImage(imgData, 'PNG', 0, 0, canvas.width * 0.264583, canvas.height * 0.264583);
+            pdf.save(`etiqueta-contacto-${Date.now()}.pdf`);
+        }
         
         showToast('Etiqueta descargada exitosamente', 'success');
     } catch (error) {
