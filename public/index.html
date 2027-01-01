@@ -319,39 +319,18 @@
                         </select>
                     </div>
 
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="table-container">
-                                <table class="table" id="items-table">
-                                    <thead>
-                                        <tr>
-                                            <th>SKU</th>
-                                            <th>Nombre</th>
-                                            <th>Categoría</th>
-                                            <th>Ubicación</th>
-                                            <th>Precio Compra</th>
-                                            <th>Precio Venta</th>
-                                            <th>Stock</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="items-tbody"></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
+                    <!-- Sección de Etiquetas y Códigos QR (arriba) -->
                     <div class="card">
                         <div class="card-header">
                             <h3><i class="fas fa-tags"></i> Etiquetas y Códigos QR</h3>
                         </div>
                         <div class="card-body">
-                            <p>Visualiza y descarga las etiquetas y códigos QR de tus artículos.</p>
+                            <p>Selecciona un artículo haciendo clic en el botón de etiqueta en la tabla de abajo.</p>
                             <div class="form-group">
-                                <label for="label-item-select">Seleccionar artículo:</label>
-                                <select id="label-item-select" class="form-control">
-                                    <option value="">Selecciona un artículo...</option>
-                                </select>
+                                <label>Artículo seleccionado:</label>
+                                <div id="selected-item-display" style="padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-hover);">
+                                    <span class="text-muted">Ningún artículo seleccionado</span>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <button type="button" class="btn btn-primary" id="generate-label-btn">
@@ -402,6 +381,28 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table" id="items-table">
+                                    <thead>
+                                        <tr>
+                                            <th>SKU</th>
+                                            <th>Nombre</th>
+                                            <th>Categoría</th>
+                                            <th>Ubicación</th>
+                                            <th>Precio Compra</th>
+                                            <th>Precio Venta</th>
+                                            <th>Stock</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="items-tbody"></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -485,23 +486,19 @@
                         <button class="tab" data-tab="customer">Clientes</button>
                         <button class="tab" data-tab="vendor">Proveedores</button>
                     </div>
-                    <div class="card">
-                        <div class="card-body">
-                            <div id="contacts-list" class="grid-cards"></div>
-                        </div>
-                    </div>
 
+                    <!-- Sección de Etiquetas y Códigos QR de Contactos (arriba) -->
                     <div class="card">
                         <div class="card-header">
                             <h3><i class="fas fa-tags"></i> Etiquetas y Códigos QR de Contactos</h3>
                         </div>
                         <div class="card-body">
-                            <p>Visualiza y descarga las etiquetas y códigos QR de tus contactos.</p>
+                            <p>Selecciona un contacto haciendo clic en el botón de etiqueta en la lista de abajo.</p>
                             <div class="form-group">
-                                <label for="contact-label-select">Seleccionar contacto:</label>
-                                <select id="contact-label-select" class="form-control">
-                                    <option value="">Selecciona un contacto...</option>
-                                </select>
+                                <label>Contacto seleccionado:</label>
+                                <div id="selected-contact-display" style="padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-hover);">
+                                    <span class="text-muted">Ningún contacto seleccionado</span>
+                                </div>
                             </div>
                             <div class="form-group">
                                 <button type="button" class="btn btn-primary" id="generate-contact-label-btn">
@@ -514,6 +511,12 @@
                             <div id="contact-label-preview" style="display: none; text-align: center; margin-top: 20px;">
                                 <div id="contact-label-content"></div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="contacts-list" class="grid-cards"></div>
                         </div>
                     </div>
                 </div>

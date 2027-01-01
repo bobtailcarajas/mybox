@@ -941,6 +941,9 @@ function displayItems(itemsToDisplay) {
                 <button class="btn btn-sm btn-info" onclick="manageItemPhotos(${item.id})" title="Gestionar fotos">
                     <i class="fas fa-camera"></i>
                 </button>
+                <button class="btn btn-sm btn-warning" onclick="selectItemForLabel(${item.id})" title="Seleccionar para etiqueta">
+                    <i class="fas fa-tag"></i>
+                </button>
                 <button class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">
                     <i class="fas fa-trash"></i>
                 </button>
@@ -1150,14 +1153,9 @@ async function deleteItem(id) {
 // ETIQUETAS Y CÓDIGOS QR
 // ========================================
 
+let selectedItemForLabel = null;
+
 function initLabelsSection() {
-    // Llenar el selector de artículos
-    const select = document.getElementById('label-item-select');
-    if (!select) return;
-    
-    select.innerHTML = '<option value="">Selecciona un artículo...</option>' +
-        items.map(item => `<option value="${item.id}">${item.name} (${item.sku || 'Sin SKU'})</option>`).join('');
-    
     // Event listeners
     document.getElementById('generate-label-btn').addEventListener('click', generateLabel);
     document.getElementById('download-label-btn').addEventListener('click', downloadLabel);
@@ -1169,21 +1167,24 @@ function initLabelsSection() {
     loadLabelTemplates();
 }
 
+function selectItemForLabel(itemId) {
+    selectedItemForLabel = items.find(i => i.id == itemId);
+    if (selectedItemForLabel) {
+        const display = document.getElementById('selected-item-display');
+        display.innerHTML = `<strong>${selectedItemForLabel.name}</strong> (${selectedItemForLabel.sku || 'Sin SKU'})`;
+        showToast('Artículo seleccionado para etiqueta', 'success');
+    }
+}
+
 async function generateLabel() {
-    const itemId = document.getElementById('label-item-select').value;
-    
-    if (!itemId) {
-        showToast('Selecciona un artículo primero', 'error');
+    if (!selectedItemForLabel) {
+        showToast('Selecciona un artículo primero haciendo clic en el botón de etiqueta', 'error');
         return;
     }
     
     try {
         // Generar etiqueta con QR y datos del artículo
-        const item = items.find(i => i.id == itemId);
-        if (!item) {
-            showToast('Artículo no encontrado', 'error');
-            return;
-        }
+        const item = selectedItemForLabel;
         
         const qrData = await api.getQRCode(itemId);
         
@@ -1657,6 +1658,9 @@ function displayContacts(contacts) {
                     <button class="btn btn-sm btn-primary" onclick="generateShippingLabel(${contact.id})">
                         <i class="fas fa-tag"></i> Etiqueta
                     </button>
+                    <button class="btn btn-sm btn-warning" onclick="selectContactForLabel(${contact.id})" title="Seleccionar para etiqueta">
+                        <i class="fas fa-tag"></i>
+                    </button>
                     ${contact.qr_code ? `
                         <button class="btn btn-sm" onclick="viewContactQR(${contact.id})">
                             <i class="fas fa-qrcode"></i> Ver QR
@@ -1687,38 +1691,34 @@ async function generateShippingLabel(contactId) {
 // ETIQUETAS Y CÓDIGOS QR DE CONTACTOS
 // ========================================
 
+let selectedContactForLabel = null;
+
 function initContactLabelsSection() {
-    // Llenar el selector de contactos
-    const select = document.getElementById('contact-label-select');
-    if (!select) return;
-    
-    select.innerHTML = '<option value="">Selecciona un contacto...</option>' +
-        contacts.map(contact => {
-            const name = `${contact.first_name} ${contact.last_name || ''}`.trim();
-            const type = contact.type === 'customer' ? 'Cliente' : 'Proveedor';
-            return `<option value="${contact.id}">${name} (${type})</option>`;
-        }).join('');
-    
     // Event listeners
     document.getElementById('generate-contact-label-btn').addEventListener('click', generateContactLabel);
     document.getElementById('download-contact-label-btn').addEventListener('click', downloadContactLabel);
 }
 
+function selectContactForLabel(contactId) {
+    selectedContactForLabel = contacts.find(c => c.id == contactId);
+    if (selectedContactForLabel) {
+        const display = document.getElementById('selected-contact-display');
+        const name = `${selectedContactForLabel.first_name} ${selectedContactForLabel.last_name || ''}`.trim();
+        const type = selectedContactForLabel.type === 'customer' ? 'Cliente' : 'Proveedor';
+        display.innerHTML = `<strong>${name}</strong> (${type})`;
+        showToast('Contacto seleccionado para etiqueta', 'success');
+    }
+}
+
 async function generateContactLabel() {
-    const contactId = document.getElementById('contact-label-select').value;
-    
-    if (!contactId) {
-        showToast('Selecciona un contacto primero', 'error');
+    if (!selectedContactForLabel) {
+        showToast('Selecciona un contacto primero haciendo clic en el botón de etiqueta', 'error');
         return;
     }
     
     try {
         // Generar etiqueta con QR y datos del contacto
-        const contact = contacts.find(c => c.id == contactId);
-        if (!contact) {
-            showToast('Contacto no encontrado', 'error');
-            return;
-        }
+        const contact = selectedContactForLabel;
         
         const qrData = await api.getContactQRCode(contactId);
         
