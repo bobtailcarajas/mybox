@@ -1401,7 +1401,7 @@ function setupLabelEditor() {
 function addCustomTextElement() {
     const labelContent = document.getElementById('label-content');
     const customTextHTML = `
-        <p id="custom-text-element" contenteditable="true" style="margin: 5px 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black;">Texto personalizado (haz clic para editar)</p>
+        <p id="custom-text-element" contenteditable="true" style="margin: 10px 0 0 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black; text-align: center; width: 100%; box-sizing: border-box;">Texto personalizado (haz clic para editar)</p>
     `;
     
     labelContent.insertAdjacentHTML('beforeend', customTextHTML);
@@ -2333,7 +2333,7 @@ function setupContactLabelEditor() {
 function addContactCustomTextElement() {
     const labelContent = document.getElementById('contact-label-content');
     const customTextHTML = `
-        <p id="contact-custom-text-element" contenteditable="true" style="margin: 5px 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black;">Texto personalizado (haz clic para editar)</p>
+        <p id="contact-custom-text-element" contenteditable="true" style="margin: 10px 0 0 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black; text-align: center; width: 100%; box-sizing: border-box;">Texto personalizado (haz clic para editar)</p>
     `;
     
     labelContent.insertAdjacentHTML('beforeend', customTextHTML);
