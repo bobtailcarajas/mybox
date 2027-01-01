@@ -1374,11 +1374,84 @@ function setupLabelEditor() {
         
         elementsControls.innerHTML += controlHTML;
         
-        // Event listener para el checkbox
-        const checkbox = document.getElementById(`include-${elementId}`);
-        checkbox.addEventListener('change', function() {
-            element.style.display = this.checked ? 'block' : 'none';
-        });
+        // Event listener para el checkbox (usando setTimeout para asegurar que el elemento existe)
+        setTimeout(() => {
+            const checkbox = document.getElementById(`include-${elementId}`);
+            if (checkbox) {
+                checkbox.addEventListener('change', function() {
+                    element.style.display = this.checked ? 'block' : 'none';
+                });
+            }
+        }, 0);
+    });
+    
+    // Añadir campo de texto personalizado
+    addCustomTextElement();
+}
+
+function addCustomTextElement() {
+    const labelContent = document.getElementById('label-content');
+    const customTextHTML = `
+        <p id="custom-text-element" contenteditable="true" style="margin: 5px 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move;">Texto personalizado (haz clic para editar)</p>
+    `;
+    
+    labelContent.insertAdjacentHTML('beforeend', customTextHTML);
+    
+    // Configurar el elemento personalizado como arrastrable
+    const customTextElement = document.getElementById('custom-text-element');
+    customTextElement.style.cursor = 'move';
+    customTextElement.style.userSelect = 'none';
+    makeElementDraggable(customTextElement);
+    
+    // Añadir controles para el elemento personalizado
+    const elementsControls = document.getElementById('label-elements-controls');
+    const customTextControlHTML = `
+        <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+            <p><strong>Texto personalizado:</strong> <span id="custom-text-preview">Texto personalizado</span></p>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="include-custom-text" checked> Incluir en etiqueta
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Editar texto:</label>
+                <input type="text" id="custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
+            </div>
+            <div class="form-group">
+                <label>Tamaño:</label>
+                <input type="range" min="10" max="50" value="12" 
+                       onchange="updateElementSize('custom-text-element', this.value)" 
+                       style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label>Posición X:</label>
+                <input type="range" min="0" max="100" value="50" 
+                       onchange="updateElementPosition('custom-text-element', 'left', this.value)" 
+                       style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label>Posición Y:</label>
+                <input type="range" min="0" max="100" value="50" 
+                       onchange="updateElementPosition('custom-text-element', 'top', this.value)" 
+                       style="width: 100%;">
+            </div>
+        </div>
+    `;
+    
+    elementsControls.insertAdjacentHTML('beforeend', customTextControlHTML);
+    
+    // Event listeners para el elemento personalizado
+    const customTextInput = document.getElementById('custom-text-input');
+    const customTextPreview = document.getElementById('custom-text-preview');
+    const includeCustomTextCheckbox = document.getElementById('include-custom-text');
+    
+    customTextInput.addEventListener('input', function() {
+        customTextElement.textContent = this.value || 'Texto personalizado (haz clic para editar)';
+        customTextPreview.textContent = this.value || 'Texto personalizado';
+    });
+    
+    includeCustomTextCheckbox.addEventListener('change', function() {
+        customTextElement.style.display = this.checked ? 'block' : 'none';
     });
 }
 
@@ -2211,11 +2284,84 @@ function setupContactLabelEditor() {
         
         elementsControls.innerHTML += controlHTML;
         
-        // Event listener para el checkbox
-        const checkbox = document.getElementById(`include-${elementId}`);
-        checkbox.addEventListener('change', function() {
-            element.style.display = this.checked ? 'block' : 'none';
-        });
+        // Event listener para el checkbox (usando setTimeout para asegurar que el elemento existe)
+        setTimeout(() => {
+            const checkbox = document.getElementById(`include-${elementId}`);
+            if (checkbox) {
+                checkbox.addEventListener('change', function() {
+                    element.style.display = this.checked ? 'block' : 'none';
+                });
+            }
+        }, 0);
+    });
+    
+    // Añadir campo de texto personalizado
+    addContactCustomTextElement();
+}
+
+function addContactCustomTextElement() {
+    const labelContent = document.getElementById('contact-label-content');
+    const customTextHTML = `
+        <p id="contact-custom-text-element" contenteditable="true" style="margin: 5px 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move;">Texto personalizado (haz clic para editar)</p>
+    `;
+    
+    labelContent.insertAdjacentHTML('beforeend', customTextHTML);
+    
+    // Configurar el elemento personalizado como arrastrable
+    const customTextElement = document.getElementById('contact-custom-text-element');
+    customTextElement.style.cursor = 'move';
+    customTextElement.style.userSelect = 'none';
+    makeElementDraggable(customTextElement);
+    
+    // Añadir controles para el elemento personalizado
+    const elementsControls = document.getElementById('contact-label-elements-controls');
+    const customTextControlHTML = `
+        <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+            <p><strong>Texto personalizado:</strong> <span id="contact-custom-text-preview">Texto personalizado</span></p>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="include-contact-custom-text" checked> Incluir en etiqueta
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Editar texto:</label>
+                <input type="text" id="contact-custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
+            </div>
+            <div class="form-group">
+                <label>Tamaño:</label>
+                <input type="range" min="10" max="50" value="12" 
+                       onchange="updateElementSize('contact-custom-text-element', this.value)" 
+                       style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label>Posición X:</label>
+                <input type="range" min="0" max="100" value="50" 
+                       onchange="updateElementPosition('contact-custom-text-element', 'left', this.value)" 
+                       style="width: 100%;">
+            </div>
+            <div class="form-group">
+                <label>Posición Y:</label>
+                <input type="range" min="0" max="100" value="50" 
+                       onchange="updateElementPosition('contact-custom-text-element', 'top', this.value)" 
+                       style="width: 100%;">
+            </div>
+        </div>
+    `;
+    
+    elementsControls.insertAdjacentHTML('beforeend', customTextControlHTML);
+    
+    // Event listeners para el elemento personalizado
+    const customTextInput = document.getElementById('contact-custom-text-input');
+    const customTextPreview = document.getElementById('contact-custom-text-preview');
+    const includeCustomTextCheckbox = document.getElementById('include-contact-custom-text');
+    
+    customTextInput.addEventListener('input', function() {
+        customTextElement.textContent = this.value || 'Texto personalizado (haz clic para editar)';
+        customTextPreview.textContent = this.value || 'Texto personalizado';
+    });
+    
+    includeCustomTextCheckbox.addEventListener('change', function() {
+        customTextElement.style.display = this.checked ? 'block' : 'none';
     });
 }
 
