@@ -381,6 +381,13 @@ function setupEventListeners() {
     document.getElementById('setting-language').addEventListener('change', handleLanguageChange);
     document.getElementById('change-password-form').addEventListener('submit', handleChangePassword);
     
+    // Listener para cambios en las preferencias del sistema (tema auto)
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (config.theme === 'auto') {
+            applyAutoTheme();
+        }
+    });
+    
     // Field visibility checkboxes
     document.querySelectorAll('#field-visibility input[type="checkbox"]').forEach(checkbox => {
         checkbox.addEventListener('change', handleFieldVisibilityChange);
@@ -860,7 +867,12 @@ function updateLocationFilters() {
 
 function applyConfig() {
     // Apply theme
-    document.body.className = `theme-${config.theme || 'dark'}`;
+    const theme = config.theme || 'dark';
+    if (theme === 'auto') {
+        applyAutoTheme();
+    } else {
+        document.body.className = `theme-${theme}`;
+    }
     
     // Apply language (placeholder)
     // Apply field visibility
@@ -2541,8 +2553,22 @@ async function loadSettings() {
 function handleThemeChange(e) {
     const theme = e.target.value;
     config.theme = theme;
-    document.body.className = `theme-${theme}`;
+    
+    if (theme === 'auto') {
+        // Aplicar tema automático según las preferencias del sistema
+        applyAutoTheme();
+    } else {
+        document.body.className = `theme-${theme}`;
+    }
+    
     saveConfig({ theme });
+}
+
+function applyAutoTheme() {
+    // Verificar si el sistema prefiere modo oscuro
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = prefersDark ? 'dark' : 'light';
+    document.body.className = `theme-${theme}`;
 }
 
 function handleLanguageChange(e) {
