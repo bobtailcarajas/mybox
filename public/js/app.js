@@ -1374,10 +1374,16 @@ async function saveTemplate() {
             includeSettings[checkbox.id] = checkbox.checked;
         });
         
-        // Combinar el contenido HTML con la configuración de inclusión
+        // Guardar las medidas de la etiqueta
+        const labelWidth = document.getElementById('label-width').value;
+        const labelHeight = document.getElementById('label-height').value;
+        
+        // Combinar el contenido HTML con la configuración de inclusión y medidas
         const templateData = JSON.stringify({
             html: labelContent,
-            includeSettings: includeSettings
+            includeSettings: includeSettings,
+            width: labelWidth,
+            height: labelHeight
         });
         
         await api.saveLabelTemplate(templateName, templateData);
@@ -1427,6 +1433,14 @@ function applyTemplate(template) {
         
         // Aplicar la configuración de inclusión/exclusión
         const includeSettings = templateData.includeSettings || {};
+        
+        // Aplicar las medidas de la etiqueta
+        if (templateData.width) {
+            document.getElementById('label-width').value = templateData.width;
+        }
+        if (templateData.height) {
+            document.getElementById('label-height').value = templateData.height;
+        }
         
         // Reconfigurar el editor con la nueva plantilla
         setupLabelEditor();
@@ -1926,10 +1940,16 @@ async function saveContactTemplate() {
             includeSettings[checkbox.id] = checkbox.checked;
         });
         
-        // Combinar el contenido HTML con la configuración de inclusión
+        // Guardar las medidas de la etiqueta
+        const labelWidth = document.getElementById('contact-label-width').value;
+        const labelHeight = document.getElementById('contact-label-height').value;
+        
+        // Combinar el contenido HTML con la configuración de inclusión y medidas
         const templateData = JSON.stringify({
             html: labelContent,
-            includeSettings: includeSettings
+            includeSettings: includeSettings,
+            width: labelWidth,
+            height: labelHeight
         });
         
         await api.saveLabelTemplate(templateName, templateData);
@@ -1979,6 +1999,14 @@ function applyContactTemplate(template) {
         
         // Aplicar la configuración de inclusión/exclusión
         const includeSettings = templateData.includeSettings || {};
+        
+        // Aplicar las medidas de la etiqueta
+        if (templateData.width) {
+            document.getElementById('contact-label-width').value = templateData.width;
+        }
+        if (templateData.height) {
+            document.getElementById('contact-label-height').value = templateData.height;
+        }
         
         // Reconfigurar el editor con la nueva plantilla
         setupContactLabelEditor();
