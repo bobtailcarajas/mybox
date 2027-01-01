@@ -1163,8 +1163,29 @@ function initLabelsSection() {
     document.getElementById('save-template-btn').addEventListener('click', saveTemplate);
     document.getElementById('cancel-edit-btn').addEventListener('click', cancelEdit);
     
+    // Event listeners para las medidas de la etiqueta
+    document.getElementById('label-width').addEventListener('input', updateLabelContainerSize);
+    document.getElementById('label-height').addEventListener('input', updateLabelContainerSize);
+    
     // Cargar plantillas existentes
     loadLabelTemplates();
+}
+
+function updateLabelContainerSize() {
+    const width = document.getElementById('label-width').value;
+    const height = document.getElementById('label-height').value;
+    const labelContent = document.getElementById('label-content');
+    
+    if (width && height) {
+        // Convertir mm a píxeles (aproximadamente 3.78px por mm)
+        const widthPx = width * 3.78;
+        const heightPx = height * 3.78;
+        
+        labelContent.style.width = widthPx + 'px';
+        labelContent.style.height = heightPx + 'px';
+        labelContent.style.overflow = 'hidden';
+        labelContent.style.position = 'relative';
+    }
 }
 
 function selectItemForLabel(itemId) {
@@ -1234,8 +1255,7 @@ function setupLabelEditor() {
         const elementId = `label-element-${index}`;
         element.id = elementId;
         
-        // Configurar el elemento para ser arrastrable
-        element.style.position = 'absolute';
+        // Configurar el elemento para ser arrastrable (sin cambiar position aún)
         element.style.cursor = 'move';
         element.style.userSelect = 'none';
         
@@ -1293,6 +1313,9 @@ function makeElementDraggable(element) {
         e.preventDefault();
         e.stopPropagation();
         isDragging = true;
+        
+        // Cambiar a position absolute solo cuando comienza el arrastre
+        element.style.position = 'absolute';
         
         const rect = element.getBoundingClientRect();
         const container = element.offsetParent || element.parentElement;
@@ -1845,8 +1868,29 @@ function initContactLabelsSection() {
     document.getElementById('save-contact-template-btn').addEventListener('click', saveContactTemplate);
     document.getElementById('cancel-contact-edit-btn').addEventListener('click', cancelContactEdit);
     
+    // Event listeners para las medidas de la etiqueta
+    document.getElementById('contact-label-width').addEventListener('input', updateContactLabelContainerSize);
+    document.getElementById('contact-label-height').addEventListener('input', updateContactLabelContainerSize);
+    
     // Cargar plantillas existentes
     loadContactLabelTemplates();
+}
+
+function updateContactLabelContainerSize() {
+    const width = document.getElementById('contact-label-width').value;
+    const height = document.getElementById('contact-label-height').value;
+    const labelContent = document.getElementById('contact-label-content');
+    
+    if (width && height) {
+        // Convertir mm a píxeles (aproximadamente 3.78px por mm)
+        const widthPx = width * 3.78;
+        const heightPx = height * 3.78;
+        
+        labelContent.style.width = widthPx + 'px';
+        labelContent.style.height = heightPx + 'px';
+        labelContent.style.overflow = 'hidden';
+        labelContent.style.position = 'relative';
+    }
 }
 
 function selectContactForLabel(contactId) {
