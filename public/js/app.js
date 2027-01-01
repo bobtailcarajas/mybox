@@ -379,6 +379,8 @@ function setupEventListeners() {
     // Settings
     document.getElementById('setting-theme').addEventListener('change', handleThemeChange);
     document.getElementById('setting-language').addEventListener('change', handleLanguageChange);
+    document.getElementById('setting-font-family').addEventListener('change', handleFontFamilyChange);
+    document.getElementById('setting-font-size').addEventListener('change', handleFontSizeChange);
     document.getElementById('change-password-form').addEventListener('submit', handleChangePassword);
     
     // Listener para cambios en las preferencias del sistema (tema auto)
@@ -563,6 +565,7 @@ function navigateTo(page) {
             break;
         case 'items':
             loadItems();
+            initLabelsSection();
             break;
         case 'sales':
             loadSales();
@@ -874,6 +877,10 @@ function applyConfig() {
         document.body.className = `theme-${theme}`;
     }
     
+    // Apply font family and size
+    applyFontFamily(config.font_family || 'system-ui, -apple-system, sans-serif');
+    applyFontSize(config.font_size || 'medium');
+    
     // Apply language (placeholder)
     // Apply field visibility
     updateFieldVisibility();
@@ -1137,6 +1144,67 @@ async function deleteItem(id) {
     } catch (error) {
         showToast(error.message, 'error');
     }
+}
+
+// ========================================
+// ETIQUETAS Y CÓDIGOS QR
+// ========================================
+
+function initLabelsSection() {
+    // Llenar el selector de artículos
+    const select = document.getElementById('label-item-select');
+    if (!select) return;
+    
+    select.innerHTML = '<option value="">Selecciona un artículo...</option>' +
+        items.map(item => `<option value="${item.id}">${item.name} (${item.sku || 'Sin SKU'})</option>`).join('');
+    
+    // Event listeners
+    document.getElementById('generate-label-btn').addEventListener('click', generateLabel);
+    document.getElementById('download-label-btn').addEventListener('click', downloadLabel);
+}
+
+async function generateLabel() {
+    const itemId = document.getElementById('label-item-select').value;
+    
+    if (!itemId) {
+        showToast('Selecciona un artículo primero', 'error');
+        return;
+    }
+    
+    try {
+        // Generar etiqueta con QR y datos del artículo
+        const item = items.find(i => i.id == itemId);
+        if (!item) {
+            showToast('Artículo no encontrado', 'error');
+            return;
+        }
+        
+        const qrData = await api.getQRCode(itemId);
+        
+        const labelHTML = `
+            <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
+                <h3 style="margin: 0 0 10px 0; font-size: 18px;">${item.name}</h3>
+                <p style="margin: 5px 0; font-size: 14px;">SKU: ${item.sku || 'N/A'}</p>
+                <img src="${qrData.qr_code}" alt="Código QR" style="max-width: 200px; margin: 15px 0;">
+                <p style="margin: 5px 0; font-size: 12px;">${item.category_name || 'Sin categoría'} - ${item.location_name || 'Sin ubicación'}</p>
+                <p style="margin: 5px 0; font-size: 12px;">Precio: €${(item.sale_price || 0).toFixed(2)}</p>
+            </div>
+        `;
+        
+        document.getElementById('label-content').innerHTML = labelHTML;
+        document.getElementById('label-preview').style.display = 'block';
+        document.getElementById('download-label-btn').style.display = 'inline-block';
+        
+        showToast('Etiqueta generada exitosamente', 'success');
+    } catch (error) {
+        showToast('Error al generar etiqueta: ' + error.message, 'error');
+    }
+}
+
+function downloadLabel() {
+    // Usar html2canvas o una librería similar para convertir a imagen
+    // Por simplicidad, usamos window.print() o mostramos un mensaje
+    showToast('Función de descarga de etiqueta en desarrollo. Usa la función de QR individual por ahora.', 'info');
 }
 
 async function viewItemQR(id) {
@@ -2516,6 +2584,8 @@ async function handleImport(e) {
 async function loadSettings() {
     document.getElementById('setting-theme').value = config.theme || 'dark';
     document.getElementById('setting-language').value = config.language || 'es';
+    document.getElementById('setting-font-family').value = config.font_family || 'system-ui, -apple-system, sans-serif';
+    document.getElementById('setting-font-size').value = config.font_size || 'medium';
     
     // Load field visibility
     try {
@@ -2576,6 +2646,36 @@ function handleLanguageChange(e) {
     config.language = language;
     saveConfig({ language });
     showToast('Idioma actualizado (recarga la página para aplicar cambios)', 'info');
+}
+
+function handleFontFamilyChange(e) {
+    const fontFamily = e.target.value;
+    config.font_family = fontFamily;
+    saveConfig({ font_family: fontFamily });
+    applyFontFamily(fontFamily);
+    showToast('Tipo de letra actualizado', 'success');
+}
+
+function handleFontSizeChange(e) {
+    const fontSize = e.target.value;
+    config.font_size = fontSize;
+    saveConfig({ font_size: fontSize });
+    applyFontSize(fontSize);
+    showToast('Tamaño de letra actualizado', 'success');
+}
+
+function applyFontFamily(fontFamily) {
+    document.body.style.fontFamily = fontFamily;
+}
+
+function applyFontSize(fontSize) {
+    const sizes = {
+        'small': '14px',
+        'medium': '16px',
+        'large': '18px',
+        'xlarge': '20px'
+    };
+    document.body.style.fontSize = sizes[fontSize] || '16px';
 }
 
 async function handleFieldVisibilityChange(e) {
