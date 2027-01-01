@@ -1399,12 +1399,12 @@ function setupLabelEditor() {
 }
 
 function addCustomTextElement() {
-    const labelContent = document.getElementById('label-content');
+    const labelContainer = document.getElementById('label-container');
     const customTextHTML = `
         <p id="custom-text-element" contenteditable="true" style="margin: 10px 0 0 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black; text-align: center; width: 100%; box-sizing: border-box;">Texto personalizado (haz clic para editar)</p>
     `;
     
-    labelContent.insertAdjacentHTML('beforeend', customTextHTML);
+    labelContainer.insertAdjacentHTML('beforeend', customTextHTML);
     
     // Configurar el elemento personalizado como arrastrable
     const customTextElement = document.getElementById('custom-text-element');
@@ -1412,37 +1412,42 @@ function addCustomTextElement() {
     customTextElement.style.userSelect = 'none';
     makeElementDraggable(customTextElement);
     
-    // Añadir controles para el elemento personalizado
+    // Añadir controles para el elemento personalizado (compactados)
     const elementsControls = document.getElementById('label-elements-controls');
     const customTextControlHTML = `
-        <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-            <p><strong>Texto personalizado:</strong> <span id="custom-text-preview">Texto personalizado</span></p>
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" id="include-custom-text" checked> Incluir en etiqueta
-                </label>
+        <div class="element-control" style="margin-bottom: 10px; border: 1px solid var(--border); border-radius: 4px;">
+            <div class="control-header" style="padding: 10px; background: var(--bg-hover); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleElementControls('custom-text-element')">
+                <span><strong>Texto personalizado:</strong> <span id="custom-text-preview">Texto personalizado</span></span>
+                <i class="fas fa-chevron-down" id="icon-custom-text-element"></i>
             </div>
-            <div class="form-group">
-                <label>Editar texto:</label>
-                <input type="text" id="custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
-            </div>
-            <div class="form-group">
-                <label>Tamaño:</label>
-                <input type="range" min="10" max="50" value="12" 
-                       onchange="updateElementSize('custom-text-element', this.value)" 
-                       style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label>Posición X:</label>
-                <input type="range" min="0" max="100" value="50" 
-                       onchange="updateElementPosition('custom-text-element', 'left', this.value)" 
-                       style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label>Posición Y:</label>
-                <input type="range" min="0" max="100" value="50" 
-                       onchange="updateElementPosition('custom-text-element', 'top', this.value)" 
-                       style="width: 100%;">
+            <div class="control-body" id="controls-custom-text-element" style="display: none; padding: 10px;">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="include-custom-text" checked> Incluir en etiqueta
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Editar texto:</label>
+                    <input type="text" id="custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
+                </div>
+                <div class="form-group">
+                    <label>Tamaño:</label>
+                    <input type="range" min="10" max="50" value="12" 
+                           onchange="updateElementSize('custom-text-element', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición X:</label>
+                    <input type="range" min="0" max="100" value="50" 
+                           onchange="updateElementPosition('custom-text-element', 'left', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición Y:</label>
+                    <input type="range" min="0" max="100" value="50" 
+                           onchange="updateElementPosition('custom-text-element', 'top', this.value)" 
+                           style="width: 100%;">
+                </div>
             </div>
         </div>
     `;
@@ -2331,12 +2336,12 @@ function setupContactLabelEditor() {
 }
 
 function addContactCustomTextElement() {
-    const labelContent = document.getElementById('contact-label-content');
+    const labelContainer = document.getElementById('contact-label-container');
     const customTextHTML = `
         <p id="contact-custom-text-element" contenteditable="true" style="margin: 10px 0 0 0; font-size: 12px; border: 1px dashed #ccc; padding: 5px; cursor: move; color: black; text-align: center; width: 100%; box-sizing: border-box;">Texto personalizado (haz clic para editar)</p>
     `;
     
-    labelContent.insertAdjacentHTML('beforeend', customTextHTML);
+    labelContainer.insertAdjacentHTML('beforeend', customTextHTML);
     
     // Configurar el elemento personalizado como arrastrable
     const customTextElement = document.getElementById('contact-custom-text-element');
@@ -2344,37 +2349,42 @@ function addContactCustomTextElement() {
     customTextElement.style.userSelect = 'none';
     makeElementDraggable(customTextElement);
     
-    // Añadir controles para el elemento personalizado
+    // Añadir controles para el elemento personalizado (compactados)
     const elementsControls = document.getElementById('contact-label-elements-controls');
     const customTextControlHTML = `
-        <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-            <p><strong>Texto personalizado:</strong> <span id="contact-custom-text-preview">Texto personalizado</span></p>
-            <div class="form-group">
-                <label>
-                    <input type="checkbox" id="include-contact-custom-text" checked> Incluir en etiqueta
-                </label>
+        <div class="element-control" style="margin-bottom: 10px; border: 1px solid var(--border); border-radius: 4px;">
+            <div class="control-header" style="padding: 10px; background: var(--bg-hover); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleElementControls('contact-custom-text-element')">
+                <span><strong>Texto personalizado:</strong> <span id="contact-custom-text-preview">Texto personalizado</span></span>
+                <i class="fas fa-chevron-down" id="icon-contact-custom-text-element"></i>
             </div>
-            <div class="form-group">
-                <label>Editar texto:</label>
-                <input type="text" id="contact-custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
-            </div>
-            <div class="form-group">
-                <label>Tamaño:</label>
-                <input type="range" min="10" max="50" value="12" 
-                       onchange="updateElementSize('contact-custom-text-element', this.value)" 
-                       style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label>Posición X:</label>
-                <input type="range" min="0" max="100" value="50" 
-                       onchange="updateElementPosition('contact-custom-text-element', 'left', this.value)" 
-                       style="width: 100%;">
-            </div>
-            <div class="form-group">
-                <label>Posición Y:</label>
-                <input type="range" min="0" max="100" value="50" 
-                       onchange="updateElementPosition('contact-custom-text-element', 'top', this.value)" 
-                       style="width: 100%;">
+            <div class="control-body" id="controls-contact-custom-text-element" style="display: none; padding: 10px;">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="include-contact-custom-text" checked> Incluir en etiqueta
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Editar texto:</label>
+                    <input type="text" id="contact-custom-text-input" class="form-control" placeholder="Escribe aquí tu texto personalizado...">
+                </div>
+                <div class="form-group">
+                    <label>Tamaño:</label>
+                    <input type="range" min="10" max="50" value="12" 
+                           onchange="updateElementSize('contact-custom-text-element', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición X:</label>
+                    <input type="range" min="0" max="100" value="50" 
+                           onchange="updateElementPosition('contact-custom-text-element', 'left', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición Y:</label>
+                    <input type="range" min="0" max="100" value="50" 
+                           onchange="updateElementPosition('contact-custom-text-element', 'top', this.value)" 
+                           style="width: 100%;">
+                </div>
             </div>
         </div>
     `;
