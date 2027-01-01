@@ -79,8 +79,13 @@ La aplicación tiene las siguientes secciones:
    - **Código de Barras:** Código de barras (opcional).
    - **Número de Serie:** Número de serie (opcional).
    - **Fecha de Compra:** Fecha de adquisición.
+   - **Precio de Venta Previsto:** Precio previsto de venta (opcional).
    - **Estado:** Disponible, Vendido, Dañado, etc.
 4. Haz clic en **"Guardar"**.
+
+**Nota:** Los campos **Beneficio Previsto** y **Beneficio Real** se calculan automáticamente:
+- **Beneficio Previsto** = Precio de Venta Previsto - Precio de Compra
+- **Beneficio Real** = Precio de Venta - Precio de Compra (si el artículo se vendió)
 
 ### Editar un Artículo
 

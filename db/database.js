@@ -392,6 +392,37 @@ function runMigrations() {
     }
   });
 
+  // Migración: Agregar campos de precios previstos y beneficios a items
+  db.all(`PRAGMA table_info(items)`, (err, columns) => {
+    if (err) {
+      console.error('Error al verificar estructura de items:', err);
+      return;
+    }
+    
+    const columnNames = columns.map(col => col.name);
+    
+    if (!columnNames.includes('expected_sale_price')) {
+      db.run(`ALTER TABLE items ADD COLUMN expected_sale_price REAL DEFAULT 0`, (err) => {
+        if (err) console.error('Error al agregar columna expected_sale_price a items:', err);
+        else console.log('Migración: Columna expected_sale_price agregada a items');
+      });
+    }
+    
+    if (!columnNames.includes('expected_profit')) {
+      db.run(`ALTER TABLE items ADD COLUMN expected_profit REAL DEFAULT 0`, (err) => {
+        if (err) console.error('Error al agregar columna expected_profit a items:', err);
+        else console.log('Migración: Columna expected_profit agregada a items');
+      });
+    }
+    
+    if (!columnNames.includes('real_profit')) {
+      db.run(`ALTER TABLE items ADD COLUMN real_profit REAL DEFAULT 0`, (err) => {
+        if (err) console.error('Error al agregar columna real_profit a items:', err);
+        else console.log('Migración: Columna real_profit agregada a items');
+      });
+    }
+  });
+
   // Migración: Agregar índices para mejorar el rendimiento
   const indexes = [
     'CREATE INDEX IF NOT EXISTS idx_items_category_id ON items(category_id)',
