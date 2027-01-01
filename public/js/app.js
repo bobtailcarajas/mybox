@@ -2099,7 +2099,12 @@ async function generateContactLabel() {
                 <img src="${qrData.qr_code}" alt="Código QR" style="max-width: 200px; margin: 15px 0;">
                 ${contact.email ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Email:</strong> ${contact.email}</p>` : ''}
                 ${contact.phone ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Teléfono:</strong> ${contact.phone}</p>` : ''}
+                ${contact.mobile ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Móvil:</strong> ${contact.mobile}</p>` : ''}
+                ${contact.address ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Dirección:</strong> ${contact.address}</p>` : ''}
                 ${contact.city ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Ciudad:</strong> ${contact.city}</p>` : ''}
+                ${contact.postal_code ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Código Postal:</strong> ${contact.postal_code}</p>` : ''}
+                ${contact.country ? `<p style="margin: 5px 0; font-size: 12px;"><strong>País:</strong> ${contact.country}</p>` : ''}
+                ${contact.notes ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Notas:</strong> ${contact.notes}</p>` : ''}
                 <div class="resize-handle" style="position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #007bff; cursor: se-resize; border: 2px solid white; border-radius: 3px;"></div>
             </div>
         `;
