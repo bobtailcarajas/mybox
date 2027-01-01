@@ -108,6 +108,22 @@ La aplicación tiene las siguientes secciones:
 2. Usa la barra de búsqueda para encontrar productos por nombre, SKU o código de barras.
 3. Usa los filtros para buscar por categoría, ubicación o estado.
 
+### Etiquetas y Códigos QR
+
+1. Ve a la sección **Artículos**.
+2. Desplázate hacia abajo hasta la sección **"Etiquetas y Códigos QR"**.
+3. Selecciona un artículo del desplegable.
+4. Haz clic en **"Generar Etiqueta"**.
+5. Se mostrará una vista previa de la etiqueta con:
+   - Nombre del artículo
+   - SKU
+   - Código QR
+   - Categoría y ubicación
+   - Precio de venta
+6. Haz clic en **"Descargar Etiqueta"** para descargarla (función en desarrollo).
+
+**Nota:** También puedes ver el código QR individual haciendo clic en el icono de QR en la tabla de artículos.
+
 ---
 
 ## Dashboard (Panel de Control)
@@ -254,6 +270,8 @@ El Dashboard muestra un resumen general de tu inventario:
 
 - **Tema:** Selecciona el tema (Automático, Oscuro, Claro, Azul, Verde).
 - **Idioma:** Selecciona el idioma (Español, English).
+- **Tipo de Letra:** Selecciona el tipo de letra (Predeterminada, Arial, Helvetica, Segoe UI, Georgia, Times New Roman, Courier New).
+- **Tamaño de Letra:** Selecciona el tamaño de letra (Pequeño, Medio, Grande, Muy Grande).
 
 ### Campos Visibles
 
