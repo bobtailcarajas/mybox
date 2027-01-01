@@ -1780,6 +1780,12 @@ function initContactLabelsSection() {
     // Event listeners
     document.getElementById('generate-contact-label-btn').addEventListener('click', generateContactLabel);
     document.getElementById('download-contact-label-btn').addEventListener('click', downloadContactLabel);
+    document.getElementById('edit-contact-label-btn').addEventListener('click', editContactLabel);
+    document.getElementById('save-contact-template-btn').addEventListener('click', saveContactTemplate);
+    document.getElementById('cancel-contact-edit-btn').addEventListener('click', cancelContactEdit);
+    
+    // Cargar plantillas existentes
+    loadContactLabelTemplates();
 }
 
 function selectContactForLabel(contactId) {
@@ -1820,6 +1826,7 @@ async function generateContactLabel() {
         document.getElementById('contact-label-content').innerHTML = labelHTML;
         document.getElementById('contact-label-preview').style.display = 'block';
         document.getElementById('download-contact-label-btn').style.display = 'inline-block';
+        document.getElementById('edit-contact-label-btn').style.display = 'inline-block';
         
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
@@ -1831,6 +1838,165 @@ function downloadContactLabel() {
     // Usar html2canvas o una librería similar para convertir a imagen
     // Por simplicidad, usamos window.print() o mostramos un mensaje
     showToast('Función de descarga de etiqueta en desarrollo. Usa la función de QR individual por ahora.', 'info');
+}
+
+function editContactLabel() {
+    document.getElementById('contact-label-editor').style.display = 'block';
+    setupContactLabelEditor();
+}
+
+function setupContactLabelEditor() {
+    const labelContent = document.getElementById('contact-label-content');
+    const elementsControls = document.getElementById('contact-label-elements-controls');
+    
+    // Limpiar controles anteriores
+    elementsControls.innerHTML = '';
+    
+    // Obtener todos los elementos de la etiqueta
+    const elements = labelContent.querySelectorAll('h3, p, img');
+    
+    elements.forEach((element, index) => {
+        const elementId = `contact-label-element-${index}`;
+        element.id = elementId;
+        
+        // Configurar el elemento para ser arrastrable
+        element.style.position = 'absolute';
+        element.style.cursor = 'move';
+        element.style.userSelect = 'none';
+        
+        // Hacer el elemento arrastrable
+        makeElementDraggable(element);
+        
+        // Crear controles para el elemento
+        const controlHTML = `
+            <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                <p><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</p>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>Tamaño:</label>
+                    <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
+                           onchange="updateElementSize('${elementId}', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición X:</label>
+                    <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
+                           onchange="updateElementPosition('${elementId}', 'left', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición Y:</label>
+                    <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
+                           onchange="updateElementPosition('${elementId}', 'top', this.value)" 
+                           style="width: 100%;">
+                </div>
+            </div>
+        `;
+        
+        elementsControls.innerHTML += controlHTML;
+        
+        // Event listener para el checkbox
+        const checkbox = document.getElementById(`include-${elementId}`);
+        checkbox.addEventListener('change', function() {
+            element.style.display = this.checked ? 'block' : 'none';
+        });
+    });
+}
+
+async function saveContactTemplate() {
+    const templateName = document.getElementById('contact-template-name').value.trim();
+    
+    if (!templateName) {
+        showToast('Ingresa un nombre para la plantilla', 'error');
+        return;
+    }
+    
+    try {
+        // Guardar la plantilla en la base de datos
+        const labelContent = document.getElementById('contact-label-content').innerHTML;
+        
+        // Guardar también la configuración de los checkboxes (incluir/excluir campos)
+        const includeSettings = {};
+        const checkboxes = document.querySelectorAll('[id^="include-contact-label-element-"]');
+        checkboxes.forEach(checkbox => {
+            includeSettings[checkbox.id] = checkbox.checked;
+        });
+        
+        // Combinar el contenido HTML con la configuración de inclusión
+        const templateData = JSON.stringify({
+            html: labelContent,
+            includeSettings: includeSettings
+        });
+        
+        await api.saveLabelTemplate(templateName, templateData);
+        
+        showToast('Plantilla guardada exitosamente', 'success');
+        loadContactLabelTemplates();
+        cancelContactEdit();
+    } catch (error) {
+        showToast('Error al guardar plantilla: ' + error.message, 'error');
+    }
+}
+
+function cancelContactEdit() {
+    document.getElementById('contact-label-editor').style.display = 'none';
+    document.getElementById('contact-template-name').value = '';
+}
+
+async function loadContactLabelTemplates() {
+    try {
+        const templates = await api.getLabelTemplates();
+        const select = document.getElementById('contact-label-template-select');
+        
+        select.innerHTML = '<option value="">Sin plantilla (predeterminada)</option>' +
+            templates.map(template => `<option value="${template.id}">${template.name}</option>`).join('');
+        
+        // Event listener para cuando se selecciona una plantilla
+        select.addEventListener('change', function() {
+            if (this.value) {
+                const template = templates.find(t => t.id == this.value);
+                if (template) {
+                    applyContactTemplate(template);
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error cargando plantillas:', error);
+    }
+}
+
+function applyContactTemplate(template) {
+    try {
+        // Parsear los datos de la plantilla
+        const templateData = JSON.parse(template.content);
+        
+        // Aplicar el HTML
+        document.getElementById('contact-label-content').innerHTML = templateData.html;
+        
+        // Aplicar la configuración de inclusión/exclusión
+        const includeSettings = templateData.includeSettings || {};
+        
+        // Reconfigurar el editor con la nueva plantilla
+        setupContactLabelEditor();
+        
+        // Aplicar la configuración de inclusión
+        Object.keys(includeSettings).forEach(checkboxId => {
+            const checkbox = document.getElementById(checkboxId);
+            if (checkbox) {
+                checkbox.checked = includeSettings[checkboxId];
+                checkbox.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        showToast('Plantilla cargada exitosamente', 'success');
+    } catch (error) {
+        console.error('Error aplicando plantilla:', error);
+        showToast('Error al cargar la plantilla', 'error');
+    }
 }
 
 async function generateBatchLabels() {
