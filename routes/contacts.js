@@ -65,6 +65,43 @@ router.get('/:id', async (req, res) => {
   }
 });
 
+// Obtener el código QR de un contacto
+router.get('/:id/qr', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    db.get('SELECT * FROM contacts WHERE id = ?', [id], async (err, row) => {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+      
+      if (!row) {
+        return res.status(404).json({ error: 'Contacto no encontrado' });
+      }
+      
+      // Generar QR si no existe
+      if (!row.qr_code) {
+        const qrData = JSON.stringify({
+          id: row.id,
+          type: row.type,
+          name: `${row.first_name} ${row.last_name || ''}`.trim(),
+          email: row.email,
+          phone: row.phone
+        });
+        
+        const qrCodeUrl = await QRCode.toDataURL(qrData);
+        
+        db.run('UPDATE contacts SET qr_code = ? WHERE id = ?', [qrCodeUrl, id]);
+        row.qr_code = qrCodeUrl;
+      }
+      
+      res.json({ qr_code: row.qr_code });
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Crear un contacto
 router.post('/', async (req, res) => {
   try {

@@ -1450,8 +1450,9 @@ function displayPurchases(purchases) {
 
 async function loadContacts() {
     try {
-        const contacts = await api.getContacts();
+        contacts = await api.getContacts();
         displayContacts(contacts);
+        initContactLabelsSection();
     } catch (error) {
         showToast('Error al cargar contactos', 'error');
     }
@@ -1518,6 +1519,75 @@ async function generateShippingLabel(contactId) {
         console.error('Error generando etiqueta:', error);
         showToast('Error al generar la etiqueta', 'error');
     }
+}
+
+// ========================================
+// ETIQUETAS Y CÓDIGOS QR DE CONTACTOS
+// ========================================
+
+let contacts = [];
+
+function initContactLabelsSection() {
+    // Llenar el selector de contactos
+    const select = document.getElementById('contact-label-select');
+    if (!select) return;
+    
+    select.innerHTML = '<option value="">Selecciona un contacto...</option>' +
+        contacts.map(contact => {
+            const name = `${contact.first_name} ${contact.last_name || ''}`.trim();
+            const type = contact.type === 'customer' ? 'Cliente' : 'Proveedor';
+            return `<option value="${contact.id}">${name} (${type})</option>`;
+        }).join('');
+    
+    // Event listeners
+    document.getElementById('generate-contact-label-btn').addEventListener('click', generateContactLabel);
+    document.getElementById('download-contact-label-btn').addEventListener('click', downloadContactLabel);
+}
+
+async function generateContactLabel() {
+    const contactId = document.getElementById('contact-label-select').value;
+    
+    if (!contactId) {
+        showToast('Selecciona un contacto primero', 'error');
+        return;
+    }
+    
+    try {
+        // Generar etiqueta con QR y datos del contacto
+        const contact = contacts.find(c => c.id == contactId);
+        if (!contact) {
+            showToast('Contacto no encontrado', 'error');
+            return;
+        }
+        
+        const qrData = await api.getContactQRCode(contactId);
+        
+        const labelHTML = `
+            <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
+                <h3 style="margin: 0 0 10px 0; font-size: 18px;">${contact.first_name} ${contact.last_name || ''}</h3>
+                ${contact.company ? `<p style="margin: 5px 0; font-size: 14px;"><strong>Empresa:</strong> ${contact.company}</p>` : ''}
+                <p style="margin: 5px 0; font-size: 14px;"><strong>Tipo:</strong> ${contact.type === 'customer' ? 'Cliente' : 'Proveedor'}</p>
+                <img src="${qrData.qr_code}" alt="Código QR" style="max-width: 200px; margin: 15px 0;">
+                ${contact.email ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Email:</strong> ${contact.email}</p>` : ''}
+                ${contact.phone ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Teléfono:</strong> ${contact.phone}</p>` : ''}
+                ${contact.city ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Ciudad:</strong> ${contact.city}</p>` : ''}
+            </div>
+        `;
+        
+        document.getElementById('contact-label-content').innerHTML = labelHTML;
+        document.getElementById('contact-label-preview').style.display = 'block';
+        document.getElementById('download-contact-label-btn').style.display = 'inline-block';
+        
+        showToast('Etiqueta generada exitosamente', 'success');
+    } catch (error) {
+        showToast('Error al generar etiqueta: ' + error.message, 'error');
+    }
+}
+
+function downloadContactLabel() {
+    // Usar html2canvas o una librería similar para convertir a imagen
+    // Por simplicidad, usamos window.print() o mostramos un mensaje
+    showToast('Función de descarga de etiqueta en desarrollo. Usa la función de QR individual por ahora.', 'info');
 }
 
 async function generateBatchLabels() {

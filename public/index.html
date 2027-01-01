@@ -451,6 +451,32 @@
                             <div id="contacts-list" class="grid-cards"></div>
                         </div>
                     </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-tags"></i> Etiquetas y Códigos QR de Contactos</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Visualiza y descarga las etiquetas y códigos QR de tus contactos.</p>
+                            <div class="form-group">
+                                <label for="contact-label-select">Seleccionar contacto:</label>
+                                <select id="contact-label-select" class="form-control">
+                                    <option value="">Selecciona un contacto...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary" id="generate-contact-label-btn">
+                                    <i class="fas fa-qrcode"></i> Generar Etiqueta
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="download-contact-label-btn" style="display: none;">
+                                    <i class="fas fa-download"></i> Descargar Etiqueta
+                                </button>
+                            </div>
+                            <div id="contact-label-preview" style="display: none; text-align: center; margin-top: 20px;">
+                                <div id="contact-label-content"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Locations Page -->

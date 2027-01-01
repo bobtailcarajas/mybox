@@ -234,6 +234,10 @@ class API {
         return this.request(`/contacts/${id}`);
     }
 
+    async getContactQRCode(id) {
+        return this.request(`/contacts/${id}/qr`);
+    }
+
     async createContact(contact) {
         return this.request('/contacts', {
             method: 'POST',
