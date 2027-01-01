@@ -1228,6 +1228,11 @@ function setupLabelEditor() {
         const elementId = `label-element-${index}`;
         element.id = elementId;
         
+        // Configurar el elemento para ser arrastrable
+        element.style.position = 'absolute';
+        element.style.cursor = 'move';
+        element.style.userSelect = 'none';
+        
         // Hacer el elemento arrastrable
         makeElementDraggable(element);
         
@@ -1235,6 +1240,11 @@ function setupLabelEditor() {
         const controlHTML = `
             <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
                 <p><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</p>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
+                    </label>
+                </div>
                 <div class="form-group">
                     <label>Tamaño:</label>
                     <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
@@ -1257,27 +1267,37 @@ function setupLabelEditor() {
         `;
         
         elementsControls.innerHTML += controlHTML;
+        
+        // Event listener para el checkbox
+        const checkbox = document.getElementById(`include-${elementId}`);
+        checkbox.addEventListener('change', function() {
+            element.style.display = this.checked ? 'block' : 'none';
+        });
     });
 }
 
 function makeElementDraggable(element) {
     let offsetX, offsetY;
-    
-    element.style.position = 'relative';
-    element.style.cursor = 'move';
+    let isDragging = false;
     
     element.addEventListener('mousedown', dragStart);
     element.addEventListener('touchstart', dragStart, { passive: false });
     
     function dragStart(e) {
         e.preventDefault();
+        e.stopPropagation();
+        isDragging = true;
+        
+        const rect = element.getBoundingClientRect();
+        const container = element.offsetParent || element.parentElement;
+        const containerRect = container.getBoundingClientRect();
         
         if (e.type === 'touchstart') {
-            offsetX = e.touches[0].clientX - element.offsetLeft;
-            offsetY = e.touches[0].clientY - element.offsetTop;
+            offsetX = e.touches[0].clientX - rect.left;
+            offsetY = e.touches[0].clientY - rect.top;
         } else {
-            offsetX = e.clientX - element.offsetLeft;
-            offsetY = e.clientY - element.offsetTop;
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
         }
         
         document.addEventListener('mousemove', drag);
@@ -1287,6 +1307,8 @@ function makeElementDraggable(element) {
     }
     
     function drag(e) {
+        if (!isDragging) return;
+        
         e.preventDefault();
         
         let clientX, clientY;
@@ -1299,11 +1321,19 @@ function makeElementDraggable(element) {
             clientY = e.clientY;
         }
         
-        element.style.left = (clientX - offsetX) + 'px';
-        element.style.top = (clientY - offsetY) + 'px';
+        const container = element.offsetParent || element.parentElement;
+        const containerRect = container.getBoundingClientRect();
+        
+        // Calcular la nueva posición relativa al contenedor
+        const newX = clientX - containerRect.left - offsetX;
+        const newY = clientY - containerRect.top - offsetY;
+        
+        element.style.left = newX + 'px';
+        element.style.top = newY + 'px';
     }
     
     function dragEnd() {
+        isDragging = false;
         document.removeEventListener('mousemove', drag);
         document.removeEventListener('touchmove', drag);
         document.removeEventListener('mouseup', dragEnd);
@@ -1337,7 +1367,20 @@ async function saveTemplate() {
         // Guardar la plantilla en la base de datos
         const labelContent = document.getElementById('label-content').innerHTML;
         
-        await api.saveLabelTemplate(templateName, labelContent);
+        // Guardar también la configuración de los checkboxes (incluir/excluir campos)
+        const includeSettings = {};
+        const checkboxes = document.querySelectorAll('[id^="include-label-element-"]');
+        checkboxes.forEach(checkbox => {
+            includeSettings[checkbox.id] = checkbox.checked;
+        });
+        
+        // Combinar el contenido HTML con la configuración de inclusión
+        const templateData = JSON.stringify({
+            html: labelContent,
+            includeSettings: includeSettings
+        });
+        
+        await api.saveLabelTemplate(templateName, templateData);
         
         showToast('Plantilla guardada exitosamente', 'success');
         loadLabelTemplates();
@@ -1359,8 +1402,48 @@ async function loadLabelTemplates() {
         
         select.innerHTML = '<option value="">Sin plantilla (predeterminada)</option>' +
             templates.map(template => `<option value="${template.id}">${template.name}</option>`).join('');
+        
+        // Event listener para cuando se selecciona una plantilla
+        select.addEventListener('change', function() {
+            if (this.value) {
+                const template = templates.find(t => t.id == this.value);
+                if (template) {
+                    applyTemplate(template);
+                }
+            }
+        });
     } catch (error) {
         console.error('Error cargando plantillas:', error);
+    }
+}
+
+function applyTemplate(template) {
+    try {
+        // Parsear los datos de la plantilla
+        const templateData = JSON.parse(template.content);
+        
+        // Aplicar el HTML
+        document.getElementById('label-content').innerHTML = templateData.html;
+        
+        // Aplicar la configuración de inclusión/exclusión
+        const includeSettings = templateData.includeSettings || {};
+        
+        // Reconfigurar el editor con la nueva plantilla
+        setupLabelEditor();
+        
+        // Aplicar la configuración de inclusión
+        Object.keys(includeSettings).forEach(checkboxId => {
+            const checkbox = document.getElementById(checkboxId);
+            if (checkbox) {
+                checkbox.checked = includeSettings[checkboxId];
+                checkbox.dispatchEvent(new Event('change'));
+            }
+        });
+        
+        showToast('Plantilla cargada exitosamente', 'success');
+    } catch (error) {
+        console.error('Error aplicando plantilla:', error);
+        showToast('Error al cargar la plantilla', 'error');
     }
 }
 
