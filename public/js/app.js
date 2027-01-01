@@ -1216,6 +1216,10 @@ async function generateLabel() {
                 <img src="${qrData.qr_code}" alt="Código QR" style="max-width: 200px; margin: 15px 0;">
                 <p style="margin: 5px 0; font-size: 12px;">${item.category_name || 'Sin categoría'} - ${item.location_name || 'Sin ubicación'}</p>
                 <p style="margin: 5px 0; font-size: 12px;">Precio: €${(item.sale_price || 0).toFixed(2)}</p>
+                <p style="margin: 5px 0; font-size: 12px;">${item.description ? 'Descripción: ' + item.description : ''}</p>
+                <p style="margin: 5px 0; font-size: 12px;">Precio compra: €${(item.purchase_price || 0).toFixed(2)}</p>
+                <p style="margin: 5px 0; font-size: 12px;">${item.vendor ? 'Vendedor: ' + item.vendor : ''}</p>
+                <p style="margin: 5px 0; font-size: 12px;">${item.purchase_date ? 'Fecha compra: ' + new Date(item.purchase_date).toLocaleDateString() : ''}</p>
                 <div class="resize-handle" style="position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #007bff; cursor: se-resize; border: 2px solid white; border-radius: 3px;"></div>
             </div>
         `;
@@ -1342,32 +1346,37 @@ function setupLabelEditor() {
         // Hacer el elemento arrastrable
         makeElementDraggable(element);
         
-        // Crear controles para el elemento
+        // Crear controles para el elemento (compactados)
         const controlHTML = `
-            <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                <p><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</p>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
-                    </label>
+            <div class="element-control" style="margin-bottom: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                <div class="control-header" style="padding: 10px; background: var(--bg-hover); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleElementControls('${elementId}')">
+                    <span><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</span>
+                    <i class="fas fa-chevron-down" id="icon-${elementId}"></i>
                 </div>
-                <div class="form-group">
-                    <label>Tamaño:</label>
-                    <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
-                           onchange="updateElementSize('${elementId}', this.value)" 
-                           style="width: 100%;">
-                </div>
-                <div class="form-group">
-                    <label>Posición X:</label>
-                    <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
-                           onchange="updateElementPosition('${elementId}', 'left', this.value)" 
-                           style="width: 100%;">
-                </div>
-                <div class="form-group">
-                    <label>Posición Y:</label>
-                    <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
-                           onchange="updateElementPosition('${elementId}', 'top', this.value)" 
-                           style="width: 100%;">
+                <div class="control-body" id="controls-${elementId}" style="display: none; padding: 10px;">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Tamaño:</label>
+                        <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
+                               onchange="updateElementSize('${elementId}', this.value)" 
+                               style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label>Posición X:</label>
+                        <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
+                               onchange="updateElementPosition('${elementId}', 'left', this.value)" 
+                               style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label>Posición Y:</label>
+                        <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
+                               onchange="updateElementPosition('${elementId}', 'top', this.value)" 
+                               style="width: 100%;">
+                    </div>
                 </div>
             </div>
         `;
@@ -1520,6 +1529,19 @@ function makeElementDraggable(element) {
         document.removeEventListener('touchmove', drag);
         document.removeEventListener('mouseup', dragEnd);
         document.removeEventListener('touchend', dragEnd);
+    }
+}
+
+function toggleElementControls(elementId) {
+    const controlBody = document.getElementById(`controls-${elementId}`);
+    const icon = document.getElementById(`icon-${elementId}`);
+    
+    if (controlBody.style.display === 'none') {
+        controlBody.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        controlBody.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
     }
 }
 
@@ -2252,32 +2274,37 @@ function setupContactLabelEditor() {
         // Hacer el elemento arrastrable
         makeElementDraggable(element);
         
-        // Crear controles para el elemento
+        // Crear controles para el elemento (compactados)
         const controlHTML = `
-            <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                <p><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</p>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
-                    </label>
+            <div class="element-control" style="margin-bottom: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                <div class="control-header" style="padding: 10px; background: var(--bg-hover); cursor: pointer; display: flex; justify-content: space-between; align-items: center;" onclick="toggleElementControls('${elementId}')">
+                    <span><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</span>
+                    <i class="fas fa-chevron-down" id="icon-${elementId}"></i>
                 </div>
-                <div class="form-group">
-                    <label>Tamaño:</label>
-                    <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
-                           onchange="updateElementSize('${elementId}', this.value)" 
-                           style="width: 100%;">
-                </div>
-                <div class="form-group">
-                    <label>Posición X:</label>
-                    <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
-                           onchange="updateElementPosition('${elementId}', 'left', this.value)" 
-                           style="width: 100%;">
-                </div>
-                <div class="form-group">
-                    <label>Posición Y:</label>
-                    <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
-                           onchange="updateElementPosition('${elementId}', 'top', this.value)" 
-                           style="width: 100%;">
+                <div class="control-body" id="controls-${elementId}" style="display: none; padding: 10px;">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="include-${elementId}" checked> Incluir en etiqueta
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Tamaño:</label>
+                        <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
+                               onchange="updateElementSize('${elementId}', this.value)" 
+                               style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label>Posición X:</label>
+                        <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
+                               onchange="updateElementPosition('${elementId}', 'left', this.value)" 
+                               style="width: 100%;">
+                    </div>
+                    <div class="form-group">
+                        <label>Posición Y:</label>
+                        <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
+                               onchange="updateElementPosition('${elementId}', 'top', this.value)" 
+                               style="width: 100%;">
+                    </div>
                 </div>
             </div>
         `;
