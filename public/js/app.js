@@ -1210,12 +1210,13 @@ async function generateLabel() {
         const qrData = await api.getQRCode(item.id);
         
         const labelHTML = `
-            <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
+            <div id="label-container" style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center; position: relative;">
                 <h3 style="margin: 0 0 10px 0; font-size: 18px;">${item.name}</h3>
                 <p style="margin: 5px 0; font-size: 14px;">SKU: ${item.sku || 'N/A'}</p>
                 <img src="${qrData.qr_code}" alt="Código QR" style="max-width: 200px; margin: 15px 0;">
                 <p style="margin: 5px 0; font-size: 12px;">${item.category_name || 'Sin categoría'} - ${item.location_name || 'Sin ubicación'}</p>
                 <p style="margin: 5px 0; font-size: 12px;">Precio: €${(item.sale_price || 0).toFixed(2)}</p>
+                <div class="resize-handle" style="position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #007bff; cursor: se-resize; border: 2px solid white; border-radius: 3px;"></div>
             </div>
         `;
         
@@ -1230,9 +1231,88 @@ async function generateLabel() {
         if (!widthInput.value) widthInput.value = 50; // 50mm por defecto
         if (!heightInput.value) heightInput.value = 30; // 30mm por defecto
         
+        // Añadir funcionalidad de redimensionamiento
+        setupResizeHandle();
+        
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
         showToast('Error al generar etiqueta: ' + error.message, 'error');
+    }
+}
+
+function setupResizeHandle() {
+    const resizeHandle = document.querySelector('.resize-handle');
+    const labelContainer = document.getElementById('label-container');
+    
+    if (!resizeHandle || !labelContainer) return;
+    
+    let startX, startY, startWidth, startHeight;
+    let isResizing = false;
+    
+    resizeHandle.addEventListener('mousedown', startResize);
+    resizeHandle.addEventListener('touchstart', startResize, { passive: false });
+    
+    function startResize(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        isResizing = true;
+        
+        const rect = labelContainer.getBoundingClientRect();
+        startWidth = rect.width;
+        startHeight = rect.height;
+        
+        if (e.type === 'touchstart') {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        } else {
+            startX = e.clientX;
+            startY = e.clientY;
+        }
+        
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('touchmove', resize, { passive: false });
+        document.addEventListener('mouseup', stopResize);
+        document.addEventListener('touchend', stopResize);
+    }
+    
+    function resize(e) {
+        if (!isResizing) return;
+        
+        e.preventDefault();
+        
+        let currentX, currentY;
+        
+        if (e.type === 'touchmove') {
+            currentX = e.touches[0].clientX;
+            currentY = e.touches[0].clientY;
+        } else {
+            currentX = e.clientX;
+            currentY = e.clientY;
+        }
+        
+        const deltaX = currentX - startX;
+        const deltaY = currentY - startY;
+        
+        const newWidth = Math.max(50, startWidth + deltaX);
+        const newHeight = Math.max(50, startHeight + deltaY);
+        
+        labelContainer.style.width = newWidth + 'px';
+        labelContainer.style.height = newHeight + 'px';
+        
+        // Actualizar los campos de medidas (convertir px a mm)
+        const widthMm = Math.round(newWidth / 3.78);
+        const heightMm = Math.round(newHeight / 3.78);
+        
+        document.getElementById('label-width').value = widthMm;
+        document.getElementById('label-height').value = heightMm;
+    }
+    
+    function stopResize() {
+        isResizing = false;
+        document.removeEventListener('mousemove', resize);
+        document.removeEventListener('touchmove', resize);
+        document.removeEventListener('mouseup', stopResize);
+        document.removeEventListener('touchend', stopResize);
     }
 }
 
@@ -1917,7 +1997,7 @@ async function generateContactLabel() {
         const qrData = await api.getContactQRCode(contact.id);
         
         const labelHTML = `
-            <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
+            <div id="contact-label-container" style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center; position: relative;">
                 <h3 style="margin: 0 0 10px 0; font-size: 18px;">${contact.first_name} ${contact.last_name || ''}</h3>
                 ${contact.company ? `<p style="margin: 5px 0; font-size: 14px;"><strong>Empresa:</strong> ${contact.company}</p>` : ''}
                 <p style="margin: 5px 0; font-size: 14px;"><strong>Tipo:</strong> ${contact.type === 'customer' ? 'Cliente' : 'Proveedor'}</p>
@@ -1925,6 +2005,7 @@ async function generateContactLabel() {
                 ${contact.email ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Email:</strong> ${contact.email}</p>` : ''}
                 ${contact.phone ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Teléfono:</strong> ${contact.phone}</p>` : ''}
                 ${contact.city ? `<p style="margin: 5px 0; font-size: 12px;"><strong>Ciudad:</strong> ${contact.city}</p>` : ''}
+                <div class="resize-handle" style="position: absolute; bottom: 0; right: 0; width: 20px; height: 20px; background: #007bff; cursor: se-resize; border: 2px solid white; border-radius: 3px;"></div>
             </div>
         `;
         
@@ -1939,9 +2020,88 @@ async function generateContactLabel() {
         if (!widthInput.value) widthInput.value = 50; // 50mm por defecto
         if (!heightInput.value) heightInput.value = 30; // 30mm por defecto
         
+        // Añadir funcionalidad de redimensionamiento
+        setupContactResizeHandle();
+        
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
         showToast('Error al generar etiqueta: ' + error.message, 'error');
+    }
+}
+
+function setupContactResizeHandle() {
+    const resizeHandle = document.querySelector('.resize-handle');
+    const labelContainer = document.getElementById('contact-label-container');
+    
+    if (!resizeHandle || !labelContainer) return;
+    
+    let startX, startY, startWidth, startHeight;
+    let isResizing = false;
+    
+    resizeHandle.addEventListener('mousedown', startResize);
+    resizeHandle.addEventListener('touchstart', startResize, { passive: false });
+    
+    function startResize(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        isResizing = true;
+        
+        const rect = labelContainer.getBoundingClientRect();
+        startWidth = rect.width;
+        startHeight = rect.height;
+        
+        if (e.type === 'touchstart') {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        } else {
+            startX = e.clientX;
+            startY = e.clientY;
+        }
+        
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('touchmove', resize, { passive: false });
+        document.addEventListener('mouseup', stopResize);
+        document.addEventListener('touchend', stopResize);
+    }
+    
+    function resize(e) {
+        if (!isResizing) return;
+        
+        e.preventDefault();
+        
+        let currentX, currentY;
+        
+        if (e.type === 'touchmove') {
+            currentX = e.touches[0].clientX;
+            currentY = e.touches[0].clientY;
+        } else {
+            currentX = e.clientX;
+            currentY = e.clientY;
+        }
+        
+        const deltaX = currentX - startX;
+        const deltaY = currentY - startY;
+        
+        const newWidth = Math.max(50, startWidth + deltaX);
+        const newHeight = Math.max(50, startHeight + deltaY);
+        
+        labelContainer.style.width = newWidth + 'px';
+        labelContainer.style.height = newHeight + 'px';
+        
+        // Actualizar los campos de medidas (convertir px a mm)
+        const widthMm = Math.round(newWidth / 3.78);
+        const heightMm = Math.round(newHeight / 3.78);
+        
+        document.getElementById('contact-label-width').value = widthMm;
+        document.getElementById('contact-label-height').value = heightMm;
+    }
+    
+    function stopResize() {
+        isResizing = false;
+        document.removeEventListener('mousemove', resize);
+        document.removeEventListener('touchmove', resize);
+        document.removeEventListener('mouseup', stopResize);
+        document.removeEventListener('touchend', stopResize);
     }
 }
 
