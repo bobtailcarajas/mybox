@@ -1201,6 +1201,30 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Configuración de Impresora Bluetooth -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fab fa-bluetooth-b"></i> Impresora Bluetooth</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Estado de la conexión:</label>
+                                <div id="bluetooth-status">
+                                    <span style="color: gray;">Desconectado</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary" id="connect-bluetooth-btn">
+                                    <i class="fab fa-bluetooth-b"></i> Conectar Impresora
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="disconnect-bluetooth-btn" style="display: none;">
+                                    <i class="fas fa-times"></i> Desconectar
+                                </button>
+                            </div>
+                            <p class="text-muted">💡 Para imprimir etiquetas con impresora térmica Bluetooth, conecta primero la impresora.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
@@ -1229,6 +1253,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/bluetooth-printer.js"></script>
     <script src="js/api.js"></script>
     <script src="js/app.js"></script>
     <script>

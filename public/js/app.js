@@ -42,6 +42,7 @@ function showApp(user) {
     loadInitialData();
     initBuildCheck();
     initPushNotifications();
+    initBluetoothPrinter();
 }
 
 async function loadInitialData() {
