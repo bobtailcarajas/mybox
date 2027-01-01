@@ -1186,7 +1186,7 @@ async function generateLabel() {
         // Generar etiqueta con QR y datos del artículo
         const item = selectedItemForLabel;
         
-        const qrData = await api.getQRCode(itemId);
+        const qrData = await api.getQRCode(item.id);
         
         const labelHTML = `
             <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
@@ -1720,7 +1720,7 @@ async function generateContactLabel() {
         // Generar etiqueta con QR y datos del contacto
         const contact = selectedContactForLabel;
         
-        const qrData = await api.getContactQRCode(contactId);
+        const qrData = await api.getContactQRCode(contact.id);
         
         const labelHTML = `
             <div style="border: 2px solid #333; padding: 20px; background: white; color: black; display: inline-block; text-align: center;">
