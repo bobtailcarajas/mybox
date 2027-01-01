@@ -491,6 +491,24 @@ class API {
         return response.blob();
     }
 
+    // Plantillas de etiquetas
+    async getLabelTemplates() {
+        return this.request('/label-templates');
+    }
+
+    async saveLabelTemplate(name, content) {
+        return this.request('/label-templates', {
+            method: 'POST',
+            body: JSON.stringify({ name, content })
+        });
+    }
+
+    async deleteLabelTemplate(id) {
+        return this.request(`/label-templates/${id}`, {
+            method: 'DELETE'
+        });
+    }
+
     // Descargar blob
     downloadBlob(blob, filename) {
         const url = window.URL.createObjectURL(blob);

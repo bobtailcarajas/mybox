@@ -55,6 +55,7 @@ app.use('/api/shipping-labels', require('./routes/shipping-labels'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/config', require('./routes/config'));
 app.use('/api/import-export', require('./routes/importExport'));
+app.use('/api/label-templates', require('./routes/label-templates'));
 
 // Endpoint ligero para que el frontend detecte reinicios del servidor (nueva compilación)
 app.get('/api/build', (req, res) => {

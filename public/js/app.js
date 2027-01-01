@@ -1161,6 +1161,12 @@ function initLabelsSection() {
     // Event listeners
     document.getElementById('generate-label-btn').addEventListener('click', generateLabel);
     document.getElementById('download-label-btn').addEventListener('click', downloadLabel);
+    document.getElementById('edit-label-btn').addEventListener('click', editLabel);
+    document.getElementById('save-template-btn').addEventListener('click', saveTemplate);
+    document.getElementById('cancel-edit-btn').addEventListener('click', cancelEdit);
+    
+    // Cargar plantillas existentes
+    loadLabelTemplates();
 }
 
 async function generateLabel() {
@@ -1194,10 +1200,166 @@ async function generateLabel() {
         document.getElementById('label-content').innerHTML = labelHTML;
         document.getElementById('label-preview').style.display = 'block';
         document.getElementById('download-label-btn').style.display = 'inline-block';
+        document.getElementById('edit-label-btn').style.display = 'inline-block';
         
         showToast('Etiqueta generada exitosamente', 'success');
     } catch (error) {
         showToast('Error al generar etiqueta: ' + error.message, 'error');
+    }
+}
+
+function editLabel() {
+    document.getElementById('label-editor').style.display = 'block';
+    setupLabelEditor();
+}
+
+function setupLabelEditor() {
+    const labelContent = document.getElementById('label-content');
+    const elementsControls = document.getElementById('label-elements-controls');
+    
+    // Limpiar controles anteriores
+    elementsControls.innerHTML = '';
+    
+    // Obtener todos los elementos de la etiqueta
+    const elements = labelContent.querySelectorAll('h3, p, img');
+    
+    elements.forEach((element, index) => {
+        const elementId = `label-element-${index}`;
+        element.id = elementId;
+        
+        // Hacer el elemento arrastrable
+        makeElementDraggable(element);
+        
+        // Crear controles para el elemento
+        const controlHTML = `
+            <div class="element-control" style="margin-bottom: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                <p><strong>Elemento ${index + 1}:</strong> ${element.tagName === 'IMG' ? 'Código QR' : element.textContent.substring(0, 30) + '...'}</p>
+                <div class="form-group">
+                    <label>Tamaño:</label>
+                    <input type="range" min="10" max="50" value="${parseInt(element.style.fontSize) || 16}" 
+                           onchange="updateElementSize('${elementId}', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición X:</label>
+                    <input type="range" min="0" max="100" value="${parseInt(element.style.left) || 50}" 
+                           onchange="updateElementPosition('${elementId}', 'left', this.value)" 
+                           style="width: 100%;">
+                </div>
+                <div class="form-group">
+                    <label>Posición Y:</label>
+                    <input type="range" min="0" max="100" value="${parseInt(element.style.top) || 50}" 
+                           onchange="updateElementPosition('${elementId}', 'top', this.value)" 
+                           style="width: 100%;">
+                </div>
+            </div>
+        `;
+        
+        elementsControls.innerHTML += controlHTML;
+    });
+}
+
+function makeElementDraggable(element) {
+    let offsetX, offsetY;
+    
+    element.style.position = 'relative';
+    element.style.cursor = 'move';
+    
+    element.addEventListener('mousedown', dragStart);
+    element.addEventListener('touchstart', dragStart, { passive: false });
+    
+    function dragStart(e) {
+        e.preventDefault();
+        
+        if (e.type === 'touchstart') {
+            offsetX = e.touches[0].clientX - element.offsetLeft;
+            offsetY = e.touches[0].clientY - element.offsetTop;
+        } else {
+            offsetX = e.clientX - element.offsetLeft;
+            offsetY = e.clientY - element.offsetTop;
+        }
+        
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('mouseup', dragEnd);
+        document.addEventListener('touchend', dragEnd);
+    }
+    
+    function drag(e) {
+        e.preventDefault();
+        
+        let clientX, clientY;
+        
+        if (e.type === 'touchmove') {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        } else {
+            clientX = e.clientX;
+            clientY = e.clientY;
+        }
+        
+        element.style.left = (clientX - offsetX) + 'px';
+        element.style.top = (clientY - offsetY) + 'px';
+    }
+    
+    function dragEnd() {
+        document.removeEventListener('mousemove', drag);
+        document.removeEventListener('touchmove', drag);
+        document.removeEventListener('mouseup', dragEnd);
+        document.removeEventListener('touchend', dragEnd);
+    }
+}
+
+function updateElementSize(elementId, size) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.style.fontSize = size + 'px';
+    }
+}
+
+function updateElementPosition(elementId, position, value) {
+    const element = document.getElementById(elementId);
+    if (element) {
+        element.style[position] = value + '%';
+    }
+}
+
+async function saveTemplate() {
+    const templateName = document.getElementById('template-name').value.trim();
+    
+    if (!templateName) {
+        showToast('Ingresa un nombre para la plantilla', 'error');
+        return;
+    }
+    
+    try {
+        // Guardar la plantilla en la base de datos
+        const labelContent = document.getElementById('label-content').innerHTML;
+        
+        await api.saveLabelTemplate(templateName, labelContent);
+        
+        showToast('Plantilla guardada exitosamente', 'success');
+        loadLabelTemplates();
+        cancelEdit();
+    } catch (error) {
+        showToast('Error al guardar plantilla: ' + error.message, 'error');
+    }
+}
+
+function cancelEdit() {
+    document.getElementById('label-editor').style.display = 'none';
+    document.getElementById('template-name').value = '';
+}
+
+async function loadLabelTemplates() {
+    try {
+        const templates = await api.getLabelTemplates();
+        const select = document.getElementById('label-template-select');
+        
+        select.innerHTML = '<option value="">Sin plantilla (predeterminada)</option>' +
+            templates.map(template => `<option value="${template.id}">${template.name}</option>`).join('');
+    } catch (error) {
+        console.error('Error cargando plantillas:', error);
     }
 }
 
@@ -1524,8 +1686,6 @@ async function generateShippingLabel(contactId) {
 // ========================================
 // ETIQUETAS Y CÓDIGOS QR DE CONTACTOS
 // ========================================
-
-let contacts = [];
 
 function initContactLabelsSection() {
     // Llenar el selector de contactos

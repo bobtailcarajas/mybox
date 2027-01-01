@@ -170,6 +170,15 @@ const initDB = () => {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // Tabla de plantillas de etiquetas
+    db.run(`CREATE TABLE IF NOT EXISTS label_templates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      content TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+
     // Tabla de historial de cambios
     db.run(`CREATE TABLE IF NOT EXISTS change_history (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
