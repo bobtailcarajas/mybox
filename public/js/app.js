@@ -2271,8 +2271,7 @@ function setupContactLabelEditor() {
         const elementId = `contact-label-element-${index}`;
         element.id = elementId;
         
-        // Configurar el elemento para ser arrastrable
-        element.style.position = 'absolute';
+        // Configurar el elemento para ser arrastrable (sin cambiar position aún)
         element.style.cursor = 'move';
         element.style.userSelect = 'none';
         
