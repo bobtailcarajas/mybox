@@ -10,12 +10,14 @@
 6. [Categorías y Ubicaciones](#categorías-y-ubicaciones)
 7. [Contactos](#contactos)
 8. [Etiquetas](#etiquetas)
-9. [Reportes](#reportes)
-10. [Configuración](#configuración)
-11. [Importar/Exportar Datos](#importarexportar-datos)
-12. [Notificaciones](#notificaciones)
-13. [Backups](#backups)
-14. [Solución de Problemas](#solución-de-problemas)
+9. [Análisis de Imágenes](#análisis-de-imágenes)
+10. [Configuración de IA](#configuración-de-ia)
+11. [Reportes](#reportes)
+12. [Configuración](#configuración)
+13. [Importar/Exportar Datos](#importarexportar-datos)
+14. [Notificaciones](#notificaciones)
+15. [Backups](#backups)
+16. [Solución de Problemas](#solución-de-problemas)
 
 ---
 
@@ -333,6 +335,267 @@ MyBox permite generar etiquetas con códigos QR para artículos y contactos. Las
 1. En el editor de etiqueta, ajusta el **Ancho (mm)** y **Alto (mm)**.
 2. La etiqueta se actualizará inmediatamente en la vista previa.
 3. Puedes también redimensionar arrastrando la esquina inferior derecha.
+
+---
+
+## Análisis de Imágenes
+
+MyBox permite analizar imágenes de artículos usando Inteligencia Artificial para generar descripciones automáticas. Estas descripciones son ideales para crear listados en plataformas de venta como Wallapop, Vinted, eBay, etc.
+
+### Características del Análisis de Imágenes
+
+- **Análisis automático:** La IA identifica características del artículo a partir de las fotos.
+- **Descripción generada:** Se crea una descripción detallada del artículo.
+- **Edición previa:** Puedes editar la descripción antes de guardarla.
+- **Múltiples proveedores de IA:** Elige entre diferentes servicios de IA según tus necesidades.
+- **Sección colapsable:** La sección de análisis está oculta por defecto para mantener la interfaz limpia.
+
+### Cómo Usar el Análisis de Imágenes
+
+1. **Ve a la sección "Artículos"**.
+2. **Expande la sección "Análisis de Imágenes"** haciendo clic en el encabezado.
+3. **Selecciona un artículo** haciendo clic en el botón de ojo (👁️) en la tabla de artículos.
+4. **Sube fotos del artículo** (máximo 5 fotos, formato JPEG, PNG, GIF o WebP).
+5. **Haz clic en "Analizar Fotos"**.
+6. **Espera a que se genere la descripción automática**.
+7. **Edita la descripción** si es necesario en el campo de texto.
+8. **Haz clic en "Guardar Descripción"** para guardarla en el artículo.
+
+### Configuración de la Sección de Análisis
+
+- **Sección colapsable:** Haz clic en el encabezado "Análisis de Imágenes" para expandir/colapsar.
+- **Artículo seleccionado:** Muestra el artículo actualmente seleccionado para análisis.
+- **Fotos del artículo:** Campo para subir hasta 5 fotos.
+- **Botón "Analizar Fotos":** Inicia el análisis de las fotos subidas.
+- **Botón "Guardar Descripción":** Guarda la descripción editada en el artículo.
+- **Área de resultados:** Muestra la descripción generada y permite editarla.
+
+---
+
+## Configuración de IA
+
+MyBox permite configurar diferentes proveedores de Inteligencia Artificial para el análisis de imágenes. Puedes elegir el proveedor que mejor se adapte a tus necesidades y presupuesto.
+
+### Proveedores de IA Disponibles
+
+#### 🆓 Gratuitos:
+
+1. **Google Cloud Vision**
+   - **Gratis:** 1,000 unidades/mes
+   - **Luego:** $1.50 por 1,000 unidades
+   - **Características:** Detección de etiquetas, objetos, texto, rostros, landmarks, logos
+
+2. **Azure Computer Vision**
+   - **Gratis:** 5,000 transacciones/mes (nivel F0)
+   - **Luego:** $1.00-$1.50 por 1,000 transacciones
+   - **Características:** Análisis de imágenes, OCR, detección de objetos
+
+3. **Clarifai**
+   - **Gratis:** 5,000 operaciones/mes
+   - **Luego:** $1.20 por 1,000 operaciones
+   - **Características:** Reconocimiento de imágenes, clasificación, detección de objetos
+
+4. **Moondream Cloud**
+   - **Gratis:** 5,000 solicitudes/día
+   - **Luego:** $5 en créditos mensuales gratis
+   - **Características:** Análisis visual rápido, detección de objetos
+
+5. **Reka Vision**
+   - **Gratis:** $10 en créditos mensuales (suficiente para 250 imágenes)
+   - **Características:** Análisis multimodal, búsqueda visual, QA de video
+
+#### 💰 De pago:
+
+1. **AWS Rekognition**
+   - **Precio:** Créditos gratuitos iniciales, luego $1.00 por 1,000 imágenes
+   - **Características:** Detección de objetos, rostros, texto, moderación
+
+2. **OpenAI GPT-4 Vision**
+   - **Precio:** Sin capa gratuita, precios por token
+   - **Características:** Descripción detallada, análisis contextual, respuestas conversacionales
+
+3. **Google Lens**
+   - **Precio:** Sin API pública oficial, requiere servicios de terceros
+   - **Características:** Búsqueda visual, identificación de productos
+
+### Cómo Configurar un Proveedor de IA
+
+1. **Ve a la sección "Artículos"** y expande "Análisis de Imágenes".
+2. **Expande la sección "Configuración de IA"** haciendo clic en el encabezado.
+3. **Selecciona el proveedor de IA** que quieras usar marcando su checkbox.
+4. **Completa la configuración específica** del proveedor:
+   - **Google Cloud Vision:** ID del proyecto
+   - **AWS Rekognition:** Access Key ID, Secret Access Key, Región
+   - **Azure Computer Vision:** Endpoint, Clave de API
+   - **OpenAI GPT-4 Vision:** Clave de API
+   - **Google Lens:** Clave de API, Tipo de búsqueda
+   - **Clarifai:** Clave de API
+   - **Moondream Cloud:** Clave de API
+   - **Reka Vision:** Clave de API
+5. **Haz clic en "Guardar Configuración"** para persistir los cambios.
+
+### Configuración Específica de Cada Proveedor
+
+#### Google Cloud Vision
+
+1. **Crear cuenta en Google Cloud Console:**
+   - Ve a [Google Cloud Console](https://console.cloud.google.com/)
+   - Crea un nuevo proyecto o selecciona uno existente
+
+2. **Habilitar la Vision API:**
+   - Ve a "APIs y servicios" > "Biblioteca"
+   - Busca "Google Cloud Vision API"
+   - Haz clic en "Habilitar"
+
+3. **Crear credenciales:**
+   - Ve a "APIs y servicios" > "Credenciales"
+   - Haz clic en "Crear credenciales" > "Clave de API"
+   - Descarga el archivo JSON
+
+4. **Configurar en MyBox:**
+   - Ingresa el **ID del proyecto** de Google Cloud
+   - La clave de API se maneja automáticamente
+
+#### AWS Rekognition
+
+1. **Crear cuenta en AWS:**
+   - Ve a [AWS Console](https://console.aws.amazon.com/)
+   - Crea una cuenta o inicia sesión
+
+2. **Crear usuario de IAM:**
+   - Ve a "IAM" > "Users"
+   - Crea un nuevo usuario con permisos de Rekognition
+   - Descarga las credenciales (Access Key ID y Secret Access Key)
+
+3. **Configurar en MyBox:**
+   - Ingresa el **Access Key ID**
+   - Ingresa el **Secret Access Key**
+   - Selecciona la **Región** (ej: us-east-1, eu-west-1)
+
+#### Azure Computer Vision
+
+1. **Crear cuenta en Azure:**
+   - Ve a [Azure Portal](https://portal.azure.com/)
+   - Crea una cuenta o inicia sesión
+
+2. **Crear recurso de Computer Vision:**
+   - Busca "Computer Vision" en el portal
+   - Crea un nuevo recurso
+   - Selecciona el nivel F0 (gratis) o pago según tus necesidades
+
+3. **Obtener credenciales:**
+   - Ve a las claves del recurso
+   - Copia el **Endpoint** y la **Clave de API**
+
+4. **Configurar en MyBox:**
+   - Ingresa el **Endpoint**
+   - Ingresa la **Clave de API**
+
+#### OpenAI GPT-4 Vision
+
+1. **Crear cuenta en OpenAI:**
+   - Ve a [OpenAI](https://platform.openai.com/)
+   - Crea una cuenta o inicia sesión
+
+2. **Obtener clave de API:**
+   - Ve a "API Keys"
+   - Crea una nueva clave
+   - Copia la clave (se muestra solo una vez)
+
+3. **Configurar en MyBox:**
+   - Ingresa la **Clave de API**
+
+#### Google Lens
+
+1. **Nota importante:** Google Lens no tiene una API pública oficial.
+2. **Opciones alternativas:**
+   - Usar servicios de terceros que proporcionan acceso a Google Lens
+   - Usar Google Cloud Vision como alternativa
+   - Implementar scraping (no recomendado por términos de servicio)
+
+#### Clarifai
+
+1. **Crear cuenta en Clarifai:**
+   - Ve a [Clarifai](https://www.clarifai.com/)
+   - Crea una cuenta o inicia sesión
+
+2. **Obtener clave de API:**
+   - Ve a "API Keys" en el dashboard
+   - Crea una nueva clave
+   - Copia la clave
+
+3. **Configurar en MyBox:**
+   - Ingresa la **Clave de API**
+
+#### Moondream Cloud
+
+1. **Crear cuenta en Moondream:**
+   - Ve a [Moondream](https://moondream.ai/)
+   - Crea una cuenta o inicia sesión
+
+2. **Obtener clave de API:**
+   - Ve a "API Keys" en el dashboard
+   - Crea una nueva clave
+   - Copia la clave
+
+3. **Configurar en MyBox:**
+   - Ingresa la **Clave de API**
+
+#### Reka Vision
+
+1. **Crear cuenta en Reka:**
+   - Ve a [Reka](https://reka.ai/)
+   - Crea una cuenta o inicia sesión
+
+2. **Obtener clave de API:**
+   - Ve a "API Keys" en el dashboard
+   - Crea una nueva clave
+   - Copia la clave
+
+3. **Configurar en MyBox:**
+   - Ingresa la **Clave de API**
+
+### Recomendaciones de Uso
+
+#### Para Uso Personal o Pequeño Escala:
+- **Google Cloud Vision:** Capa gratuita generosa, fácil configuración
+- **Azure Computer Vision:** 5,000 transacciones gratis/mes
+- **Clarifai:** 5,000 operaciones gratis/mes
+
+#### Para Uso Profesional o Gran Escala:
+- **AWS Rekognition:** escalabilidad empresarial
+- **OpenAI GPT-4 Vision:** descripciones más detalladas y contextuales
+- **Google Cloud Vision:** excelente relación calidad-precio
+
+#### Para Descripción Detallada:
+- **OpenAI GPT-4 Vision:** mejores descripciones contextuales
+- **Google Cloud Vision:** buena detección de etiquetas y objetos
+
+#### Para Rapidez y Costo Bajo:
+- **Moondream Cloud:** muy rápido y económico
+- **Clarifai:** buena relación calidad-precio
+
+### Solución de Problemas Comunes
+
+#### Error de Autenticación
+- Verifica que la clave de API sea correcta
+- Asegúrate de que la clave tenga los permisos necesarios
+- Comprueba que la clave no haya expirado
+
+#### Error de Límite excedido
+- Verifica que no hayas excedido el límite gratuito
+- Considera actualizar a un plan de pago
+- Revisa las métricas de uso en el panel del proveedor
+
+#### Error de Conexión
+- Verifica tu conexión a internet
+- Comprueba que el endpoint sea correcto
+- Revisa el estado del servicio del proveedor
+
+#### Descripción Incorrecta
+- Asegúrate de subir fotos claras y bien iluminadas
+- Intenta con diferentes ángulos del producto
+- Edita la descripción generada antes de guardarla
 
 ---
 
