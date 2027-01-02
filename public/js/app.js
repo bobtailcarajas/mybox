@@ -5162,3 +5162,142 @@ function toggleContactLabelsSection() {
         icon.className = 'fas fa-chevron-down';
     }
 }
+
+function toggleAIConfig() {
+    const body = document.getElementById('ai-config-body');
+    const icon = document.getElementById('ai-config-toggle-icon');
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
+
+function initAIConfig() {
+    // Cargar configuración existente
+    loadAIConfig();
+    
+    // Event listeners para checkboxes
+    const checkboxes = document.querySelectorAll('input[name="ai-provider"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', handleAIProviderChange);
+    });
+    
+    // Event listener para botón de guardar
+    document.getElementById('save-ai-config-btn').addEventListener('click', saveAIConfig);
+}
+
+function handleAIProviderChange() {
+    const checkboxes = document.querySelectorAll('input[name="ai-provider"]');
+    const configs = {
+        'google': 'google-vision-config',
+        'aws': 'aws-rekognition-config',
+        'azure': 'azure-vision-config',
+        'openai': 'openai-vision-config'
+    };
+    
+    // Ocultar todas las configuraciones
+    Object.values(configs).forEach(configId => {
+        document.getElementById(configId).style.display = 'none';
+    });
+    
+    // Mostrar la configuración del proveedor seleccionado
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) {
+            const configId = configs[checkbox.value];
+            if (configId) {
+                document.getElementById(configId).style.display = 'block';
+            }
+        }
+    });
+}
+
+async function loadAIConfig() {
+    try {
+        const response = await fetch('/api/config/ai');
+        const config = await response.json();
+        
+        if (config.success) {
+            // Establecer checkboxes
+            const provider = config.data.provider || 'google';
+            const checkbox = document.querySelector(`input[name="ai-provider"][value="${provider}"]`);
+            if (checkbox) {
+                checkbox.checked = true;
+            }
+            
+            // Establecer configuraciones específicas
+            if (config.data.google) {
+                document.getElementById('google-vision-project').value = config.data.google.projectId || '';
+            }
+            if (config.data.aws) {
+                document.getElementById('aws-region').value = config.data.aws.region || 'us-east-1';
+            }
+            
+            // Mostrar configuración del proveedor actual
+            handleAIProviderChange();
+        }
+    } catch (error) {
+        console.error('Error cargando configuración de IA:', error);
+    }
+}
+
+async function saveAIConfig() {
+    try {
+        const checkboxes = document.querySelectorAll('input[name="ai-provider"]');
+        let provider = 'google';
+        
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                provider = checkbox.value;
+            }
+        });
+        
+        const config = {
+            provider: provider
+        };
+        
+        // Recopilar configuraciones específicas
+        if (provider === 'google') {
+            config.google = {
+                projectId: document.getElementById('google-vision-project').value
+            };
+        } else if (provider === 'aws') {
+            config.aws = {
+                accessKeyId: document.getElementById('aws-access-key').value,
+                secretAccessKey: document.getElementById('aws-secret-key').value,
+                region: document.getElementById('aws-region').value
+            };
+        } else if (provider === 'azure') {
+            config.azure = {
+                endpoint: document.getElementById('azure-endpoint').value,
+                key: document.getElementById('azure-key').value
+            };
+        } else if (provider === 'openai') {
+            config.openai = {
+                apiKey: document.getElementById('openai-api-key').value
+            };
+        }
+        
+        const response = await fetch('/api/config/ai', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(config)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Configuración de IA guardada correctamente', 'success');
+        } else {
+            showToast('Error al guardar configuración: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error guardando configuración de IA:', error);
+        showToast('Error al guardar la configuración', 'error');
+    }
+}

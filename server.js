@@ -57,6 +57,7 @@ app.use('/api/config', require('./routes/config'));
 app.use('/api/import-export', require('./routes/importExport'));
 app.use('/api/label-templates', require('./routes/label-templates'));
 app.use('/api/image-analysis', require('./routes/image-analysis'));
+app.use('/api/config/ai', require('./routes/ai-config'));
 
 // Endpoint ligero para que el frontend detecte reinicios del servidor (nueva compilación)
 app.get('/api/build', (req, res) => {

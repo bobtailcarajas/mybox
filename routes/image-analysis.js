@@ -130,16 +130,16 @@ router.get('/description/:itemId', async (req, res) => {
 // Integración con Google Cloud Vision API
 async function analyzePhotos(photos) {
   try {
-    // Importar configuración de API
-    const apiKeys = require('../config/api-keys');
+    // Leer configuración de IA
+    const aiConfig = require('./ai-config');
+    const config = await aiConfig.readAIConfig();
     
     // Importar la librería de Google Cloud Vision
     const vision = require('@google-cloud/vision');
     
     // Configurar cliente de Vision
     const client = new vision.ImageAnnotatorClient({
-      keyFilename: apiKeys.googleVision.keyFile,
-      projectId: apiKeys.googleVision.projectId
+      projectId: config.google?.projectId || ''
     });
     
     // Leer la primera imagen para análisis

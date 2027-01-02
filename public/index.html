@@ -328,6 +328,97 @@
                             </h3>
                         </div>
                         <div class="card-body" id="analysis-section-body" style="display: none;">
+                            <!-- Configuración de IA -->
+                            <div class="form-group">
+                                <div class="card-header" style="cursor: pointer;" onclick="toggleAIConfig()">
+                                    <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                        <span><i class="fas fa-cog"></i> Configuración de IA</span>
+                                        <i class="fas fa-chevron-down" id="ai-config-toggle-icon"></i>
+                                    </h4>
+                                </div>
+                                <div id="ai-config-body" style="display: none; padding: 15px; border: 1px solid var(--border); border-radius: 4px; margin-top: 10px;">
+                                    <p>Selecciona el proveedor de IA para el análisis de imágenes:</p>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-google-vision" name="ai-provider" value="google" checked>
+                                            Google Cloud Vision
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-aws-rekognition" name="ai-provider" value="aws">
+                                            AWS Rekognition
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-azure-vision" name="ai-provider" value="azure">
+                                            Azure Computer Vision
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-openai-vision" name="ai-provider" value="openai">
+                                            OpenAI GPT-4 Vision
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="button" class="btn btn-primary" id="save-ai-config-btn">
+                                            <i class="fas fa-save"></i> Guardar Configuración
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Configuraciones específicas -->
+                                    <div id="google-vision-config" style="display: block; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de Google Cloud Vision:</h5>
+                                        <div class="form-group">
+                                            <label for="google-vision-key">Clave de servicio (JSON):</label>
+                                            <textarea id="google-vision-key" class="form-control" rows="3" placeholder="Pega aquí el contenido del archivo JSON de la clave de servicio..."></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="google-vision-project">ID del proyecto:</label>
+                                            <input type="text" id="google-vision-project" class="form-control" placeholder="ID del proyecto de Google Cloud">
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="aws-rekognition-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de AWS Rekognition:</h5>
+                                        <div class="form-group">
+                                            <label for="aws-access-key">Access Key ID:</label>
+                                            <input type="text" id="aws-access-key" class="form-control" placeholder="AWS Access Key ID">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="aws-secret-key">Secret Access Key:</label>
+                                            <input type="password" id="aws-secret-key" class="form-control" placeholder="AWS Secret Access Key">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="aws-region">Región:</label>
+                                            <input type="text" id="aws-region" class="form-control" placeholder="us-east-1" value="us-east-1">
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="azure-vision-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de Azure Computer Vision:</h5>
+                                        <div class="form-group">
+                                            <label for="azure-endpoint">Endpoint:</label>
+                                            <input type="text" id="azure-endpoint" class="form-control" placeholder="https://your-endpoint.cognitiveservices.azure.com/">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="azure-key">Clave de API:</label>
+                                            <input type="password" id="azure-key" class="form-control" placeholder="Clave de API de Azure">
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="openai-vision-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de OpenAI GPT-4 Vision:</h5>
+                                        <div class="form-group">
+                                            <label for="openai-api-key">Clave de API:</label>
+                                            <input type="password" id="openai-api-key" class="form-control" placeholder="Clave de API de OpenAI">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
                             <p>Sube fotos del artículo para generar una descripción automática usando IA.</p>
                             <div class="form-group">
                                 <label>Artículo seleccionado:</label>
