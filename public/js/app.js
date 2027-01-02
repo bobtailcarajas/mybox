@@ -5136,3 +5136,29 @@ function toggleAnalysisSection() {
         icon.className = 'fas fa-chevron-down';
     }
 }
+
+function toggleLabelsSection() {
+    const body = document.getElementById('labels-section-body');
+    const icon = document.getElementById('labels-toggle-icon');
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
+
+function toggleContactLabelsSection() {
+    const body = document.getElementById('contact-labels-section-body');
+    const icon = document.getElementById('contact-labels-toggle-icon');
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}

@@ -361,12 +361,15 @@
                         </div>
                     </div>
 
-                    <!-- Sección de Etiquetas y Códigos QR -->
+                    <!-- Sección de Etiquetas y Códigos QR (colapsable) -->
                     <div class="card">
-                        <div class="card-header">
-                            <h3><i class="fas fa-tags"></i> Etiquetas y Códigos QR</h3>
+                        <div class="card-header" style="cursor: pointer;" onclick="toggleLabelsSection()">
+                            <h3 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                <span><i class="fas fa-tags"></i> Etiquetas y Códigos QR</span>
+                                <i class="fas fa-chevron-down" id="labels-toggle-icon"></i>
+                            </h3>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body" id="labels-section-body" style="display: none;">
                             <p>Selecciona un artículo haciendo clic en el botón de etiqueta en la tabla de abajo.</p>
                             <div class="form-group">
                                 <label>Artículo seleccionado:</label>
@@ -537,12 +540,15 @@
                         <button class="tab" data-tab="vendor">Proveedores</button>
                     </div>
 
-                    <!-- Sección de Etiquetas y Códigos QR de Contactos (arriba) -->
+                    <!-- Sección de Etiquetas y Códigos QR de Contactos (colapsable) -->
                     <div class="card">
-                        <div class="card-header">
-                            <h3><i class="fas fa-tags"></i> Etiquetas y Códigos QR de Contactos</h3>
+                        <div class="card-header" style="cursor: pointer;" onclick="toggleContactLabelsSection()">
+                            <h3 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                <span><i class="fas fa-tags"></i> Etiquetas y Códigos QR de Contactos</span>
+                                <i class="fas fa-chevron-down" id="contact-labels-toggle-icon"></i>
+                            </h3>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body" id="contact-labels-section-body" style="display: none;">
                             <p>Selecciona un contacto haciendo clic en el botón de etiqueta en la lista de abajo.</p>
                             <div class="form-group">
                                 <label>Contacto seleccionado:</label>
