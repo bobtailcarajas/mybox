@@ -341,32 +341,58 @@
                                     <div class="form-group">
                                         <label>
                                             <input type="checkbox" id="ai-google-vision" name="ai-provider" value="google" checked>
-                                            Google Cloud Vision
+                                            Google Cloud Vision <span class="badge badge-success">Gratis</span>
                                         </label>
+                                        <small class="text-muted">1,000 unidades/mes gratis. Luego $1.50 por 1,000 unidades.</small>
                                     </div>
                                     <div class="form-group">
                                         <label>
                                             <input type="checkbox" id="ai-aws-rekognition" name="ai-provider" value="aws">
-                                            AWS Rekognition
+                                            AWS Rekognition <span class="badge badge-warning">De pago</span>
                                         </label>
+                                        <small class="text-muted">Créditos gratuitos iniciales. Luego $1.00 por 1,000 imágenes.</small>
                                     </div>
                                     <div class="form-group">
                                         <label>
                                             <input type="checkbox" id="ai-azure-vision" name="ai-provider" value="azure">
-                                            Azure Computer Vision
+                                            Azure Computer Vision <span class="badge badge-success">Gratis</span>
                                         </label>
+                                        <small class="text-muted">Nivel F0: 5,000 transacciones/mes gratis. Luego $1.00-$1.50 por 1,000.</small>
                                     </div>
                                     <div class="form-group">
                                         <label>
                                             <input type="checkbox" id="ai-openai-vision" name="ai-provider" value="openai">
-                                            OpenAI GPT-4 Vision
+                                            OpenAI GPT-4 Vision <span class="badge badge-warning">De pago</span>
                                         </label>
+                                        <small class="text-muted">No tiene capa gratuita. Precios por token.</small>
                                     </div>
                                     <div class="form-group">
                                         <label>
                                             <input type="checkbox" id="ai-google-lens" name="ai-provider" value="google-lens">
-                                            Google Lens
+                                            Google Lens <span class="badge badge-warning">De pago</span>
                                         </label>
+                                        <small class="text-muted">No tiene API pública oficial. Requiere servicios de terceros.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-clarifai" name="ai-provider" value="clarifai">
+                                            Clarifai <span class="badge badge-success">Gratis</span>
+                                        </label>
+                                        <small class="text-muted">5,000 operaciones gratis/mes. Luego $1.20 por 1,000.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-moondream" name="ai-provider" value="moondream">
+                                            Moondream Cloud <span class="badge badge-success">Gratis</span>
+                                        </label>
+                                        <small class="text-muted">5,000 solicitudes/día gratis. Luego $5 en créditos mensuales gratis.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>
+                                            <input type="checkbox" id="ai-reka" name="ai-provider" value="reka">
+                                            Reka Vision <span class="badge badge-success">Gratis</span>
+                                        </label>
+                                        <small class="text-muted">$10 en créditos gratis mensuales. Suficiente para 250 imágenes.</small>
                                     </div>
                                     <div class="form-group">
                                         <button type="button" class="btn btn-primary" id="save-ai-config-btn">
@@ -436,6 +462,30 @@
                                                 <option value="text">Búsqueda por texto</option>
                                                 <option value="shopping">Búsqueda de compras</option>
                                             </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="clarifai-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de Clarifai:</h5>
+                                        <div class="form-group">
+                                            <label for="clarifai-api-key">Clave de API:</label>
+                                            <input type="password" id="clarifai-api-key" class="form-control" placeholder="Clave de API de Clarifai">
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="moondream-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de Moondream Cloud:</h5>
+                                        <div class="form-group">
+                                            <label for="moondream-api-key">Clave de API:</label>
+                                            <input type="password" id="moondream-api-key" class="form-control" placeholder="Clave de API de Moondream">
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="reka-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
+                                        <h5>Configuración de Reka Vision:</h5>
+                                        <div class="form-group">
+                                            <label for="reka-api-key">Clave de API:</label>
+                                            <input type="password" id="reka-api-key" class="form-control" placeholder="Clave de API de Reka">
                                         </div>
                                     </div>
                                 </div>

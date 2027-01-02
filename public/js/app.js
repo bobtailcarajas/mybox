@@ -5392,3 +5392,109 @@ async function saveAIConfig() {
         showToast('Error al guardar la configuración', 'error');
     }
 }
+
+// Actualizar la función handleAIProviderChange para incluir nuevos proveedores
+function handleAIProviderChange() {
+    const checkboxes = document.querySelectorAll('input[name="ai-provider"]');
+    const configs = {
+        'google': 'google-vision-config',
+        'aws': 'aws-rekognition-config',
+        'azure': 'azure-vision-config',
+        'openai': 'openai-vision-config',
+        'google-lens': 'google-lens-config',
+        'clarifai': 'clarifai-config',
+        'moondream': 'moondream-config',
+        'reka': 'reka-config'
+    };
+    
+    // Ocultar todas las configuraciones
+    Object.values(configs).forEach(configId => {
+        document.getElementById(configId).style.display = 'none';
+    });
+    
+    // Mostrar la configuración del proveedor seleccionado
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) {
+            const configId = configs[checkbox.value];
+            if (configId) {
+                document.getElementById(configId).style.display = 'block';
+            }
+        }
+    });
+}
+
+// Actualizar la función saveAIConfig para incluir nuevos proveedores
+async function saveAIConfig() {
+    try {
+        const checkboxes = document.querySelectorAll('input[name="ai-provider"]');
+        let provider = 'google';
+        
+        checkboxes.forEach(checkbox => {
+            if (checkbox.checked) {
+                provider = checkbox.value;
+            }
+        });
+        
+        const config = {
+            provider: provider
+        };
+        
+        // Recopilar configuraciones específicas
+        if (provider === 'google') {
+            config.google = {
+                projectId: document.getElementById('google-vision-project').value
+            };
+        } else if (provider === 'aws') {
+            config.aws = {
+                accessKeyId: document.getElementById('aws-access-key').value,
+                secretAccessKey: document.getElementById('aws-secret-key').value,
+                region: document.getElementById('aws-region').value
+            };
+        } else if (provider === 'azure') {
+            config.azure = {
+                endpoint: document.getElementById('azure-endpoint').value,
+                key: document.getElementById('azure-key').value
+            };
+        } else if (provider === 'openai') {
+            config.openai = {
+                apiKey: document.getElementById('openai-api-key').value
+            };
+        } else if (provider === 'google-lens') {
+            config.googleLens = {
+                apiKey: document.getElementById('google-lens-api-key').value,
+                searchType: document.getElementById('google-lens-search-type').value
+            };
+        } else if (provider === 'clarifai') {
+            config.clarifai = {
+                apiKey: document.getElementById('clarifai-api-key').value
+            };
+        } else if (provider === 'moondream') {
+            config.moondream = {
+                apiKey: document.getElementById('moondream-api-key').value
+            };
+        } else if (provider === 'reka') {
+            config.reka = {
+                apiKey: document.getElementById('reka-api-key').value
+            };
+        }
+        
+        const response = await fetch('/api/config/ai', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(config)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Configuración de IA guardada correctamente', 'success');
+        } else {
+            showToast('Error al guardar configuración: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error guardando configuración de IA:', error);
+        showToast('Error al guardar la configuración', 'error');
+    }
+}
