@@ -328,169 +328,6 @@
                             </h3>
                         </div>
                         <div class="card-body" id="analysis-section-body" style="display: none;">
-                            <!-- Configuración de IA -->
-                            <div class="form-group">
-                                <div class="card-header" style="cursor: pointer;" onclick="toggleAIConfig()">
-                                    <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
-                                        <span><i class="fas fa-cog"></i> Configuración de IA</span>
-                                        <i class="fas fa-chevron-down" id="ai-config-toggle-icon"></i>
-                                    </h4>
-                                </div>
-                                <div id="ai-config-body" style="display: none; padding: 15px; border: 1px solid var(--border); border-radius: 4px; margin-top: 10px;">
-                                    <p>Selecciona el proveedor de IA para el análisis de imágenes:</p>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-google-vision" name="ai-provider" value="google" checked>
-                                            Google Cloud Vision <span class="badge badge-success">Gratis</span>
-                                        </label>
-                                        <small class="text-muted">1,000 unidades/mes gratis. Luego $1.50 por 1,000 unidades.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-aws-rekognition" name="ai-provider" value="aws">
-                                            AWS Rekognition <span class="badge badge-warning">De pago</span>
-                                        </label>
-                                        <small class="text-muted">Créditos gratuitos iniciales. Luego $1.00 por 1,000 imágenes.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-azure-vision" name="ai-provider" value="azure">
-                                            Azure Computer Vision <span class="badge badge-success">Gratis</span>
-                                        </label>
-                                        <small class="text-muted">Nivel F0: 5,000 transacciones/mes gratis. Luego $1.00-$1.50 por 1,000.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-openai-vision" name="ai-provider" value="openai">
-                                            OpenAI GPT-4 Vision <span class="badge badge-warning">De pago</span>
-                                        </label>
-                                        <small class="text-muted">No tiene capa gratuita. Precios por token.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-google-lens" name="ai-provider" value="google-lens">
-                                            Google Lens <span class="badge badge-warning">De pago</span>
-                                        </label>
-                                        <small class="text-muted">No tiene API pública oficial. Requiere servicios de terceros.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-clarifai" name="ai-provider" value="clarifai">
-                                            Clarifai <span class="badge badge-success">Gratis</span>
-                                        </label>
-                                        <small class="text-muted">5,000 operaciones gratis/mes. Luego $1.20 por 1,000.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-moondream" name="ai-provider" value="moondream">
-                                            Moondream Cloud <span class="badge badge-success">Gratis</span>
-                                        </label>
-                                        <small class="text-muted">5,000 solicitudes/día gratis. Luego $5 en créditos mensuales gratis.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>
-                                            <input type="checkbox" id="ai-reka" name="ai-provider" value="reka">
-                                            Reka Vision <span class="badge badge-success">Gratis</span>
-                                        </label>
-                                        <small class="text-muted">$10 en créditos gratis mensuales. Suficiente para 250 imágenes.</small>
-                                    </div>
-                                    <div class="form-group">
-                                        <button type="button" class="btn btn-primary" id="save-ai-config-btn">
-                                            <i class="fas fa-save"></i> Guardar Configuración
-                                        </button>
-                                    </div>
-                                    
-                                    <!-- Configuraciones específicas -->
-                                    <div id="google-vision-config" style="display: block; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Google Cloud Vision:</h5>
-                                        <div class="form-group">
-                                            <label for="google-vision-key">Clave de servicio (JSON):</label>
-                                            <textarea id="google-vision-key" class="form-control" rows="3" placeholder="Pega aquí el contenido del archivo JSON de la clave de servicio..."></textarea>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="google-vision-project">ID del proyecto:</label>
-                                            <input type="text" id="google-vision-project" class="form-control" placeholder="ID del proyecto de Google Cloud">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="aws-rekognition-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de AWS Rekognition:</h5>
-                                        <div class="form-group">
-                                            <label for="aws-access-key">Access Key ID:</label>
-                                            <input type="text" id="aws-access-key" class="form-control" placeholder="AWS Access Key ID">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="aws-secret-key">Secret Access Key:</label>
-                                            <input type="password" id="aws-secret-key" class="form-control" placeholder="AWS Secret Access Key">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="aws-region">Región:</label>
-                                            <input type="text" id="aws-region" class="form-control" placeholder="us-east-1" value="us-east-1">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="azure-vision-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Azure Computer Vision:</h5>
-                                        <div class="form-group">
-                                            <label for="azure-endpoint">Endpoint:</label>
-                                            <input type="text" id="azure-endpoint" class="form-control" placeholder="https://your-endpoint.cognitiveservices.azure.com/">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="azure-key">Clave de API:</label>
-                                            <input type="password" id="azure-key" class="form-control" placeholder="Clave de API de Azure">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="openai-vision-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de OpenAI GPT-4 Vision:</h5>
-                                        <div class="form-group">
-                                            <label for="openai-api-key">Clave de API:</label>
-                                            <input type="password" id="openai-api-key" class="form-control" placeholder="Clave de API de OpenAI">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="google-lens-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Google Lens:</h5>
-                                        <div class="form-group">
-                                            <label for="google-lens-api-key">Clave de API:</label>
-                                            <input type="password" id="google-lens-api-key" class="form-control" placeholder="Clave de API de Google Lens">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="google-lens-search-type">Tipo de búsqueda:</label>
-                                            <select id="google-lens-search-type" class="form-control">
-                                                <option value="visual">Búsqueda visual</option>
-                                                <option value="text">Búsqueda por texto</option>
-                                                <option value="shopping">Búsqueda de compras</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="clarifai-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Clarifai:</h5>
-                                        <div class="form-group">
-                                            <label for="clarifai-api-key">Clave de API:</label>
-                                            <input type="password" id="clarifai-api-key" class="form-control" placeholder="Clave de API de Clarifai">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="moondream-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Moondream Cloud:</h5>
-                                        <div class="form-group">
-                                            <label for="moondream-api-key">Clave de API:</label>
-                                            <input type="password" id="moondream-api-key" class="form-control" placeholder="Clave de API de Moondream">
-                                        </div>
-                                    </div>
-                                    
-                                    <div id="reka-config" style="display: none; margin-top: 15px; padding: 10px; border: 1px solid var(--border); border-radius: 4px;">
-                                        <h5>Configuración de Reka Vision:</h5>
-                                        <div class="form-group">
-                                            <label for="reka-api-key">Clave de API:</label>
-                                            <input type="password" id="reka-api-key" class="form-control" placeholder="Clave de API de Reka">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
                             <p>Sube fotos del artículo para generar una descripción automática usando IA.</p>
                             <div class="form-group">
                                 <label>Artículo seleccionado:</label>
@@ -1410,6 +1247,225 @@
                                     </button>
                                 </div>
                                 <p class="text-muted">⚠️ Al importar, se sobrescribirán los valores de configuración actuales.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración de IA -->
+                    <div class="card">
+                        <div class="card-header" style="cursor: pointer;" onclick="toggleAISection()">
+                            <h3 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                <span><i class="fas fa-robot"></i> Configuración de IA</span>
+                                <i class="fas fa-chevron-down" id="ai-section-toggle-icon"></i>
+                            </h3>
+                        </div>
+                        <div class="card-body" id="ai-section-body" style="display: none;">
+                            <p>Configura los proveedores de Inteligencia Artificial para el análisis de imágenes.</p>
+                            
+                            <!-- Selección de IA activa -->
+                            <div class="form-group">
+                                <label>IA activa para análisis de imágenes:</label>
+                                <select id="active-ai-provider" class="form-control">
+                                    <option value="google">Google Cloud Vision (Gratis)</option>
+                                    <option value="aws">AWS Rekognition (De pago)</option>
+                                    <option value="azure">Azure Computer Vision (Gratis)</option>
+                                    <option value="openai">OpenAI GPT-4 Vision (De pago)</option>
+                                    <option value="google-lens">Google Lens (De pago)</option>
+                                    <option value="clarifai">Clarifai (Gratis)</option>
+                                    <option value="moondream">Moondream Cloud (Gratis)</option>
+                                    <option value="reka">Reka Vision (Gratis)</option>
+                                </select>
+                            </div>
+
+                            <!-- Configuraciones colapsables por proveedor -->
+                            <div id="ai-providers-config">
+                                <!-- Google Cloud Vision -->
+                                <div class="ai-provider-config" id="google-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('google')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Google Cloud Vision <span class="badge badge-success">Gratis</span></span>
+                                            <i class="fas fa-chevron-down" id="google-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="google-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="google-vision-project">ID del proyecto:</label>
+                                            <input type="text" id="google-vision-project" class="form-control" placeholder="ID del proyecto de Google Cloud">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('google')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- AWS Rekognition -->
+                                <div class="ai-provider-config" id="aws-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('aws')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>AWS Rekognition <span class="badge badge-warning">De pago</span></span>
+                                            <i class="fas fa-chevron-down" id="aws-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="aws-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="aws-access-key">Access Key ID:</label>
+                                            <input type="text" id="aws-access-key" class="form-control" placeholder="AWS Access Key ID">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="aws-secret-key">Secret Access Key:</label>
+                                            <input type="password" id="aws-secret-key" class="form-control" placeholder="AWS Secret Access Key">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="aws-region">Región:</label>
+                                            <input type="text" id="aws-region" class="form-control" placeholder="us-east-1" value="us-east-1">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('aws')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Azure Computer Vision -->
+                                <div class="ai-provider-config" id="azure-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('azure')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Azure Computer Vision <span class="badge badge-success">Gratis</span></span>
+                                            <i class="fas fa-chevron-down" id="azure-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="azure-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="azure-endpoint">Endpoint:</label>
+                                            <input type="text" id="azure-endpoint" class="form-control" placeholder="https://your-endpoint.cognitiveservices.azure.com/">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="azure-key">Clave de API:</label>
+                                            <input type="password" id="azure-key" class="form-control" placeholder="Clave de API de Azure">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('azure')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- OpenAI GPT-4 Vision -->
+                                <div class="ai-provider-config" id="openai-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('openai')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>OpenAI GPT-4 Vision <span class="badge badge-warning">De pago</span></span>
+                                            <i class="fas fa-chevron-down" id="openai-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="openai-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="openai-api-key">Clave de API:</label>
+                                            <input type="password" id="openai-api-key" class="form-control" placeholder="Clave de API de OpenAI">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('openai')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Google Lens -->
+                                <div class="ai-provider-config" id="google-lens-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('google-lens')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Google Lens <span class="badge badge-warning">De pago</span></span>
+                                            <i class="fas fa-chevron-down" id="google-lens-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="google-lens-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="google-lens-api-key">Clave de API:</label>
+                                            <input type="password" id="google-lens-api-key" class="form-control" placeholder="Clave de API de Google Lens">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="google-lens-search-type">Tipo de búsqueda:</label>
+                                            <select id="google-lens-search-type" class="form-control">
+                                                <option value="visual">Búsqueda visual</option>
+                                                <option value="text">Búsqueda por texto</option>
+                                                <option value="shopping">Búsqueda de compras</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('google-lens')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Clarifai -->
+                                <div class="ai-provider-config" id="clarifai-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('clarifai')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Clarifai <span class="badge badge-success">Gratis</span></span>
+                                            <i class="fas fa-chevron-down" id="clarifai-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="clarifai-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="clarifai-api-key">Clave de API:</label>
+                                            <input type="password" id="clarifai-api-key" class="form-control" placeholder="Clave de API de Clarifai">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('clarifai')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Moondream Cloud -->
+                                <div class="ai-provider-config" id="moondream-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('moondream')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Moondream Cloud <span class="badge badge-success">Gratis</span></span>
+                                            <i class="fas fa-chevron-down" id="moondream-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="moondream-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="moondream-api-key">Clave de API:</label>
+                                            <input type="password" id="moondream-api-key" class="form-control" placeholder="Clave de API de Moondream">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('moondream')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Reka Vision -->
+                                <div class="ai-provider-config" id="reka-provider-config">
+                                    <div class="card-header" style="cursor: pointer;" onclick="toggleProviderConfig('reka')">
+                                        <h4 style="display: flex; justify-content: space-between; align-items: center; margin: 0;">
+                                            <span>Reka Vision <span class="badge badge-success">Gratis</span></span>
+                                            <i class="fas fa-chevron-down" id="reka-config-toggle-icon"></i>
+                                        </h4>
+                                    </div>
+                                    <div class="card-body" id="reka-config-body" style="display: none;">
+                                        <div class="form-group">
+                                            <label for="reka-api-key">Clave de API:</label>
+                                            <input type="password" id="reka-api-key" class="form-control" placeholder="Clave de API de Reka">
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="button" class="btn btn-primary" onclick="saveProviderConfig('reka')">
+                                                <i class="fas fa-save"></i> Guardar Configuración
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

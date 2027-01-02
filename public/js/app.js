@@ -596,6 +596,7 @@ function navigateTo(page) {
             break;
         case 'settings':
             loadSettings();
+            initAIConfig();
             break;
     }
 }
@@ -5497,4 +5498,164 @@ async function saveAIConfig() {
         console.error('Error guardando configuración de IA:', error);
         showToast('Error al guardar la configuración', 'error');
     }
+}
+
+// ========================================
+// CONFIGURACIÓN DE IA
+// ========================================
+
+function toggleAISection() {
+    const body = document.getElementById('ai-section-body');
+    const icon = document.getElementById('ai-section-toggle-icon');
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
+
+function toggleProviderConfig(provider) {
+    const body = document.getElementById(`${provider}-config-body`);
+    const icon = document.getElementById(`${provider}-config-toggle-icon`);
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
+
+async function loadAIConfig() {
+    try {
+        const response = await fetch('/api/config/ai');
+        const config = await response.json();
+        
+        if (config.success) {
+            // Establecer IA activa
+            const provider = config.data.provider || 'google';
+            document.getElementById('active-ai-provider').value = provider;
+            
+            // Cargar configuraciones específicas
+            if (config.data.google) {
+                document.getElementById('google-vision-project').value = config.data.google.projectId || '';
+            }
+            if (config.data.aws) {
+                document.getElementById('aws-access-key').value = config.data.aws.accessKeyId || '';
+                document.getElementById('aws-secret-key').value = config.data.aws.secretAccessKey || '';
+                document.getElementById('aws-region').value = config.data.aws.region || 'us-east-1';
+            }
+            if (config.data.azure) {
+                document.getElementById('azure-endpoint').value = config.data.azure.endpoint || '';
+                document.getElementById('azure-key').value = config.data.azure.key || '';
+            }
+            if (config.data.openai) {
+                document.getElementById('openai-api-key').value = config.data.openai.apiKey || '';
+            }
+            if (config.data.googleLens) {
+                document.getElementById('google-lens-api-key').value = config.data.googleLens.apiKey || '';
+                document.getElementById('google-lens-search-type').value = config.data.googleLens.searchType || 'visual';
+            }
+            if (config.data.clarifai) {
+                document.getElementById('clarifai-api-key').value = config.data.clarifai.apiKey || '';
+            }
+            if (config.data.moondream) {
+                document.getElementById('moondream-api-key').value = config.data.moondream.apiKey || '';
+            }
+            if (config.data.reka) {
+                document.getElementById('reka-api-key').value = config.data.reka.apiKey || '';
+            }
+        }
+    } catch (error) {
+        console.error('Error cargando configuración de IA:', error);
+    }
+}
+
+async function saveProviderConfig(provider) {
+    try {
+        const config = {
+            provider: document.getElementById('active-ai-provider').value
+        };
+        
+        // Recopilar configuración específica del proveedor
+        switch (provider) {
+            case 'google':
+                config.google = {
+                    projectId: document.getElementById('google-vision-project').value
+                };
+                break;
+            case 'aws':
+                config.aws = {
+                    accessKeyId: document.getElementById('aws-access-key').value,
+                    secretAccessKey: document.getElementById('aws-secret-key').value,
+                    region: document.getElementById('aws-region').value
+                };
+                break;
+            case 'azure':
+                config.azure = {
+                    endpoint: document.getElementById('azure-endpoint').value,
+                    key: document.getElementById('azure-key').value
+                };
+                break;
+            case 'openai':
+                config.openai = {
+                    apiKey: document.getElementById('openai-api-key').value
+                };
+                break;
+            case 'google-lens':
+                config.googleLens = {
+                    apiKey: document.getElementById('google-lens-api-key').value,
+                    searchType: document.getElementById('google-lens-search-type').value
+                };
+                break;
+            case 'clarifai':
+                config.clarifai = {
+                    apiKey: document.getElementById('clarifai-api-key').value
+                };
+                break;
+            case 'moondream':
+                config.moondream = {
+                    apiKey: document.getElementById('moondream-api-key').value
+                };
+                break;
+            case 'reka':
+                config.reka = {
+                    apiKey: document.getElementById('reka-api-key').value
+                };
+                break;
+        }
+        
+        const response = await fetch('/api/config/ai', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(config)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast(`Configuración de ${provider} guardada correctamente`, 'success');
+        } else {
+            showToast('Error al guardar configuración: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error guardando configuración de IA:', error);
+        showToast('Error al guardar la configuración', 'error');
+    }
+}
+
+function initAIConfig() {
+    // Cargar configuración existente
+    loadAIConfig();
+    
+    // Event listener para cambio de IA activa
+    document.getElementById('active-ai-provider').addEventListener('change', function() {
+        showToast(`IA activa cambiada a: ${this.value}`, 'info');
+    });
 }
