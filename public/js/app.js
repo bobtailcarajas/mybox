@@ -5659,3 +5659,16 @@ function initAIConfig() {
         showToast(`IA activa cambiada a: ${this.value}`, 'info');
     });
 }
+
+function toggleSettingsSection(sectionId) {
+    const body = document.getElementById(`${sectionId}-section-body`);
+    const icon = document.getElementById(`${sectionId}-toggle-icon`);
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
+    }
+}
