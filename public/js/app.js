@@ -946,6 +946,9 @@ function displayItems(itemsToDisplay) {
                 <button class="btn btn-sm btn-warning" onclick="selectItemForLabel(${item.id})" title="Seleccionar para etiqueta">
                     <i class="fas fa-tag"></i>
                 </button>
+                <button class="btn btn-sm btn-success" onclick="selectItemForAnalysis(${item.id})" title="Seleccionar para análisis">
+                    <i class="fas fa-eye"></i>
+                </button>
                 <button class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">
                     <i class="fas fa-trash"></i>
                 </button>
@@ -5118,5 +5121,18 @@ async function saveAnalysisDescription() {
     } catch (error) {
         console.error('Error guardando descripción:', error);
         showToast('Error al guardar la descripción', 'error');
+    }
+}
+
+function toggleAnalysisSection() {
+    const body = document.getElementById('analysis-section-body');
+    const icon = document.getElementById('analysis-toggle-icon');
+    
+    if (body.style.display === 'none') {
+        body.style.display = 'block';
+        icon.className = 'fas fa-chevron-up';
+    } else {
+        body.style.display = 'none';
+        icon.className = 'fas fa-chevron-down';
     }
 }
