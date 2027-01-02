@@ -126,33 +126,204 @@ router.get('/description/:itemId', async (req, res) => {
   }
 });
 
-// Función simulada de análisis de fotos
-// En una implementación real, aquí se integraría con:
-// - Google Cloud Vision API
-// - AWS Rekognition
-// - Azure Computer Vision
-// - OpenAI GPT-4 Vision
-// - Otros servicios de IA
+// Función de análisis de fotos con IA real
+// Integración con Google Cloud Vision API
 async function analyzePhotos(photos) {
-  // Simulamos el análisis con datos de ejemplo
-  // En una implementación real, esto llamaría a la API de IA
+  try {
+    // Importar configuración de API
+    const apiKeys = require('../config/api-keys');
+    
+    // Importar la librería de Google Cloud Vision
+    const vision = require('@google-cloud/vision');
+    
+    // Configurar cliente de Vision
+    const client = new vision.ImageAnnotatorClient({
+      keyFilename: apiKeys.googleVision.keyFile,
+      projectId: apiKeys.googleVision.projectId
+    });
+    
+    // Leer la primera imagen para análisis
+    const firstPhoto = photos[0];
+    const imageBuffer = await fs.readFile(firstPhoto.path);
+    const imageBase64 = imageBuffer.toString('base64');
+    
+    // Realizar análisis de imagen
+    const [result] = await client.labelDetection({
+      image: { content: imageBase64 }
+    });
+    
+    const [result2] = await client.objectLocalisation({
+      image: { content: imageBase64 }
+    });
+    
+    const [result3] = await client.textDetection({
+      image: { content: imageBase64 }
+    });
+    
+    // Extraer etiquetas (características)
+    const labels = result.labelAnnotations.map(label => label.description);
+    
+    // Extraer objetos detectados
+    const objects = result2.objectAnnotations.map(obj => obj.description);
+    
+    // Extraer texto detectado
+    const texts = result3.textAnnotations.map(text => text.description);
+    
+    // Generar descripción basada en el análisis
+    const description = generateDescription(labels, objects, texts);
+    
+    return {
+      labels,
+      objects,
+      texts,
+      description,
+      analyzedAt: new Date().toISOString(),
+      photoCount: photos.length,
+      confidence: 0.9
+    };
+    
+  } catch (error) {
+    console.error('Error en análisis de IA:', error);
+    
+    // Fallback a análisis simulado si hay error
+    return {
+      category: 'Artículo',
+      color: 'No determinado',
+      material: 'No determinado',
+      brand: 'No determinada',
+      condition: 'No determinada',
+      features: [],
+      description: 'No se pudo generar una descripción automática. Error: ' + error.message,
+      analyzedAt: new Date().toISOString(),
+      photoCount: photos.length,
+      confidence: 0.1
+    };
+  }
+}
+
+// Generar descripción basada en el análisis de IA
+function generateDescription(labels, objects, texts) {
+  let description = 'Artículo identificado: ';
   
-  const characteristics = {
-    category: 'Ropa',
-    color: 'Azul',
-    material: 'Algodón',
-    brand: 'Nike',
-    condition: 'Buen estado',
-    features: ['Manga corta', 'Cuello redondo', 'Estampado frontal'],
-    description: 'Artículo de ropa azul de algodón, marca Nike, en buen estado. Presenta manga corta y cuello redondo con estampado frontal.'
+  if (labels.length > 0) {
+    description += labels.slice(0, 3).join(', ');
+  }
+  
+  if (objects.length > 0) {
+    description += '. Objetos detectados: ' + objects.slice(0, 2).join(', ');
+  }
+  
+  if (texts.length > 0) {
+    description += '. Texto detectado: ' + texts.slice(0, 2).join(', ');
+  }
+  
+  description += '. Características identificadas automáticamente a través de análisis de IA.';
+  
+  return description;
+}
+
+// Alternativa: AWS Rekognition
+/*
+const AWS = require('aws-sdk');
+const rekognition = new AWS.Rekognition();
+
+async function analyzePhotosAWS(photos) {
+  const firstPhoto = photos[0];
+  const imageBuffer = await fs.readFile(firstPhoto.path);
+  
+  const params = {
+    Image: {
+      Bytes: imageBuffer
+    },
+    Attributes: [
+      'ALL'
+    ]
   };
+  
+  const data = await rekognition.detectLabels(params).promise();
+  const labels = data.LabelLabels.map(label => label.Name);
   
   return {
-    ...characteristics,
+    labels,
+    description: `Artículo con características: ${labels.join(', ')}`,
     analyzedAt: new Date().toISOString(),
     photoCount: photos.length,
-    confidence: 0.85
+    confidence: 0.9
   };
 }
+*/
+
+// Alternativa: Azure Computer Vision
+/*
+const { ComputerVisionClient } = require('@azure/cognitiveservices-computervision');
+const { CognitiveServicesCredentials } = require('@azure/ms-rest-nodeauth');
+
+async function analyzePhotosAzure(photos) {
+  const cvClient = new ComputerVisionClient(
+    new CognitiveServicesCredentials(process.env.AZURE_VISION_KEY),
+    process.env.AZURE_VISION_ENDPOINT
+  );
+  
+  const firstPhoto = photos[0];
+  const imageData = fs.createReadStream(firstPhoto.path);
+  
+  const result = await cvClient.analyzeImage(imageData, { visualFeatures: ['Categories', 'Tags', 'Description'] });
+  
+  const tags = result.tags.map(tag => tag.name);
+  const description = result.description.captions[0].text;
+  
+  return {
+    tags,
+    description,
+    analyzedAt: new Date().toISOString(),
+    photoCount: photos.length,
+    confidence: 0.9
+  };
+}
+*/
+
+// Alternativa: OpenAI GPT-4 Vision
+/*
+const { Configuration, OpenAIApi } = require('openai');
+
+async function analyzePhotosOpenAI(photos) {
+  const configuration = new Configuration({
+    apiKey: process.env.OPENAI_API_KEY,
+  });
+  const openai = new OpenAIApi(configuration);
+  
+  const firstPhoto = photos[0];
+  const imageBuffer = await fs.readFile(firstPhoto.path);
+  const imageBase64 = imageBuffer.toString('base64');
+  
+  const response = await openai.createChatCompletion({
+    model: "gpt-4-vision-preview",
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "Describe este artículo en detalle para una plataforma de venta." },
+          { 
+            type: "image_url", 
+            image_url: { 
+              url: `data:image/jpeg;base64,${imageBase64}` 
+            } 
+          }
+        ]
+      }
+    ],
+    max_tokens: 300
+  });
+  
+  const description = response.data.choices[0].message.content;
+  
+  return {
+    description,
+    analyzedAt: new Date().toISOString(),
+    photoCount: photos.length,
+    confidence: 0.95
+  };
+}
+*/
 
 module.exports = router;

@@ -51,7 +51,8 @@
     "pdfkit": "^0.14.0",
     "qrcode": "^1.5.3",
     "sqlite3": "^5.1.7",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@google-cloud/vision": "^4.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
