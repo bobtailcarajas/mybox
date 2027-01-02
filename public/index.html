@@ -413,6 +413,45 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Sección de Análisis de Imágenes -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-eye"></i> Análisis de Imágenes</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Sube fotos del artículo para generar una descripción automática usando IA.</p>
+                            <div class="form-group">
+                                <label>Artículo seleccionado:</label>
+                                <div id="analysis-item-display" style="padding: 10px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-hover);">
+                                    <span class="text-muted">Ningún artículo seleccionado</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="analysis-photos">Fotos del artículo (máximo 5):</label>
+                                <input type="file" id="analysis-photos" multiple accept="image/*" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-primary" id="analyze-photos-btn">
+                                    <i class="fas fa-magic"></i> Analizar Fotos
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="save-analysis-btn" style="display: none;">
+                                    <i class="fas fa-save"></i> Guardar Descripción
+                                </button>
+                            </div>
+                            <div id="analysis-result" style="display: none; margin-top: 20px;">
+                                <h4>Descripción Automática Generada:</h4>
+                                <div id="analysis-description" style="padding: 15px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-hover); white-space: pre-wrap;"></div>
+                                <div class="form-group" style="margin-top: 15px;">
+                                    <label>Editar descripción antes de guardar:</label>
+                                    <textarea id="analysis-edit-description" class="form-control" rows="4" placeholder="Edita la descripción generada..."></textarea>
+                                </div>
+                            </div>
+                            <div id="analysis-loading" style="display: none; text-align: center; margin-top: 20px;">
+                                <i class="fas fa-spinner fa-spin"></i> Analizando imágenes...
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Sales Page -->

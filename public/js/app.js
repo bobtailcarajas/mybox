@@ -567,6 +567,7 @@ function navigateTo(page) {
         case 'items':
             loadItems();
             initLabelsSection();
+            initImageAnalysis();
             break;
         case 'sales':
             loadSales();
@@ -5003,4 +5004,119 @@ function renderLowStockReport(data) {
     }
 
     content.innerHTML = html;
+}
+
+// ========================================
+// ANÁLISIS DE IMÁGENES
+// ========================================
+
+let selectedItemIdForAnalysis = null;
+
+function initImageAnalysis() {
+    // Event listeners
+    document.getElementById('analyze-photos-btn').addEventListener('click', analyzePhotos);
+    document.getElementById('save-analysis-btn').addEventListener('click', saveAnalysisDescription);
+}
+
+function selectItemForAnalysis(itemId) {
+    selectedItemIdForAnalysis = itemId;
+    const item = items.find(i => i.id == itemId);
+    if (item) {
+        const display = document.getElementById('analysis-item-display');
+        display.innerHTML = `<strong>${item.name}</strong> (${item.sku || 'Sin SKU'})`;
+        showToast('Artículo seleccionado para análisis', 'success');
+    }
+}
+
+async function analyzePhotos() {
+    if (!selectedItemIdForAnalysis) {
+        showToast('Selecciona un artículo primero', 'error');
+        return;
+    }
+    
+    const photosInput = document.getElementById('analysis-photos');
+    const photos = photosInput.files;
+    
+    if (!photos || photos.length === 0) {
+        showToast('Selecciona al menos una foto', 'error');
+        return;
+    }
+    
+    if (photos.length > 5) {
+        showToast('Máximo 5 fotos permitidas', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('itemId', selectedItemIdForAnalysis);
+    for (let i = 0; i < photos.length; i++) {
+        formData.append('photos', photos[i]);
+    }
+    
+    try {
+        document.getElementById('analysis-loading').style.display = 'block';
+        document.getElementById('analysis-result').style.display = 'none';
+        
+        const response = await fetch('/api/image-analysis/analyze', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('analysis-description').textContent = result.analysis.description;
+            document.getElementById('analysis-edit-description').value = result.analysis.description;
+            document.getElementById('analysis-result').style.display = 'block';
+            document.getElementById('save-analysis-btn').style.display = 'inline-block';
+            showToast('Análisis completado', 'success');
+        } else {
+            showToast('Error en el análisis: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error analizando fotos:', error);
+        showToast('Error al analizar las fotos', 'error');
+    } finally {
+        document.getElementById('analysis-loading').style.display = 'none';
+    }
+}
+
+async function saveAnalysisDescription() {
+    if (!selectedItemIdForAnalysis) {
+        showToast('No hay artículo seleccionado', 'error');
+        return;
+    }
+    
+    const description = document.getElementById('analysis-edit-description').value.trim();
+    
+    if (!description) {
+        showToast('La descripción no puede estar vacía', 'error');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/image-analysis/save-description', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                itemId: selectedItemIdForAnalysis,
+                autoDescription: description
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showToast('Descripción guardada correctamente', 'success');
+            // Recargar la lista de artículos
+            loadItems();
+        } else {
+            showToast('Error al guardar: ' + result.error, 'error');
+        }
+    } catch (error) {
+        console.error('Error guardando descripción:', error);
+        showToast('Error al guardar la descripción', 'error');
+    }
 }

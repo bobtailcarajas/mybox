@@ -52,6 +52,7 @@ const initDB = () => {
       sku TEXT UNIQUE,
       name TEXT NOT NULL,
       description TEXT,
+      auto_description TEXT,
       category_id INTEGER,
       location_id INTEGER,
       purchase_price REAL DEFAULT 0,
@@ -428,6 +429,13 @@ function runMigrations() {
       db.run(`ALTER TABLE items ADD COLUMN real_profit REAL DEFAULT 0`, (err) => {
         if (err) console.error('Error al agregar columna real_profit a items:', err);
         else console.log('Migración: Columna real_profit agregada a items');
+      });
+    }
+    
+    if (!columnNames.includes('auto_description')) {
+      db.run(`ALTER TABLE items ADD COLUMN auto_description TEXT`, (err) => {
+        if (err) console.error('Error al agregar columna auto_description a items:', err);
+        else console.log('Migración: Columna auto_description agregada a items');
       });
     }
   });
